@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>First Warn Weather</title>
+<meta name="description" content="Dr. Nick's First Warn forecast, live radar and severe weather alerts for St. Louis, Central MO, Southeast MO and Southern IL.">
+<meta name="theme-color" content="#062a5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="First Warn">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,600;0,800;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#062a5c;--navy2:#0a3a78;--deep:#041f47;--blue:#1565c8;--sky:#4aa3f0;--orange:#f39a1e;--orange2:#e66a10;--red:#d62828;--white:#fff;--ink:#0b2547;--text:#f2f6fc;--mid:#c9d9ef;--line:rgba(255,255,255,.14);--card:rgba(255,255,255,.07);
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--deep);color:var(--text);overscroll-behavior-y:contain}
+.app{max-width:560px;margin:0 auto;min-height:100%;background:linear-gradient(180deg,var(--navy) 0,var(--deep) 100%);position:relative;padding-bottom:calc(74px + var(--sb))}
+/* header */
+header{position:sticky;top:0;z-index:20;background:#fff;padding:calc(10px + var(--st)) 14px 10px;display:flex;align-items:center;gap:10px;border-bottom:4px solid var(--orange);box-shadow:0 6px 18px rgba(4,30,80,.3)}
+header img{height:30px;display:block}
+header .sp{flex:1}
+.upd{font-size:10.5px;font-weight:600;color:#4a6489;text-align:right;line-height:1.2}
+.rf{width:36px;height:36px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:18px;display:grid;place-items:center;cursor:pointer}
+.rf.spin svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+/* alert ribbon */
+.ribbon{display:none;margin:12px 12px 0;border-radius:12px;padding:12px 14px;background:linear-gradient(90deg,var(--red),#a51d1d);box-shadow:0 6px 18px rgba(214,40,40,.35);cursor:pointer}
+.ribbon.show{display:block}
+.ribbon b{display:block;font-style:italic;font-weight:900;font-size:15px;letter-spacing:.02em;text-transform:uppercase}
+.ribbon span{font-size:13px;color:#ffe2e2}
+.ribbon.day{background:linear-gradient(90deg,var(--orange2),var(--orange));color:#fff;box-shadow:0 6px 18px rgba(243,154,30,.35)}
+.ribbon.day span{color:#fff6e6}
+/* views */
+.view{display:none;padding:12px 12px 8px;animation:fade .25s}
+.view.on{display:block}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{font-style:italic;font-weight:900;font-size:22px;letter-spacing:.01em;text-transform:uppercase;margin:14px 2px 10px;display:flex;align-items:center;gap:8px}
+h2 em{color:var(--orange);font-style:italic}
+h2::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--orange),transparent);margin-left:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.muted{color:var(--mid);font-size:13px}
+.tiny{font-size:11px;color:#9fb6d6;letter-spacing:.04em}
+/* now card */
+.now{background:linear-gradient(150deg,#1565c8 0%,#2a86e0 55%,#4aa3f0 100%);border:0;position:relative;overflow:hidden}
+.now::before{content:"";position:absolute;right:-40px;top:-30px;width:180px;height:260px;background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,0));transform:skewX(-20deg)}
+.now::after{content:"";position:absolute;right:58px;top:-20px;width:6px;height:240px;background:var(--orange);transform:skewX(-20deg);opacity:.9}
+.now .row{display:flex;align-items:flex-end;gap:14px;position:relative;z-index:1}
+.now .t{font-size:72px;font-weight:900;font-style:italic;line-height:.9;letter-spacing:-.02em}
+.now .t sup{font-size:30px;vertical-align:top;position:relative;top:6px}
+.now .c{font-size:18px;font-weight:800;font-style:italic;text-transform:uppercase;line-height:1.1}
+.now .loc{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#e3f0ff;margin-bottom:6px;position:relative;z-index:1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px;position:relative;z-index:1}
+.stats div{background:rgba(4,31,71,.35);border-radius:10px;padding:8px 6px;text-align:center}
+.stats b{display:block;font-size:16px;font-weight:900;font-style:italic}
+.stats small{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#d6e8ff}
+/* dr nick */
+.nick{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.nick img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--orange)}
+.nick b{display:block;font-weight:900;font-style:italic;font-size:16px;text-transform:uppercase}
+.hl{list-style:none;display:grid;gap:8px}
+.hl li{background:rgba(255,255,255,.06);border-left:4px solid var(--orange);border-radius:8px;padding:9px 11px;font-size:14px;line-height:1.35}
+.hl li b{display:block;font-weight:900;font-style:italic;text-transform:uppercase;font-size:13px;color:#ffc56b;letter-spacing:.02em;margin-bottom:2px}
+.gfx{width:100%;display:block;border-radius:12px;background:#0b3770;margin-bottom:10px;cursor:zoom-in;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:12px;border:0;background:var(--orange);color:var(--ink);font:inherit;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.04em;font-size:14px;text-decoration:none;cursor:pointer;margin-top:6px}
+.btn.ghost{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35)}
+.narr{white-space:pre-wrap;font-size:14.5px;line-height:1.55;color:#e8f0fb}
+/* alerts */
+.al{border-radius:12px;padding:12px 14px;margin-bottom:10px;background:rgba(255,255,255,.06);border-left:5px solid var(--orange);cursor:pointer}
+.al.warning{border-left-color:var(--red);background:rgba(214,40,40,.14)}
+.al.watch{border-left-color:#f5c518;background:rgba(245,197,24,.09)}
+.al h3{font-size:16px;font-weight:900;font-style:italic;text-transform:uppercase}
+.al .a{font-size:12.5px;color:var(--mid);margin-top:3px}
+.al .x{font-size:11px;color:#ffc56b;margin-top:4px;font-weight:600}
+.al .d{display:none;white-space:pre-wrap;font-size:13px;line-height:1.5;margin-top:10px;color:#eef4fc}
+.al.open .d{display:block}
+.allclear{text-align:center;padding:26px 14px}
+.allclear .ic{font-size:40px}
+.allclear b{display:block;font-size:18px;font-weight:900;font-style:italic;text-transform:uppercase;margin:6px 0 2px}
+/* radar */
+.radar{position:relative;border-radius:14px;overflow:hidden;background:#0b3770;height:calc(100vh - 230px);min-height:380px}
+.radar iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.seg{display:flex;background:rgba(255,255,255,.08);border-radius:12px;padding:4px;margin-bottom:10px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;color:#cfe0f6;font:inherit;font-weight:800;font-style:italic;text-transform:uppercase;font-size:12.5px;padding:9px 4px;border-radius:9px;cursor:pointer}
+.seg button.on{background:#fff;color:var(--navy)}
+/* more */
+.links a{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--line);color:#fff;text-decoration:none;font-weight:700}
+.links a:last-child{border-bottom:0}
+.links a .i{width:34px;height:34px;border-radius:10px;background:var(--blue);display:grid;place-items:center;font-size:17px}
+.links a::after{content:"›";margin-left:auto;font-size:22px;color:#9fb6d6}
+.post{padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.post:last-child{border:0}
+.post b{display:block;font-weight:800;font-size:15px}
+.post .d{display:none;white-space:pre-wrap;font-size:13.5px;line-height:1.5;margin-top:6px;color:#e4edf9}
+.post.open .d{display:block}
+/* tab bar */
+nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;z-index:30;background:#fff;display:flex;padding:6px 4px calc(6px + var(--sb));border-top:3px solid var(--orange);box-shadow:0 -6px 18px rgba(4,30,80,.25)}
+nav.tabs button{flex:1;border:0;background:none;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:#6b82a5;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;cursor:pointer;position:relative}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button.on{color:var(--blue)}
+nav.tabs .badge{position:absolute;top:0;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:10px;border-radius:9px;min-width:17px;height:17px;display:none;place-items:center;padding:0 4px}
+nav.tabs .badge.show{display:grid}
+/* viewer */
+.viewer{position:fixed;inset:0;z-index:50;background:rgba(2,12,30,.96);display:none;align-items:center;justify-content:center;overflow:auto;touch-action:pinch-zoom}
+.viewer.show{display:flex}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain}
+.viewer button{position:fixed;top:calc(12px + var(--st));right:12px;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:var(--navy);font-size:22px;font-weight:900}
+.install{display:none}
+.install.show{display:block}
+.skel{height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.14),rgba(255,255,255,.06));background-size:200% 100%;animation:sk 1.2s infinite;margin:6px 0}@keyframes sk{to{background-position:-200% 0}}
+footer{text-align:center;padding:18px 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7f9bc2;font-weight:800}
+footer span{color:var(--orange)}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <img src="fw-logo.png" alt="First Warn Weather">
+  <div class="sp"></div>
+  <div class="upd" id="upd">Loading…</div>
+  <button class="rf" id="rf" aria-label="Refresh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+</header>
+
+<div class="ribbon day" id="dayRibbon" onclick="go('alerts')"><b id="dayType">First Warn Alert Day</b><span id="dayMsg"></span></div>
+<div class="ribbon" id="nwsRibbon" onclick="go('alerts')"><b id="nwsHead"></b><span id="nwsSub">Tap for details</span></div>
+
+<!-- TODAY -->
+<section class="view on" id="v-today">
+  <div class="card now">
+    <div class="loc">Now · St. Louis (Lambert)</div>
+    <div class="row"><div class="t" id="nowT">--<sup>°</sup></div><div><div class="c" id="nowC">&nbsp;</div><div class="tiny" id="nowFeel" style="color:#e3f0ff"></div></div></div>
+    <div class="stats">
+      <div><b id="nowW">--</b><small>Wind</small></div>
+      <div><b id="nowH">--</b><small>Humidity</small></div>
+      <div><b id="nowD">--</b><small>Dew Pt</small></div>
+      <div><b id="nowP">--</b><small>Pressure</small></div>
+    </div>
+  </div>
+
+  <h2>Dr. Nick's <em>Forecast</em></h2>
+  <div class="card">
+    <div class="nick"><img src="dr-nick.jpg" alt="Dr. Nick Palisch"><div><b>Dr. Nick Palisch</b><span class="tiny" id="fDate">Loading forecast…</span></div></div>
+    <ul class="hl" id="hl"><li><div class="skel"></div><div class="skel" style="width:70%"></div></li></ul>
+  </div>
+  <div id="todayGfx"></div>
+  <button class="btn" onclick="go('forecast')">Full Forecast &amp; Graphics</button>
+  <button class="btn ghost" onclick="go('radar')">Open Live Radar</button>
+</section>
+
+<!-- FORECAST -->
+<section class="view" id="v-forecast">
+  <h2>First Warn <em>Forecast</em></h2>
+  <div class="tiny" id="fDate2" style="margin:-4px 2px 10px"></div>
+  <div id="allGfx"></div>
+  <div class="card"><div class="narr" id="narr"></div></div>
+</section>
+
+<!-- RADAR -->
+<section class="view" id="v-radar">
+  <h2>Live <em>Radar</em></h2>
+  <div class="seg" id="rseg">
+    <button class="on" data-r="radar">Radar</button>
+    <button data-r="satellite">Satellite</button>
+    <button data-r="wind">Wind</button>
+    <button data-r="temp">Temps</button>
+  </div>
+  <div class="radar"><iframe id="radarF" title="Live radar" loading="lazy" allowfullscreen></iframe></div>
+  <a class="btn ghost" href="https://radar.weather.gov/station/KLSX/standard" target="_blank" rel="noopener">NWS St. Louis Radar (KLSX)</a>
+</section>
+
+<!-- ALERTS -->
+<section class="view" id="v-alerts">
+  <h2>Active <em>Alerts</em></h2>
+  <div id="alList"><div class="card"><div class="skel"></div><div class="skel" style="width:60%"></div></div></div>
+  <div id="sevWrap" style="display:none">
+    <h2>Severe <em>Outlook</em></h2>
+    <div class="tiny" id="sevDate" style="margin:-4px 2px 10px"></div>
+    <div id="sevGfx"></div>
+    <div class="card"><div class="narr" id="sevNarr"></div></div>
+  </div>
+  <div class="tiny" style="text-align:center;margin-top:8px">Warnings, watches and advisories from the National Weather Service for the First Warn coverage area.</div>
+</section>
+
+<!-- MORE -->
+<section class="view" id="v-more">
+  <div class="card install" id="installCard">
+    <b style="font-style:italic;font-weight:900;text-transform:uppercase">Add First Warn to your home screen</b>
+    <p class="muted" id="installTxt" style="margin-top:6px"></p>
+    <button class="btn" id="installBtn" style="display:none">Install the App</button>
+  </div>
+  <div id="blogWrap" style="display:none">
+    <h2>Dr. Nick's <em>Window</em></h2>
+    <div class="card" id="blog"></div>
+  </div>
+  <h2>First Warn <em>Links</em></h2>
+  <div class="card links">
+    <a href="weather-watchers.html"><span class="i">📍</span>Submit a Storm Report</a>
+    <a href="weather-watchers.html#apply"><span class="i">☂️</span>Become a Weather Watcher</a>
+    <a href="index.html"><span class="i">🌐</span>Full Website</a>
+    <a href="https://www.facebook.com/nickswx" target="_blank" rel="noopener"><span class="i">📘</span>Facebook</a>
+    <a href="https://www.tiktok.com/@nickwx" target="_blank" rel="noopener"><span class="i">🎵</span>TikTok</a>
+  </div>
+  <footer>First. <span>Accurate.</span> Trusted.</footer>
+</section>
+</div>
+
+<nav class="tabs" id="tabs">
+  <button class="on" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>Today</button>
+  <button data-v="forecast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Forecast</button>
+  <button data-v="radar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/></svg>Radar</button>
+  <button data-v="alerts"><span class="badge" id="badge"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.3v.2" stroke-linecap="round"/></svg>Alerts</button>
+  <button data-v="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</button>
+</nav>
+
+<div class="viewer" id="viewer" onclick="if(event.target===this)closeV()"><img id="vimg" alt=""><button onclick="closeV()" aria-label="Close">×</button></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lastUpdate=0, radarSet=false;
+
+/* ---------- tabs ---------- */
+function go(v){
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='radar'&&!radarSet)setRadar('radar');
+  history.replaceState(null,'','#'+v); window.scrollTo(0,0);
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+/* ---------- radar ---------- */
+function setRadar(o){
+  radarSet=true;
+  document.querySelectorAll('#rseg button').forEach(b=>b.classList.toggle('on',b.dataset.r===o));
+  const ov={radar:'radar',satellite:'satellite',wind:'wind',temp:'temp'}[o];
+  $('radarF').src=`https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=in&metricTemp=%C2%B0F&metricWind=mph&zoom=7&overlay=${ov}&product=${ov==='radar'||ov==='satellite'?ov:'ecmwf'}&level=surface&lat=38.4&lon=-90.6&detailLat=38.627&detailLon=-90.197&marker=true`;
+}
+document.querySelectorAll('#rseg button').forEach(b=>b.onclick=()=>setRadar(b.dataset.r));
+
+/* ---------- image viewer ---------- */
+function openV(src){$('vimg').src=src;$('viewer').classList.add('show')}
+function closeV(){$('viewer').classList.remove('show')}
+function gfx(src,alt,cb){return `<img class="gfx" src="${esc(src)}${cb}" alt="${esc(alt)}" loading="lazy" onclick="openV(this.src)" onerror="this.remove()">`}
+
+/* ---------- Dr. Nick forecast from the website ---------- */
+function highlights(n){
+  const lines=String(n||'').split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  let i=lines.findIndex(l=>/^highlights?$/i.test(l));
+  const pool=i>=0?lines.slice(i+1):lines;
+  const out=[];
+  for(const l of pool){
+    const m=l.match(/^(.{3,40}?)\s*[-–—:]\s+(.+)$/);
+    if(m)out.push([m[1],m[2]]);
+    else if(out.length&&/^[A-Z][A-Z\s&']+$/.test(l))break;
+    if(out.length>=5)break;
+  }
+  return out;
+}
+async function loadForecast(){
+  const r=await fetch('forecast.json?v='+Date.now(),{cache:'no-store'});
+  const d=await r.json();
+  const cb=d.updated?'?v='+new Date(d.updated).getTime():'';
+  const posted='Posted '+(d.date||'').replace(/\s+/g,' ').trim();
+  $('fDate').textContent=posted; $('fDate2').textContent=posted+' · Dr. Nick Palisch';
+  const hl=highlights(d.narrative);
+  $('hl').innerHTML=hl.length?hl.map(([a,b])=>`<li><b>${esc(a)}</b>${esc(b)}</li>`).join('')
+    :`<li>${esc(String(d.narrative||'No forecast posted yet. Check back each morning.').slice(0,260))}…</li>`;
+  $('narr').textContent=d.narrative||'No forecast posted yet.';
+  const imgs=[[d.img_24,'24-Hour Forecast'],[d.img_10,'10-Day Forecast'],[d.img_extra1,'Forecast'],[d.img_extra2,'Forecast'],[d.img_extra3,'Forecast'],[d.img_extra4,'Forecast'],[d.img_extra5,'Forecast'],[d.img_extra6,'Forecast']].filter(x=>x[0]);
+  $('todayGfx').innerHTML=imgs.slice(0,1).map(x=>gfx(x[0],x[1],cb)).join('');
+  $('allGfx').innerHTML=imgs.map(x=>gfx(x[0],x[1],cb)).join('');
+  // Alert Day
+  if(d.alertDay){$('dayRibbon').classList.add('show');$('dayType').textContent='First Warn Alert Day'+(d.alertType?' · '+d.alertType:'');$('dayMsg').textContent=d.alertMessage||''}
+  else $('dayRibbon').classList.remove('show');
+  // Severe outlook
+  if(d.severeActive&&(d.severeNarrative||d.img_severe1)){
+    $('sevWrap').style.display='block';
+    const sd=(d.severeNarrative||'').split('\n').slice(0,2).join(' · ');
+    $('sevDate').textContent=sd;
+    $('sevGfx').innerHTML=[d.img_severe1,d.img_severe2,d.img_severe3,d.img_severe4].filter(Boolean).map(s=>gfx(s,'Severe outlook',cb)).join('');
+    $('sevNarr').textContent=d.severeNarrative||'';
+  } else $('sevWrap').style.display='none';
+}
+
+/* ---------- current conditions (NWS, St. Louis Lambert) ---------- */
+const F=c=>c==null?null:Math.round(c*9/5+32);
+const dir=d=>d==null?'':['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
+async function loadNow(){
+  const r=await fetch('https://api.weather.gov/stations/KSTL/observations/latest',{headers:{Accept:'application/geo+json'}});
+  const p=(await r.json()).properties;
+  const t=F(p.temperature.value);
+  $('nowT').innerHTML=(t??'--')+'<sup>°</sup>';
+  $('nowC').textContent=p.textDescription||'';
+  const feel=F(p.heatIndex.value??p.windChill.value);
+  $('nowFeel').textContent=feel!=null&&feel!==t?'Feels like '+feel+'°':'';
+  const ws=p.windSpeed.value==null?null:Math.round(p.windSpeed.value*0.621371);
+  $('nowW').textContent=ws==null?'--':ws===0?'Calm':dir(p.windDirection.value)+' '+ws;
+  $('nowH').textContent=p.relativeHumidity.value==null?'--':Math.round(p.relativeHumidity.value)+'%';
+  $('nowD').textContent=F(p.dewpoint.value)==null?'--':F(p.dewpoint.value)+'°';
+  const pr=p.barometricPressure.value??p.seaLevelPressure.value;
+  $('nowP').textContent=pr==null?'--':(pr/3386.39).toFixed(2);
+}
+
+/* ---------- NWS alerts for the coverage area ---------- */
+const MO=['Audrain','Bollinger','Boone','Butler','Callaway','Cape Girardeau','Carter','Cole','Crawford','Dent','Dunklin','Franklin','Gasconade','Iron','Jefferson','Lincoln','Madison','Maries','Miller','Mississippi','Moniteau','Monroe','Montgomery','New Madrid','Osage','Pemiscot','Perry','Phelps','Pike','Ralls','Reynolds','Ripley','Scott','St. Charles','St. Francois','St. Louis','St. Louis City','Ste. Genevieve','Stoddard','Warren','Washington','Wayne'];
+const IL=['Adams','Alexander','Bond','Calhoun','Clinton','Fayette','Franklin','Greene','Jackson','Jefferson','Jersey','Johnson','Macoupin','Madison','Marion','Monroe','Montgomery','Perry','Pike','Pulaski','Randolph','Scott','St. Clair','Union','Washington'];
+const inArea=(desc,list,st)=>desc.split(/;\s*/).some(part=>{const n=part.replace(/,\s*[A-Z]{2}$/,'').replace(/ County$/,'').trim();const s=(part.match(/,\s*([A-Z]{2})$/)||[])[1];return (!s||s===st)&&list.includes(n)});
+let alerts=[];
+async function loadAlerts(){
+  const [mo,il]=await Promise.all(['MO','IL'].map(s=>fetch('https://api.weather.gov/alerts/active?area='+s,{headers:{Accept:'application/geo+json'}}).then(r=>r.json())));
+  const seen=new Set();
+  alerts=[...(mo.features||[]).filter(a=>inArea(a.properties.areaDesc||'',MO,'MO')),...(il.features||[]).filter(a=>inArea(a.properties.areaDesc||'',IL,'IL'))]
+    .filter(a=>!seen.has(a.properties.event+a.properties.areaDesc+a.properties.expires)&&seen.add(a.properties.event+a.properties.areaDesc+a.properties.expires));
+  const rank=e=>/warning/i.test(e)?0:/watch/i.test(e)?1:2;
+  alerts.sort((a,b)=>rank(a.properties.event)-rank(b.properties.event));
+  const n=alerts.length;
+  $('badge').textContent=n;$('badge').classList.toggle('show',n>0);
+  if(n){
+    const types=[...new Set(alerts.map(a=>a.properties.event))];
+    $('nwsHead').textContent=n+' Active Alert'+(n>1?'s':'')+': '+types.slice(0,2).join(' · ')+(types.length>2?' +more':'');
+    $('nwsRibbon').classList.add('show');
+    $('nwsRibbon').classList.toggle('day',!alerts.some(a=>/warning|watch/i.test(a.properties.event)));
+  } else $('nwsRibbon').classList.remove('show');
+  const icon=e=>/tornado/i.test(e)?'🌪️':/thunder|severe/i.test(e)?'⚡':/flood/i.test(e)?'🌊':/wind/i.test(e)?'🌬️':/winter|snow|ice|freez|blizzard/i.test(e)?'❄️':/heat/i.test(e)?'🔥':/fog/i.test(e)?'🌫️':/air/i.test(e)?'😷':'⚠️';
+  const fmt=t=>t?new Date(t).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'}):'';
+  $('alList').innerHTML=n?alerts.map(a=>{const p=a.properties;const ty=/warning/i.test(p.event)?'warning':/watch/i.test(p.event)?'watch':'';
+    return `<div class="al ${ty}" onclick="this.classList.toggle('open')"><h3>${icon(p.event)} ${esc(p.event)}</h3><div class="a">${esc((p.areaDesc||'').split(';').slice(0,6).join(' ·'))}${(p.areaDesc||'').split(';').length>6?' …':''}</div>${p.expires?`<div class="x">Until ${fmt(p.ends||p.expires)} · tap for details</div>`:''}<div class="d">${esc(p.headline||'')}\n\n${esc(p.description||'')}${p.instruction?'\n\nWHAT TO DO:\n'+esc(p.instruction):''}</div></div>`}).join('')
+    :`<div class="card allclear"><div class="ic">✅</div><b>All Clear</b><div class="muted">No active warnings, watches or advisories for the First Warn coverage area.</div></div>`;
+}
+
+/* ---------- Dr. Nick's Window blog ---------- */
+async function loadBlog(){
+  const r=await fetch('weather-blog.json?v='+Date.now(),{cache:'no-store'});
+  const posts=await r.json();
+  if(!Array.isArray(posts)||!posts.length){$('blogWrap').style.display='none';return}
+  $('blogWrap').style.display='block';
+  $('blog').innerHTML=posts.slice(0,6).map(p=>`<div class="post" onclick="this.classList.toggle('open')"><div class="tiny">${esc(p.category||'Weather')} · ${esc(p.date||'')}</div><b>${esc(p.title)}</b><div class="muted">${esc(p.excerpt||'')}</div><div class="d">${esc(p.body||p.content||'')}</div></div>`).join('');
+}
+
+/* ---------- refresh ---------- */
+async function refresh(){
+  $('rf').classList.add('spin');
+  await Promise.allSettled([loadForecast(),loadNow(),loadAlerts(),loadBlog()]);
+  $('rf').classList.remove('spin'); lastUpdate=Date.now(); stamp();
+}
+function stamp(){
+  if(!lastUpdate)return;
+  const m=Math.round((Date.now()-lastUpdate)/60000);
+  $('upd').innerHTML='Updated<br>'+(m<1?'just now':m+' min ago');
+}
+$('rf').onclick=refresh;
+setInterval(stamp,30000);
+setInterval(()=>{if(!document.hidden)refresh()},5*60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastUpdate>120000)refresh()});
+// pull to refresh
+let y0=null;addEventListener('touchstart',e=>{y0=scrollY===0?e.touches[0].clientY:null},{passive:true});
+addEventListener('touchend',e=>{if(y0!=null&&e.changedTouches[0].clientY-y0>90)refresh();y0=null},{passive:true});
+
+/* ---------- install prompt ---------- */
+let deferred=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(!standalone){
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  $('installCard').classList.add('show');
+  $('installTxt').textContent=ios?'In Safari, tap the Share button, then "Add to Home Screen." First Warn will open like an app.':'Tap "Install the App" below, or use your browser menu and choose "Add to Home screen."';
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('installBtn').style.display='flex'});
+$('installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('installCard').classList.remove('show')};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+
+{const h=(location.hash||'').slice(1);go(document.getElementById('v-'+h)?h:'today')}
+refresh();
+</script>
+</body>
+</html>
