@@ -409,6 +409,15 @@ footer{border-top-color:var(--gold)}
           </div>
           <div class="fg"><label>Current Temp (°F)</label><input type="number" id="rTemp" placeholder="e.g. 72"></div>
         </div>
+        <div class="fg"><label>Current Conditions</label>
+          <select id="rCond">
+            <option value="">Select conditions...</option>
+            <option>Sunny</option><option>Mostly sunny</option><option>Partly cloudy</option><option>Cloudy</option><option>Foggy</option>
+            <option>Light rain</option><option>Rain</option><option>Heavy rain</option><option>Thunderstorm</option><option>Severe storm / hail</option>
+            <option>Light snow</option><option>Heavy snow</option><option>Rain and snow</option><option>Sleet / freezing rain</option><option>Icy</option>
+            <option>Windy</option><option>Clear night</option><option>Cloudy night</option>
+          </select>
+        </div>
         <div class="fg"><label>Hail Size (if applicable)</label>
           <select id="rHail">
             <option value="">No hail / N/A</option>
@@ -674,6 +683,12 @@ function submitReport(){
   all.unshift(report);
   localStorage.setItem('fwWatcherReports',JSON.stringify(all.slice(0,100)));
 
+  // Send to First Warn so it can go on the Weather Watcher graphic
+  fetch('https://firstwarn-alerts.nickpalischphd.workers.dev/watch',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name,town:report.city||county.replace(/ (MO|IL)$/,' County, $1'),county,cond:document.getElementById('rCond').value||event.replace(/^[^A-Za-z]+/,''),temp:report.temp,note:desc,email:report.email})
+  }).catch(()=>{});
+
   // Also send via Formspree
   fetch('https://formspree.io/f/mkoybrrg',{
     method:'POST',
@@ -689,7 +704,7 @@ function submitReport(){
   document.getElementById('reportSuccess').style.display='block';
   document.getElementById('rName').value='';document.getElementById('rCounty').value='';
   document.getElementById('rCity').value='';document.getElementById('rEvent').value='';
-  document.getElementById('rTemp').value='';document.getElementById('rHail').value='';
+  document.getElementById('rTemp').value='';document.getElementById('rHail').value='';document.getElementById('rCond').value='';
   document.getElementById('rDesc').value='';document.getElementById('rEmail').value='';
   setTimeout(()=>document.getElementById('reportSuccess').style.display='none',8000);
   loadLiveFeed();
