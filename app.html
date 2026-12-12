@@ -53,6 +53,7 @@ h2::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--or
 .now .t{font-size:72px;font-weight:900;font-style:italic;line-height:.9;letter-spacing:-.02em}
 .now .t sup{font-size:30px;vertical-align:top;position:relative;top:6px}
 .now .c{font-size:18px;font-weight:800;font-style:italic;text-transform:uppercase;line-height:1.1}
+.locsw{border:0;background:rgba(4,31,71,.35);color:#fff;font:inherit;font-size:10px;letter-spacing:.08em;font-weight:800;text-transform:uppercase;border-radius:999px;padding:4px 9px;margin-left:6px;cursor:pointer;vertical-align:1px}
 .now .loc{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#e3f0ff;margin-bottom:6px;position:relative;z-index:1}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px;position:relative;z-index:1}
 .stats div{background:rgba(4,31,71,.35);border-radius:10px;padding:8px 6px;text-align:center}
@@ -157,7 +158,7 @@ footer span{color:var(--orange)}
 <!-- TODAY -->
 <section class="view on" id="v-today">
   <div class="card now">
-    <div class="loc">Now · St. Louis (Lambert)</div>
+    <div class="loc"><span id="nowLoc">Now · St. Louis (Lambert)</span> <button type="button" id="nowSwitch" class="locsw"></button></div>
     <div class="row"><div class="t" id="nowT">--<sup>°</sup></div><div><div class="c" id="nowC">&nbsp;</div><div class="tiny" id="nowFeel" style="color:#e3f0ff"></div></div></div>
     <div class="stats">
       <div><b id="nowW">--</b><small>Wind</small></div>
@@ -345,8 +346,36 @@ async function loadForecast(){
 /* ---------- current conditions (NWS, St. Louis Lambert) ---------- */
 const F=c=>c==null?null:Math.round(c*9/5+32);
 const dir=d=>d==null?'':['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
+/* where "Now" comes from: nearest NWS station to the phone, or St. Louis */
+const NOW_KEY='fwNowLoc';
+const nowPref=()=>{try{return JSON.parse(localStorage.getItem(NOW_KEY))||{mode:'auto'}}catch(e){return{mode:'auto'}}};
+const setNowPref=p=>{try{localStorage.setItem(NOW_KEY,JSON.stringify(p))}catch(e){}};
+const shortName=n=>String(n||'').replace(/\s*(International|Regional|Municipal|Memorial|County)?\s*Airport.*$/i,'').replace(/,.*$/,'').trim().slice(0,30)||'Nearby';
+function where(){return new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res(p.coords),e=>res(e&&e.code===1?'denied':null),{timeout:8000,maximumAge:900000})})}
+async function nowStations(){
+  const p=nowPref();
+  if(p.mode!=='auto')return [['KSTL','St. Louis (Lambert)']];
+  const c=await where();
+  if(c==='denied'){setNowPref({mode:'stl',denied:true});return [['KSTL','St. Louis (Lambert)']]}
+  if(!c)return p.st&&p.st.length?p.st:[['KSTL','St. Louis (Lambert)']];
+  const la=c.latitude.toFixed(2),lo=c.longitude.toFixed(2);
+  if(p.st&&p.at===la+','+lo&&Date.now()-(p.t||0)<6*3600e3)return p.st;
+  try{
+    const pt=await (await fetch(`https://api.weather.gov/points/${la},${lo}`,{headers:{Accept:'application/geo+json'}})).json();
+    const ss=await (await fetch(pt.properties.observationStations,{headers:{Accept:'application/geo+json'}})).json();
+    const st=(ss.features||[]).slice(0,3).map(f=>[f.properties.stationIdentifier,shortName(f.properties.name)]);
+    if(st.length){setNowPref({mode:'auto',st,at:la+','+lo,t:Date.now()});return st}
+  }catch(e){}
+  return [['KSTL','St. Louis (Lambert)']];
+}
+function nowSwitchLabel(){const p=nowPref();$('nowSwitch').textContent=p.mode==='auto'?'Use St. Louis':'📍 Use my location'}
+$('nowSwitch').onclick=()=>{const p=nowPref();setNowPref(p.mode==='auto'?{mode:'stl'}:{mode:'auto'});nowSwitchLabel();loadNow()};
 async function loadNow(){
-  const r=await fetch('https://api.weather.gov/stations/KSTL/observations/latest',{headers:{Accept:'application/geo+json'}});
+  nowSwitchLabel();
+  const sts=await nowStations();let r=null,name='';
+  for(const [id,n] of sts){try{const q=await fetch(`https://api.weather.gov/stations/${id}/observations/latest`,{headers:{Accept:'application/geo+json'}});if(!q.ok)continue;const j=await q.clone().json();if(j.properties&&j.properties.temperature&&j.properties.temperature.value!=null){r=q;name=n;break}}catch(e){}}
+  if(!r){r=await fetch('https://api.weather.gov/stations/KSTL/observations/latest',{headers:{Accept:'application/geo+json'}});name='St. Louis (Lambert)'}
+  $('nowLoc').textContent='Now · '+name; nowSwitchLabel();
   const p=(await r.json()).properties;
   const t=F(p.temperature.value);
   $('nowT').innerHTML=(t??'--')+'<sup>°</sup>';
