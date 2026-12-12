@@ -1,7 +1,7 @@
 // First Warn Weather — Service Worker
 // Caches core assets for offline use and fast loading
 
-const CACHE_NAME = 'firstwarnwx-v3';
+const CACHE_NAME = 'firstwarnwx-v4';
 const OFFLINE_URL = '/offline.html';
 
 // Files to cache immediately on install
@@ -129,4 +129,30 @@ self.addEventListener('notificationclick', event => {
       return clients.openWindow(url);
     })
   );
+});
+
+
+// ── PUSH: personal alerts from First Warn ──
+self.addEventListener('push', event => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = {title: 'First Warn Weather', body: event.data ? event.data.text() : ''}; }
+  event.waitUntil(self.registration.showNotification(d.title || 'First Warn Weather', {
+    body: d.body || '',
+    tag: d.tag || undefined,
+    renotify: !!d.tag,
+    requireInteraction: !!d.urgent,
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-96.png',
+    vibrate: d.urgent ? [300, 120, 300, 120, 300] : [200],
+    data: {url: d.url || '/app.html#alerts'}
+  }));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || '/app.html#alerts', self.location.origin).href;
+  event.waitUntil(clients.matchAll({type: 'window', includeUncontrolled: true}).then(list => {
+    for (const c of list) { if (c.url.includes('/app.html') && 'focus' in c) { c.navigate(url); return c.focus(); } }
+    return clients.openWindow(url);
+  }));
 });

@@ -111,6 +111,33 @@ nav.tabs .badge.show{display:grid}
 .install{display:none}
 .install.show{display:block}
 .skel{height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.14),rgba(255,255,255,.06));background-size:200% 100%;animation:sk 1.2s infinite;margin:6px 0}@keyframes sk{to{background-position:-200% 0}}
+/* my alerts */
+.ma-card{background:linear-gradient(135deg,#0b4a8f,#1565c8);border:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--navy);border-radius:999px;padding:6px 6px 6px 12px;font-size:13px;font-weight:800}
+.chip button{border:0;background:var(--navy);color:#fff;width:22px;height:22px;border-radius:50%;font-size:13px;line-height:1;cursor:pointer}
+.inp{width:100%;padding:12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:16px}
+.inp::placeholder{color:#a9c1e2}
+.clist{max-height:46vh;overflow:auto;margin-top:8px;border-radius:10px;background:rgba(0,0,0,.15)}
+.clist label{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
+.clist input{width:20px;height:20px;accent-color:var(--orange)}
+.tgrid{width:100%;border-collapse:collapse;font-size:13.5px}
+.tgrid th{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#cfe0f6;padding:6px 2px;font-weight:800}
+.tgrid td{padding:7px 2px;border-top:1px solid var(--line);text-align:center}
+.tgrid td:first-child{text-align:left;font-weight:700}
+.tgrid input{width:22px;height:22px;accent-color:var(--orange)}
+#maTypes details{border-top:1px solid var(--line)}
+#maTypes summary{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;cursor:pointer;font-weight:800;list-style:none}
+#maTypes summary::-webkit-details-marker{display:none}
+#maTypes summary::after{content:"›";transform:rotate(90deg);font-size:20px;color:#9fb6d6;margin-left:8px}
+#maTypes details[open] summary::after{transform:rotate(-90deg)}
+#maTypes summary small{margin-left:auto;font-size:11.5px;color:#ffc56b;font-weight:700}
+.trow{display:flex;gap:6px;margin:0 0 4px}
+.mini{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:8px;padding:5px 12px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.tl{display:flex;align-items:center;gap:10px;padding:9px 2px;font-size:14.5px;cursor:pointer}
+.tl input{width:21px;height:21px;accent-color:var(--orange);flex:none}
+.ma-st{font-size:13.5px;font-weight:700;margin-top:10px;min-height:1.2em}
+.ma-st.ok{color:#7be39a}.ma-st.err{color:#ffb3b3}
 footer{text-align:center;padding:18px 0 8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7f9bc2;font-weight:800}
 footer span{color:var(--orange)}
 </style>
@@ -184,8 +211,38 @@ footer span{color:var(--orange)}
   <div class="tiny" style="text-align:center;margin-top:8px">Warnings, watches and advisories from the National Weather Service for the First Warn coverage area.</div>
 </section>
 
+<!-- MY ALERTS -->
+<section class="view" id="v-myalerts">
+  <h2>My <em>Alerts</em></h2>
+  <p class="muted" style="margin:-4px 2px 12px">Pick any Missouri or Illinois counties and the alerts you want. First Warn sends them to this phone, even when the app is closed.</p>
+  <div class="card" id="maIos" style="display:none;border-color:var(--orange)"><b>On iPhone, add First Warn to your Home Screen first.</b><p class="muted" style="margin-top:6px">In Safari, tap the Share button, then “Add to Home Screen.” Open First Warn from your Home Screen and come back here to turn on alerts.</p></div>
+  <div class="card">
+    <b style="font-style:italic;font-weight:900;text-transform:uppercase">1. My counties</b>
+    <div class="chips" id="maChips"></div>
+    <button type="button" class="btn ghost" id="maLoc" style="margin:0 0 10px">📍 Add the county I'm in now</button>
+    <div class="seg" id="maState"><button class="on" data-s="MO" type="button">Missouri</button><button data-s="IL" type="button">Illinois</button></div>
+    <input class="inp" id="maSearch" type="search" placeholder="Search counties…" autocomplete="off" aria-label="Search counties">
+    <div class="clist" id="maList"></div>
+  </div>
+  <div class="card">
+    <b style="font-style:italic;font-weight:900;text-transform:uppercase">2. What to alert me about</b>
+    <div id="maTypes"></div>
+    <p class="tiny" style="margin-top:8px">Warnings mean act now. Watches mean be ready. Advisories and statements are for less serious hazards. Amber, civil and safety alerts are sent only when they come through the National Weather Service.</p>
+  </div>
+  <button type="button" class="btn" id="maOn">Turn on my alerts</button>
+  <button type="button" class="btn ghost" id="maTest" style="display:none">Send me a test alert</button>
+  <button type="button" class="btn ghost" id="maOff" style="display:none">Turn off my alerts</button>
+  <div class="ma-st" id="maSt" aria-live="polite"></div>
+  <p class="tiny" style="margin-top:14px;line-height:1.5">Personal alerts come from the National Weather Service and can arrive a minute or two after they are issued. Keep Wireless Emergency Alerts on in your phone's settings and use a NOAA Weather Radio too.</p>
+  <button type="button" class="btn ghost" onclick="go('more')" style="margin-top:12px">Back</button>
+</section>
 <!-- MORE -->
 <section class="view" id="v-more">
+  <div class="card ma-card" onclick="go('myalerts')" style="cursor:pointer">
+    <b style="font-style:italic;font-weight:900;text-transform:uppercase;font-size:17px">🔔 My Personal Alerts</b>
+    <p class="muted" id="maSummary" style="margin-top:6px;color:#e3f0ff">Get warnings for the Missouri and Illinois counties you choose, sent right to this phone.</p>
+    <span class="btn" style="margin-top:10px">Set up my alerts</span>
+  </div>
   <div class="card install" id="installCard">
     <b style="font-style:italic;font-weight:900;text-transform:uppercase">Add First Warn to your home screen</b>
     <p class="muted" id="installTxt" style="margin-top:6px"></p>
@@ -225,7 +282,7 @@ let lastUpdate=0, radarSet=false;
 /* ---------- tabs ---------- */
 function go(v){
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
-  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='myalerts'&&b.dataset.v==='more')));
   if(v==='radar'&&!radarSet)setRadar('radar');
   history.replaceState(null,'','#'+v); window.scrollTo(0,0);
 }
@@ -358,6 +415,142 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now(
 // pull to refresh
 let y0=null;addEventListener('touchstart',e=>{y0=scrollY===0?e.touches[0].clientY:null},{passive:true});
 addEventListener('touchend',e=>{if(y0!=null&&e.changedTouches[0].clientY-y0>90)refresh();y0=null},{passive:true});
+
+
+/* ---------- My Personal Alerts ---------- */
+const PUSH_API = '/*PUSH_API*/';
+const MA_COUNTIES = {"MO":[["29001","Adair"],["29003","Andrew"],["29005","Atchison"],["29007","Audrain"],["29009","Barry"],["29011","Barton"],["29013","Bates"],["29015","Benton"],["29017","Bollinger"],["29019","Boone"],["29021","Buchanan"],["29023","Butler"],["29025","Caldwell"],["29027","Callaway"],["29029","Camden"],["29031","Cape Girardeau"],["29033","Carroll"],["29035","Carter"],["29037","Cass"],["29039","Cedar"],["29041","Chariton"],["29043","Christian"],["29045","Clark"],["29047","Clay"],["29049","Clinton"],["29051","Cole"],["29053","Cooper"],["29055","Crawford"],["29057","Dade"],["29059","Dallas"],["29061","Daviess"],["29063","DeKalb"],["29065","Dent"],["29067","Douglas"],["29069","Dunklin"],["29071","Franklin"],["29073","Gasconade"],["29075","Gentry"],["29077","Greene"],["29079","Grundy"],["29081","Harrison"],["29083","Henry"],["29085","Hickory"],["29087","Holt"],["29089","Howard"],["29091","Howell"],["29093","Iron"],["29095","Jackson"],["29097","Jasper"],["29099","Jefferson"],["29101","Johnson"],["29103","Knox"],["29105","Laclede"],["29107","Lafayette"],["29109","Lawrence"],["29111","Lewis"],["29113","Lincoln"],["29115","Linn"],["29117","Livingston"],["29121","Macon"],["29123","Madison"],["29125","Maries"],["29127","Marion"],["29119","McDonald"],["29129","Mercer"],["29131","Miller"],["29133","Mississippi"],["29135","Moniteau"],["29137","Monroe"],["29139","Montgomery"],["29141","Morgan"],["29143","New Madrid"],["29145","Newton"],["29147","Nodaway"],["29149","Oregon"],["29151","Osage"],["29153","Ozark"],["29155","Pemiscot"],["29157","Perry"],["29159","Pettis"],["29161","Phelps"],["29163","Pike"],["29165","Platte"],["29167","Polk"],["29169","Pulaski"],["29171","Putnam"],["29173","Ralls"],["29175","Randolph"],["29177","Ray"],["29179","Reynolds"],["29181","Ripley"],["29195","Saline"],["29197","Schuyler"],["29199","Scotland"],["29201","Scott"],["29203","Shannon"],["29205","Shelby"],["29183","St. Charles"],["29185","St. Clair"],["29187","St. Francois"],["29189","St. Louis"],["29510","St. Louis City"],["29186","Ste. Genevieve"],["29207","Stoddard"],["29209","Stone"],["29211","Sullivan"],["29213","Taney"],["29215","Texas"],["29217","Vernon"],["29219","Warren"],["29221","Washington"],["29223","Wayne"],["29225","Webster"],["29227","Worth"],["29229","Wright"]],"IL":[["17001","Adams"],["17003","Alexander"],["17005","Bond"],["17007","Boone"],["17009","Brown"],["17011","Bureau"],["17013","Calhoun"],["17015","Carroll"],["17017","Cass"],["17019","Champaign"],["17021","Christian"],["17023","Clark"],["17025","Clay"],["17027","Clinton"],["17029","Coles"],["17031","Cook"],["17033","Crawford"],["17035","Cumberland"],["17039","De Witt"],["17037","DeKalb"],["17041","Douglas"],["17043","DuPage"],["17045","Edgar"],["17047","Edwards"],["17049","Effingham"],["17051","Fayette"],["17053","Ford"],["17055","Franklin"],["17057","Fulton"],["17059","Gallatin"],["17061","Greene"],["17063","Grundy"],["17065","Hamilton"],["17067","Hancock"],["17069","Hardin"],["17071","Henderson"],["17073","Henry"],["17075","Iroquois"],["17077","Jackson"],["17079","Jasper"],["17081","Jefferson"],["17083","Jersey"],["17085","Jo Daviess"],["17087","Johnson"],["17089","Kane"],["17091","Kankakee"],["17093","Kendall"],["17095","Knox"],["17099","LaSalle"],["17097","Lake"],["17101","Lawrence"],["17103","Lee"],["17105","Livingston"],["17107","Logan"],["17115","Macon"],["17117","Macoupin"],["17119","Madison"],["17121","Marion"],["17123","Marshall"],["17125","Mason"],["17127","Massac"],["17109","McDonough"],["17111","McHenry"],["17113","McLean"],["17129","Menard"],["17131","Mercer"],["17133","Monroe"],["17135","Montgomery"],["17137","Morgan"],["17139","Moultrie"],["17141","Ogle"],["17143","Peoria"],["17145","Perry"],["17147","Piatt"],["17149","Pike"],["17151","Pope"],["17153","Pulaski"],["17155","Putnam"],["17157","Randolph"],["17159","Richland"],["17161","Rock Island"],["17165","Saline"],["17167","Sangamon"],["17169","Schuyler"],["17171","Scott"],["17173","Shelby"],["17163","St. Clair"],["17175","Stark"],["17177","Stephenson"],["17179","Tazewell"],["17181","Union"],["17183","Vermilion"],["17185","Wabash"],["17187","Warren"],["17189","Washington"],["17191","Wayne"],["17193","White"],["17195","Whiteside"],["17197","Will"],["17199","Williamson"],["17201","Winnebago"],["17203","Woodford"]]};
+const MA_GROUPS = [
+  ['Severe weather', [
+    ['TOW', 'Tornado Warning', ['Tornado Warning'], 1],
+    ['TOA', 'Tornado Watch', ['Tornado Watch'], 1],
+    ['SVW', 'Severe Thunderstorm Warning', ['Severe Thunderstorm Warning'], 1],
+    ['SVA', 'Severe Thunderstorm Watch', ['Severe Thunderstorm Watch'], 1],
+    ['SVS', 'Severe Weather Statement', ['Severe Weather Statement'], 0],
+    ['EWW', 'Extreme Wind Warning', ['Extreme Wind Warning'], 1],
+    ['SPS', 'Special Weather Statement', ['Special Weather Statement'], 0]]],
+  ['Winter and cold', [
+    ['BZW', 'Blizzard Warning', ['Blizzard Warning'], 1],
+    ['WSW', 'Winter Storm Warning', ['Winter Storm Warning'], 1],
+    ['WSA', 'Winter Storm Watch', ['Winter Storm Watch'], 1],
+    ['ISW', 'Ice Storm Warning', ['Ice Storm Warning'], 1],
+    ['WWY', 'Winter Weather Advisory', ['Winter Weather Advisory'], 0],
+    ['SQW', 'Snow Squall Warning', ['Snow Squall Warning'], 1],
+    ['ECW', 'Extreme Cold Warning', ['Extreme Cold Warning', 'Wind Chill Warning'], 1],
+    ['ECA', 'Extreme Cold Watch', ['Extreme Cold Watch', 'Wind Chill Watch'], 0],
+    ['CWY', 'Cold Weather Advisory', ['Cold Weather Advisory', 'Wind Chill Advisory'], 0],
+    ['FZW', 'Freeze Warning', ['Freeze Warning', 'Hard Freeze Warning'], 0],
+    ['FZA', 'Freeze Watch', ['Freeze Watch', 'Hard Freeze Watch'], 0],
+    ['FRY', 'Frost Advisory', ['Frost Advisory'], 0]]],
+  ['Flooding', [
+    ['FFW', 'Flash Flood Warning', ['Flash Flood Warning'], 1],
+    ['FLW', 'Flood Warning', ['Flood Warning'], 1],
+    ['FFA', 'Flood Watch', ['Flood Watch', 'Flash Flood Watch'], 1],
+    ['FLY', 'Flood Advisory', ['Flood Advisory'], 0],
+    ['FLS', 'Flood Statement', ['Flood Statement', 'Flash Flood Statement'], 0]]],
+  ['Heat and fire', [
+    ['EHW', 'Extreme Heat Warning', ['Extreme Heat Warning', 'Excessive Heat Warning'], 1],
+    ['EHA', 'Extreme Heat Watch', ['Extreme Heat Watch', 'Excessive Heat Watch'], 0],
+    ['HTY', 'Heat Advisory', ['Heat Advisory'], 0],
+    ['FWA', 'Fire Weather Watch', ['Fire Weather Watch'], 0],
+    ['RFW', 'Red Flag Warning', ['Red Flag Warning'], 0]]],
+  ['Wind', [
+    ['HWW', 'High Wind Warning', ['High Wind Warning'], 1],
+    ['HWA', 'High Wind Watch', ['High Wind Watch'], 0],
+    ['WIY', 'Wind Advisory', ['Wind Advisory'], 0]]],
+  ['Visibility and air', [
+    ['FGY', 'Dense Fog Advisory', ['Dense Fog Advisory'], 0],
+    ['ZFY', 'Freezing Fog Advisory', ['Freezing Fog Advisory'], 0],
+    ['SMY', 'Dense Smoke Advisory', ['Dense Smoke Advisory'], 0],
+    ['DUY', 'Blowing Dust / Dust Storm', ['Blowing Dust Advisory', 'Blowing Dust Warning', 'Dust Storm Warning', 'Dust Advisory'], 0],
+    ['AFY', 'Ashfall Advisory', ['Ashfall Advisory', 'Ashfall Warning'], 0],
+    ['ASY', 'Air Stagnation Advisory', ['Air Stagnation Advisory'], 0],
+    ['AQA', 'Air Quality Alert', ['Air Quality Alert'], 0]]],
+  ['Civil and safety', [
+    ['CAE', 'Amber Alert (Child Abduction)', ['Child Abduction Emergency'], 1],
+    ['BLU', 'Blue Alert', ['Blue Alert'], 0],
+    ['CDW', 'Civil Danger Warning', ['Civil Danger Warning'], 1],
+    ['CEM', 'Civil Emergency Message', ['Civil Emergency Message'], 1],
+    ['SPW', 'Shelter in Place Warning', ['Shelter In Place Warning'], 1],
+    ['EVI', 'Evacuation Immediate', ['Evacuation Immediate'], 1],
+    ['LEW', 'Law Enforcement Warning', ['Law Enforcement Warning'], 1],
+    ['LAE', 'Local Area Emergency', ['Local Area Emergency'], 1]]],
+  ['Geological and technological', [
+    ['EQW', 'Earthquake Warning', ['Earthquake Warning'], 1],
+    ['VOW', 'Volcano Warning', ['Volcano Warning'], 0],
+    ['AVW', 'Avalanche Warning', ['Avalanche Warning', 'Avalanche Watch', 'Avalanche Advisory'], 0],
+    ['FRW', 'Fire Warning', ['Fire Warning'], 1],
+    ['HMW', 'Hazardous Materials Warning', ['Hazardous Materials Warning'], 1],
+    ['NUW', 'Nuclear Power Plant Warning', ['Nuclear Power Plant Warning'], 1],
+    ['RHW', 'Radiological Hazard Warning', ['Radiological Hazard Warning'], 1],
+    ['TOE', '911 Telephone Outage', ['911 Telephone Outage Emergency', '911 Telephone Outage'], 1]]]
+];
+
+const MA_CODES = new Set(MA_GROUPS.flatMap(g => g[1].map(x => x[0])));
+const MA_DEF = MA_GROUPS.flatMap(g => g[1].filter(x => x[3]).map(x => x[0]));
+const MA_NAME = {}; for (const st of ['MO', 'IL']) for (const [f, n] of MA_COUNTIES[st]) MA_NAME[f] = n + (f === '29510' ? '' : ' Co.') + ', ' + st;
+let ma = {counties: [], types: MA_DEF.slice(), on: false}, maTab = 'MO';
+try { const v = JSON.parse(localStorage.getItem('fwMyAlerts')); if (v && Array.isArray(v.counties)) { const t = Array.isArray(v.types) ? v.types.filter(x => MA_CODES.has(x)) : []; ma = {counties: v.counties.filter(f => MA_NAME[f]), types: t.length ? t : MA_DEF.slice(), on: !!v.on}; } } catch (e) {}
+const maSave = () => { try { localStorage.setItem('fwMyAlerts', JSON.stringify(ma)); } catch (e) {} };
+const maSt = (m, c) => { $('maSt').className = 'ma-st ' + (c || ''); $('maSt').textContent = m; };
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent), standaloneNow = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const pushOK = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && !/\/\*PUSH/.test(PUSH_API);
+function maRender() {
+  $('maChips').innerHTML = ma.counties.length ? ma.counties.map(f => `<span class="chip">${esc(MA_NAME[f])}<button type="button" data-rm="${f}" aria-label="Remove ${esc(MA_NAME[f])}">×</button></span>`).join('') : '<span class="tiny">No counties picked yet.</span>';
+  const q = $('maSearch').value.trim().toLowerCase();
+  $('maList').innerHTML = MA_COUNTIES[maTab].filter(([f, n]) => !q || n.toLowerCase().includes(q)).map(([f, n]) => `<label><input type="checkbox" data-f="${f}"${ma.counties.includes(f) ? ' checked' : ''}> ${esc(n)}${f === '29510' ? '' : ' County'}</label>`).join('') || '<p class="tiny" style="padding:12px">No county by that name.</p>';
+  const openG = new Set([...$('maTypes').querySelectorAll('details[open]')].map(d => d.dataset.g)); if (!$('maTypes').children.length) openG.add('0');
+  $('maTypes').innerHTML = MA_GROUPS.map(([g, list], gi) => { const n = list.filter(x => ma.types.includes(x[0])).length;
+    return `<details data-g="${gi}"${openG.has(String(gi)) ? ' open' : ''}><summary><span>${esc(g)}</span><small>${n} of ${list.length} on</small></summary><div class="trow"><button type="button" class="mini" data-all="${gi}">All</button><button type="button" class="mini" data-none="${gi}">None</button></div>` + list.map(([c, l]) => `<label class="tl"><input type="checkbox" data-t="${c}"${ma.types.includes(c) ? ' checked' : ''}> ${esc(l)}</label>`).join('') + '</details>'; }).join('');
+  $('maOn').textContent = ma.on ? 'Save my changes' : 'Turn on my alerts';
+  $('maTest').style.display = $('maOff').style.display = ma.on ? '' : 'none';
+  $('maIos').style.display = isIOS && !standaloneNow ? '' : 'none';
+  $('maSummary').textContent = ma.on ? `On for ${ma.counties.length} count${ma.counties.length === 1 ? 'y' : 'ies'}: ${ma.counties.slice(0, 3).map(f => MA_NAME[f]).join('; ')}${ma.counties.length > 3 ? '…' : ''}` : 'Get warnings for the Missouri and Illinois counties you choose, sent right to this phone.';
+}
+$('maState').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (!b) return; maTab = b.dataset.s; $('maState').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); maRender(); });
+$('maSearch').addEventListener('input', maRender);
+$('maList').addEventListener('change', e => { const f = e.target.dataset.f; if (!f) return; ma.counties = e.target.checked ? [...new Set([...ma.counties, f])].slice(0, 60) : ma.counties.filter(x => x !== f); maSave(); maRender(); });
+$('maChips').addEventListener('click', e => { const f = e.target.dataset.rm; if (!f) return; ma.counties = ma.counties.filter(x => x !== f); maSave(); maRender(); });
+$('maTypes').addEventListener('change', e => { const t = e.target.dataset.t; if (!t) return; ma.types = e.target.checked ? [...new Set([...ma.types, t])] : ma.types.filter(x => x !== t); maSave(); maRender(); });
+$('maTypes').addEventListener('click', e => { const b = e.target.closest('button[data-all],button[data-none]'); if (!b) return; const g = MA_GROUPS[+(b.dataset.all ?? b.dataset.none)][1].map(x => x[0]); ma.types = b.dataset.all !== undefined ? [...new Set([...ma.types, ...g])] : ma.types.filter(x => !g.includes(x)); maSave(); maRender(); });
+$('maLoc').onclick = () => {
+  if (!navigator.geolocation) { maSt('This phone cannot share its location.', 'err'); return; }
+  maSt('Finding your county…');
+  navigator.geolocation.getCurrentPosition(async pos => {
+    try {
+      const r = await fetch(`https://api.weather.gov/points/${pos.coords.latitude.toFixed(4)},${pos.coords.longitude.toFixed(4)}`, {headers: {Accept: 'application/geo+json'}});
+      const m = /\/(MO|IL)C(\d{3})$/.exec(((await r.json()).properties || {}).county || '');
+      if (!m) { maSt('You are outside Missouri and Illinois. Pick counties from the list.', 'err'); return; }
+      const f = (m[1] === 'MO' ? '29' : '17') + m[2];
+      if (!MA_NAME[f]) { maSt('Could not match your county. Pick it from the list.', 'err'); return; }
+      ma.counties = [...new Set([...ma.counties, f])]; maSave(); maRender(); maSt('Added ' + MA_NAME[f] + '.', 'ok');
+    } catch (e) { maSt('Could not look up your county. Pick it from the list.', 'err'); }
+  }, () => maSt('Location is off for First Warn. Pick your county from the list.', 'err'), {timeout: 15000, maximumAge: 600000});
+};
+const unb64 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+async function maSub(create) {
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub && create) { const k = await (await fetch(PUSH_API + '/vapid')).json(); sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: unb64(k.key)}); }
+  return sub;
+}
+async function maPost(path, body) { const r = await fetch(PUSH_API + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}); const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || 'The alert service did not answer (' + r.status + ').'); return j; }
+$('maOn').onclick = async () => {
+  if (!ma.counties.length) { maSt('Pick at least one county first.', 'err'); return; }
+  if (!ma.types.length) { maSt('Pick at least one kind of alert.', 'err'); return; }
+  if (isIOS && !standaloneNow) { maSt('Add First Warn to your Home Screen first, then open it from there.', 'err'); return; }
+  if (!pushOK) { maSt(/\/\*PUSH/.test(PUSH_API) ? 'Personal alerts are almost ready. Check back soon.' : 'This browser cannot receive alerts. Try Chrome, Edge or Safari on a phone.', 'err'); return; }
+  const b = $('maOn'); b.disabled = true; maSt('Turning on alerts…');
+  try {
+    if (Notification.permission !== 'granted') { const p = await Notification.requestPermission(); if (p !== 'granted') throw new Error('Notifications are blocked for First Warn. Allow them in your phone settings, then try again.'); }
+    const sub = await maSub(true);
+    await maPost('/subscribe', {sub: sub.toJSON(), counties: ma.counties, types: ma.types});
+    const was = ma.on; ma.on = true; maSave(); maRender(); maSt(was ? '✅ Saved. Your alerts are updated.' : '✅ Alerts are on. Press “Send me a test alert” to make sure they come through.', 'ok');
+  } catch (e) { maSt('⚠️ ' + (e.message || 'Could not turn on alerts.'), 'err'); } finally { b.disabled = false; }
+};
+$('maTest').onclick = async () => { try { const sub = await maSub(false); if (!sub) throw new Error('Alerts are not on for this phone. Press Turn on my alerts.'); maSt('Sending a test…'); const j = await maPost('/test', {sub: sub.toJSON()}); maSt(j.ok ? '✅ Test sent. It should pop up in a few seconds.' : '⚠️ The test did not go through. Turn alerts off and on again.', j.ok ? 'ok' : 'err'); } catch (e) { maSt('⚠️ ' + e.message, 'err'); } };
+$('maOff').onclick = async () => { try { const sub = await maSub(false); if (sub) { await maPost('/unsubscribe', {sub: sub.toJSON()}).catch(() => {}); await sub.unsubscribe(); } ma.on = false; maSave(); maRender(); maSt('Alerts are off for this phone.', 'ok'); } catch (e) { maSt('⚠️ ' + e.message, 'err'); } };
+maRender();
 
 /* ---------- install prompt ---------- */
 let deferred=null;
