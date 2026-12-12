@@ -1,7 +1,7 @@
 // First Warn Weather — Service Worker
 // Caches core assets for offline use and fast loading
 
-const CACHE_NAME = 'firstwarnwx-v5';
+const CACHE_NAME = 'firstwarnwx-v6';
 const OFFLINE_URL = '/offline.html';
 
 // Files to cache immediately on install

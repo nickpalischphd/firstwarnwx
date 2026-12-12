@@ -34,6 +34,11 @@ header .sp{flex:1}
 .ribbon.show{display:block}
 .ribbon b{display:block;font-style:italic;font-weight:900;font-size:15px;letter-spacing:.02em;text-transform:uppercase}
 .ribbon span{font-size:13px;color:#ffe2e2}
+.ribbon.live{background:linear-gradient(90deg,#8e0000,#e53935);box-shadow:0 6px 18px rgba(229,57,53,.45)}
+.ribbon .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;margin-right:8px;animation:blink 1s infinite;vertical-align:1px}
+@keyframes blink{50%{opacity:.25}}
+.player{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ribbon.day{background:linear-gradient(90deg,var(--orange2),var(--orange));color:#fff;box-shadow:0 6px 18px rgba(243,154,30,.35)}
 .ribbon.day span{color:#fff6e6}
 /* views */
@@ -152,6 +157,7 @@ footer span{color:var(--orange)}
   <button class="rf" id="rf" aria-label="Refresh"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
 </header>
 
+<div class="ribbon live" id="liveRibbon" onclick="go('live')"><b><i class="dot"></i>Live now · <span id="liveTitle">Dr. Nick</span></b><span>Tap to watch First Warn live coverage</span></div>
 <div class="ribbon day" id="dayRibbon" onclick="go('alerts')"><b id="dayType">First Warn Alert Day</b><span id="dayMsg"></span></div>
 <div class="ribbon" id="nwsRibbon" onclick="go('alerts')"><b id="nwsHead"></b><span id="nwsSub">Tap for details</span></div>
 
@@ -237,6 +243,11 @@ footer span{color:var(--orange)}
   <p class="tiny" style="margin-top:14px;line-height:1.5">Personal alerts come from the National Weather Service and can arrive a minute or two after they are issued. Keep Wireless Emergency Alerts on in your phone's settings and use a NOAA Weather Radio too.</p>
   <button type="button" class="btn ghost" onclick="go('more')" style="margin-top:12px">Back</button>
 </section>
+<!-- LIVE -->
+<section class="view" id="v-live">
+  <h2>First Warn <em>Live</em></h2>
+  <div id="liveWrap"></div>
+</section>
 <!-- MORE -->
 <section class="view" id="v-more">
   <div class="card ma-card" onclick="go('myalerts')" style="cursor:pointer">
@@ -285,6 +296,7 @@ function go(v){
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='myalerts'&&b.dataset.v==='more')));
   if(v==='radar'&&!radarSet)setRadar('radar');
+  if(v==='live')showLive(liveV); else if($('liveWrap'))$('liveWrap').innerHTML='';
   history.replaceState(null,'','#'+v); window.scrollTo(0,0);
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
@@ -317,6 +329,11 @@ function highlights(n){
   }
   return out;
 }
+let liveV=null;
+function liveSrc(v){if(!v||!v.on)return '';if(v.platform==='facebook'&&v.url)return 'https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(v.url)+'&show_text=false&autoplay=true&mute=false';if(v.video)return 'https://www.youtube.com/embed/'+encodeURIComponent(v.video)+'?autoplay=1&playsinline=1&rel=0';if(v.channel)return 'https://www.youtube.com/embed/live_stream?channel='+encodeURIComponent(v.channel)+'&autoplay=1&playsinline=1';return ''}
+function showLive(v){const on=!!(v&&v.on&&liveSrc(v));const changed=JSON.stringify(v||{})!==JSON.stringify(liveV||{});liveV=v||null;$('liveRibbon').classList.toggle('show',on);if(on)$('liveTitle').textContent=v.title||'Dr. Nick';const viewing=$('v-live').classList.contains('on');if(!viewing){$('liveWrap').innerHTML='';return}if(!changed&&$('liveWrap').children.length)return;
+  $('liveWrap').innerHTML=on?`<div class="player"><iframe src="${liveSrc(v)}" title="First Warn live video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><div class="card" style="margin-top:12px"><b style="font-style:italic;font-weight:900;text-transform:uppercase">${esc(v.title||'Live coverage')}</b><p class="muted" style="margin-top:4px">Live since ${new Date(v.started).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}. If the video does not start, tap it.</p></div>`
+    :`<div class="card allclear"><div class="ic">📺</div><b>Not live right now</b><div class="muted">When Dr. Nick goes live for severe weather, the video plays right here and you will see a red LIVE banner.</div></div>`}
 async function loadForecast(){
   const r=await fetch('forecast.json?v='+Date.now(),{cache:'no-store'});
   const d=await r.json();
@@ -330,6 +347,7 @@ async function loadForecast(){
   const imgs=[[d.img_24,'24-Hour Forecast'],[d.img_10,'10-Day Forecast'],[d.img_extra1,'Forecast'],[d.img_extra2,'Forecast'],[d.img_extra3,'Forecast'],[d.img_extra4,'Forecast'],[d.img_extra5,'Forecast'],[d.img_extra6,'Forecast']].filter(x=>x[0]);
   $('todayGfx').innerHTML=imgs.slice(0,1).map(x=>gfx(x[0],x[1],cb)).join('');
   $('allGfx').innerHTML=imgs.map(x=>gfx(x[0],x[1],cb)).join('');
+  showLive(d.liveVideo);
   // Alert Day
   if(d.alertDay){$('dayRibbon').classList.add('show');$('dayType').textContent='First Warn Alert Day'+(d.alertType?' · '+d.alertType:'');$('dayMsg').textContent=d.alertMessage||''}
   else $('dayRibbon').classList.remove('show');
@@ -440,6 +458,7 @@ function stamp(){
 $('rf').onclick=refresh;
 setInterval(stamp,30000);
 setInterval(()=>{if(!document.hidden)refresh()},5*60000);
+setInterval(async()=>{if(document.hidden)return;try{const d=await (await fetch('forecast.json?v='+Date.now(),{cache:'no-store'})).json();showLive(d.liveVideo)}catch(e){}},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastUpdate>120000)refresh()});
 // pull to refresh
 let y0=null;addEventListener('touchstart',e=>{y0=scrollY===0?e.touches[0].clientY:null},{passive:true});
