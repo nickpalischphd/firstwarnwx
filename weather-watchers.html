@@ -428,6 +428,7 @@ footer{border-top-color:var(--gold)}
           </select>
         </div>
         <div class="fg"><label>Description *</label><textarea id="rDesc" placeholder="Describe what you are seeing — be specific. Include wind direction, damage, flooding depth, visibility, etc."></textarea></div>
+        <div class="fg"><label>Photo (optional)</label><input type="file" id="rPhoto" accept="image/*"><small style="display:block;opacity:.8;margin-top:4px">By sending a photo you give First Warn Weather permission to show it on air and online with your first name.</small></div>
         <div class="fg"><label>Your Email (optional — for follow-up)</label><input type="email" id="rEmail" placeholder="your@email.com"></div>
         <button class="btn-red" style="width:100%;padding:1rem;font-size:0.9rem;border-radius:2px" onclick="submitReport()">Submit Storm Report →</button>
         <p style="font-size:0.72rem;color:var(--text-mid);margin-top:0.8rem;line-height:1.5;">For life-threatening emergencies always call <strong style="color:#fff">911 first</strong>. This form is for weather observation reporting only.</p>
@@ -659,7 +660,8 @@ function loadLiveFeed(){
 }
 
 // ── SUBMIT STORM REPORT ──
-function submitReport(){
+function fwPhoto(file){return new Promise(res=>{if(!file)return res('');const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>880000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q);}res(d.length>880000?'':d);};img.onerror=()=>{URL.revokeObjectURL(u);res('');};img.src=u;});}
+async function submitReport(){
   const name=document.getElementById('rName').value.trim();
   const county=document.getElementById('rCounty').value;
   const event=document.getElementById('rEvent').value;
@@ -684,9 +686,10 @@ function submitReport(){
   localStorage.setItem('fwWatcherReports',JSON.stringify(all.slice(0,100)));
 
   // Send to First Warn so it can go on the Weather Watcher graphic
+  const photo=await fwPhoto((document.getElementById('rPhoto').files||[])[0]);
   fetch('https://firstwarn-alerts.nickpalischphd.workers.dev/watch',{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({name,town:report.city||county.replace(/ (MO|IL)$/,' County, $1'),county,cond:document.getElementById('rCond').value||event.replace(/^[^A-Za-z]+/,''),temp:report.temp,note:desc,email:report.email})
+    body:JSON.stringify({photo,name,town:report.city||county.replace(/ (MO|IL)$/,' County, $1'),county,cond:document.getElementById('rCond').value||event.replace(/^[^A-Za-z]+/,''),temp:report.temp,note:desc,email:report.email})
   }).catch(()=>{});
 
   // Also send via Formspree
@@ -704,7 +707,7 @@ function submitReport(){
   document.getElementById('reportSuccess').style.display='block';
   document.getElementById('rName').value='';document.getElementById('rCounty').value='';
   document.getElementById('rCity').value='';document.getElementById('rEvent').value='';
-  document.getElementById('rTemp').value='';document.getElementById('rHail').value='';document.getElementById('rCond').value='';
+  document.getElementById('rTemp').value='';document.getElementById('rHail').value='';document.getElementById('rCond').value='';document.getElementById('rPhoto').value='';
   document.getElementById('rDesc').value='';document.getElementById('rEmail').value='';
   setTimeout(()=>document.getElementById('reportSuccess').style.display='none',8000);
   loadLiveFeed();
