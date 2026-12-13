@@ -388,6 +388,7 @@ footer{border-top-color:var(--gold)}
           </div>
         </div>
         <div class="fg"><label>Location / City</label><input type="text" id="rCity" placeholder="e.g. O'Fallon, near Hwy 61"></div>
+        <div class="fg"><button type="button" id="rLocBtn" style="padding:.6rem 1rem;border-radius:4px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer;font:inherit">📍 Add my location to the map</button> <small id="rLocNote" style="opacity:.8">Optional. Places your report on the First Warn map (rounded to about a mile).</small><input type="hidden" id="rLat"><input type="hidden" id="rLon"></div>
         <div class="fg-row">
           <div class="fg"><label>Weather Event *</label>
             <select id="rEvent">
@@ -661,6 +662,7 @@ function loadLiveFeed(){
 
 // ── SUBMIT STORM REPORT ──
 function fwPhoto(file){return new Promise(res=>{if(!file)return res('');const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>880000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q);}res(d.length>880000?'':d);};img.onerror=()=>{URL.revokeObjectURL(u);res('');};img.src=u;});}
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('rLocBtn');if(!b)return;b.onclick=()=>{const n=document.getElementById('rLocNote');if(!navigator.geolocation){n.textContent='Location is not available on this device.';return;}n.textContent='Finding you…';navigator.geolocation.getCurrentPosition(p=>{document.getElementById('rLat').value=p.coords.latitude.toFixed(2);document.getElementById('rLon').value=p.coords.longitude.toFixed(2);n.textContent='✓ Location added.';},()=>{n.textContent='Location not shared. That is OK — we will place your report by town.';},{timeout:10000,maximumAge:600000});};});
 async function submitReport(){
   const name=document.getElementById('rName').value.trim();
   const county=document.getElementById('rCounty').value;
@@ -689,7 +691,7 @@ async function submitReport(){
   const photo=await fwPhoto((document.getElementById('rPhoto').files||[])[0]);
   fetch('https://firstwarn-alerts.nickpalischphd.workers.dev/watch',{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({photo,name,town:report.city||county.replace(/ (MO|IL)$/,' County, $1'),county,cond:document.getElementById('rCond').value||event.replace(/^[^A-Za-z]+/,''),temp:report.temp,note:desc,email:report.email})
+    body:JSON.stringify({photo,lat:document.getElementById('rLat').value,lon:document.getElementById('rLon').value,name,town:report.city||county.replace(/ (MO|IL)$/,' County, $1'),county,cond:document.getElementById('rCond').value||event.replace(/^[^A-Za-z]+/,''),temp:report.temp,note:desc,email:report.email})
   }).catch(()=>{});
 
   // Also send via Formspree
@@ -707,7 +709,7 @@ async function submitReport(){
   document.getElementById('reportSuccess').style.display='block';
   document.getElementById('rName').value='';document.getElementById('rCounty').value='';
   document.getElementById('rCity').value='';document.getElementById('rEvent').value='';
-  document.getElementById('rTemp').value='';document.getElementById('rHail').value='';document.getElementById('rCond').value='';document.getElementById('rPhoto').value='';
+  document.getElementById('rTemp').value='';document.getElementById('rHail').value='';document.getElementById('rCond').value='';document.getElementById('rPhoto').value='';document.getElementById('rLat').value='';document.getElementById('rLon').value='';
   document.getElementById('rDesc').value='';document.getElementById('rEmail').value='';
   setTimeout(()=>document.getElementById('reportSuccess').style.display='none',8000);
   loadLiveFeed();
