@@ -400,6 +400,9 @@ footer{border-top-color:var(--gold)}
               <option>⚡ Large Hail</option>
               <option>🌬️ High Wind Damage</option>
               <option>🌲 Tree/Power Line Down</option>
+              <option>❄️ Snowfall Total</option>
+              <option>🌧️ Rainfall Total</option>
+              <option>🧊 Freezing Rain / Ice</option>
               <option>❄️ Heavy Snow / Ice</option>
               <option>🌫️ Dense Fog</option>
               <option>⛈️ Severe Thunderstorm</option>
@@ -419,16 +422,30 @@ footer{border-top-color:var(--gold)}
             <option>Windy</option><option>Clear night</option><option>Cloudy night</option>
           </select>
         </div>
-        <div class="fg"><label>Hail Size (if applicable)</label>
-          <select id="rHail">
-            <option value="">No hail / N/A</option>
-            <option>Pea (¼")</option><option>Marble / Mothball (½")</option>
-            <option>Dime (¾")</option><option>Quarter (1")</option>
-            <option>Golf Ball (1¾")</option><option>Tennis Ball (2½")</option>
-            <option>Baseball (2¾")</option><option>Larger than baseball</option>
-          </select>
+        <p style="margin:.4rem 0 .5rem;font-weight:700">Amounts <small style="font-weight:400;opacity:.8">(fill in any you measured — leave the rest blank)</small></p>
+        <div class="fg-row">
+          <div class="fg"><label for="rSnow">Snow (inches)</label><input type="number" id="rSnow" min="0" max="60" step="0.1" inputmode="decimal" placeholder="e.g. 4.5"></div>
+          <div class="fg"><label for="rRain">Rain (inches)</label><input type="number" id="rRain" min="0" max="20" step="0.01" inputmode="decimal" placeholder="e.g. 1.25"></div>
         </div>
-        <div class="fg"><label>Description *</label><textarea id="rDesc" placeholder="Describe what you are seeing — be specific. Include wind direction, damage, flooding depth, visibility, etc."></textarea></div>
+        <div class="fg-row">
+          <div class="fg"><label for="rIce">Ice on trees / wires (inches)</label><input type="number" id="rIce" min="0" max="3" step="0.05" inputmode="decimal" placeholder="e.g. 0.25"></div>
+          <div class="fg"><label for="rGust">Wind gust (mph, if measured or estimated)</label><input type="number" id="rGust" min="0" max="200" step="1" inputmode="numeric" placeholder="e.g. 60"></div>
+        </div>
+        <div class="fg-row">
+          <div class="fg"><label for="rHail">Hail Size (if applicable)</label>
+            <select id="rHail">
+              <option value="">No hail / N/A</option>
+              <option data-in="0.25">Pea (¼")</option><option data-in="0.5">Marble / Mothball (½")</option>
+              <option data-in="0.75">Penny / Dime (¾")</option><option data-in="1.00">Quarter (1")</option>
+              <option data-in="1.50">Ping Pong Ball (1½")</option>
+              <option data-in="1.75">Golf Ball (1¾")</option><option data-in="2.50">Tennis Ball (2½")</option>
+              <option data-in="2.75">Baseball (2¾")</option><option data-in="3.00">Larger than baseball</option>
+            </select>
+          </div>
+          <div class="fg"><label for="rWhen">When did you measure? (optional)</label><input type="datetime-local" id="rWhen"></div>
+        </div>
+        <p style="font-size:.78rem;opacity:.8;margin:-.2rem 0 .8rem">Measure snow on a flat surface away from drifts, like a board or picnic table. Rain: read your rain gauge.</p>
+        <div class="fg"><label>Description</label><textarea id="rDesc" placeholder="Describe what you are seeing — be specific. Include wind direction, damage, flooding depth, visibility, etc."></textarea></div>
         <div class="fg"><label>Photo (optional)</label><input type="file" id="rPhoto" accept="image/*"><small style="display:block;opacity:.8;margin-top:4px">By sending a photo you give First Warn Weather permission to show it on air and online with your first name.</small></div>
         <div class="fg"><label>Your Email (optional — for follow-up)</label><input type="email" id="rEmail" placeholder="your@email.com"></div>
         <button class="btn-red" style="width:100%;padding:1rem;font-size:0.9rem;border-radius:2px" onclick="submitReport()">Submit Storm Report →</button>
@@ -668,7 +685,9 @@ async function submitReport(){
   const county=document.getElementById('rCounty').value;
   const event=document.getElementById('rEvent').value;
   const desc=document.getElementById('rDesc').value.trim();
-  if(!name||!county||!event||!desc){alert('Please fill in your name, county, event type, and description.');return;}
+  const g=id=>document.getElementById(id).value.trim(),hs=document.getElementById('rHail'),amt={snow:g('rSnow'),rain:g('rRain'),ice:g('rIce'),gust:g('rGust'),hail:hs.selectedIndex>0?hs.options[hs.selectedIndex].dataset.in:''},whenV=g('rWhen'),ot=whenV?new Date(whenV).getTime():'';
+  const hasAmt=Object.values(amt).some(v=>v!=='');
+  if(!name||!county||!event||(!desc&&!hasAmt)){alert('Please fill in your name, county and event type, plus an amount or a short description.');return;}
 
   const report={
     id:Date.now(),timestamp:Date.now(),
@@ -691,7 +710,7 @@ async function submitReport(){
   const photo=await fwPhoto((document.getElementById('rPhoto').files||[])[0]);
   fetch('https://firstwarn-alerts.nickpalischphd.workers.dev/watch',{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({photo,lat:document.getElementById('rLat').value,lon:document.getElementById('rLon').value,name,town:report.city||county.replace(/ (MO|IL)$/,' County, $1'),county,cond:document.getElementById('rCond').value||event.replace(/^[^A-Za-z]+/,''),temp:report.temp,note:desc,email:report.email})
+    body:JSON.stringify({...amt,ot,event:event.replace(/^[^A-Za-z]+/,''),photo,lat:document.getElementById('rLat').value,lon:document.getElementById('rLon').value,name,town:report.city?(report.city+(/,\s*(MO|IL)$/i.test(report.city)?'':', '+(/ IL$/.test(county)?'IL':'MO'))):(county.replace(/ IL$/,'')+' County, '+(/ IL$/.test(county)?'IL':'MO')),county,cond:document.getElementById('rCond').value||event.replace(/^[^A-Za-z]+/,''),temp:report.temp,note:desc,email:report.email})
   }).catch(()=>{});
 
   // Also send via Formspree
@@ -701,7 +720,7 @@ async function submitReport(){
     body:JSON.stringify({
       _subject:`⚡ Storm Report — ${event} in ${county}`,
       Name:name, County:county, City:report.city,
-      Event:event, Temp:report.temp+'°F', Hail:report.hail,
+      Event:event, Temp:report.temp+'°F', Hail:report.hail, Snow:amt.snow, Rain:amt.rain, Ice:amt.ice, Gust:amt.gust,
       Description:desc, Email:report.email
     })
   }).catch(()=>{});
@@ -709,7 +728,7 @@ async function submitReport(){
   document.getElementById('reportSuccess').style.display='block';
   document.getElementById('rName').value='';document.getElementById('rCounty').value='';
   document.getElementById('rCity').value='';document.getElementById('rEvent').value='';
-  document.getElementById('rTemp').value='';document.getElementById('rHail').value='';document.getElementById('rCond').value='';document.getElementById('rPhoto').value='';document.getElementById('rLat').value='';document.getElementById('rLon').value='';
+  document.getElementById('rTemp').value='';document.getElementById('rHail').value='';document.getElementById('rCond').value='';document.getElementById('rPhoto').value='';document.getElementById('rLat').value='';document.getElementById('rLon').value='';['rSnow','rRain','rIce','rGust','rWhen'].forEach(i=>document.getElementById(i).value='');
   document.getElementById('rDesc').value='';document.getElementById('rEmail').value='';
   setTimeout(()=>document.getElementById('reportSuccess').style.display='none',8000);
   loadLiveFeed();
