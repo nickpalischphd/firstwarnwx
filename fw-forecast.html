@@ -225,7 +225,11 @@ footer{border-top-color:var(--gold)}
       <!-- EXTRA GRAPHICS -->
       <div id="extraGraphicsSection" style="display:none">
         <div class="forecast-graphic" id="graphicExtra1" style="margin-bottom:1rem"></div>
-        <div class="forecast-graphic" id="graphicExtra2"></div>
+        <div class="forecast-graphic" id="graphicExtra2" style="margin-bottom:1rem"></div>
+        <div class="forecast-graphic" id="graphicExtra3" style="margin-bottom:1rem"></div>
+        <div class="forecast-graphic" id="graphicExtra4" style="margin-bottom:1rem"></div>
+        <div class="forecast-graphic" id="graphicExtra5" style="margin-bottom:1rem"></div>
+        <div class="forecast-graphic" id="graphicExtra6"></div>
       </div>
 
       <!-- 10-DAY FORECAST GRAPHIC -->
@@ -385,10 +389,14 @@ async function loadForecast() {
   setGraphic('graphic10day', data.img_10);
   setGraphic('graphicExtra1', data.img_extra1);
   setGraphic('graphicExtra2', data.img_extra2);
+  setGraphic('graphicExtra3', data.img_extra3);
+  setGraphic('graphicExtra4', data.img_extra4);
+  setGraphic('graphicExtra5', data.img_extra5);
+  setGraphic('graphicExtra6', data.img_extra6);
 
   // Show extra graphics section if either exists
   const extra = document.getElementById('extraGraphicsSection');
-  if (extra) extra.style.display = (data.img_extra1 || data.img_extra2) ? 'block' : 'none';
+  if (extra) extra.style.display = (data.img_extra1 || data.img_extra2 || data.img_extra3 || data.img_extra4 || data.img_extra5 || data.img_extra6) ? 'block' : 'none';
 
   // Severe weather
   const severeSection = document.getElementById('severeSection');
