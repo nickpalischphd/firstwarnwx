@@ -150,7 +150,7 @@ def make_run(M, run, hours, base):
     for k in M.fields: os.makedirs(os.path.join(base, k), exist_ok=True)
     def fetch(fh):
         it = get(M.url(run, fh, True), text=True)
-        if not it: return fh, {}
+        if not it: log(M.name, 'no idx for hour', fh); return fh, {}
         lines = parse_idx(it); got = {}
         for k, f in M.fields.items():
             if fh < f.get('first', 0): continue
@@ -167,6 +167,7 @@ def make_run(M, run, hours, base):
             else:
                 hit = next(((a, b) for rest, a, b in lines if rest.startswith(f['match']) and plain(rest)), None)
             if hit: got[k] = ('one', hit)
+        if fh in (54, 60, 168) and M.key == 'nbm': log('NBM hour', fh, 'found', sorted(got), '| sample:', [r for r, a, b in lines if r.startswith((':TMP:2', ':APCP:surface:'))][:6])
         res = {}
         for k, (kind, v) in got.items():
             if kind == 'one':
