@@ -33,7 +33,7 @@ jobs:
       - name: Install tools
         run: pip install --quiet pygrib numpy pillow
       - name: Make HRRR and NBM maps
-        run: python3 src/tools/models/modellab.py out
+        run: rm -rf out/nbm && python3 src/tools/models/modellab.py out
       - name: Publish to the models branch
         run: |
           cd out
