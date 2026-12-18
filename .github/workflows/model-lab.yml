@@ -1,45 +1,16 @@
-name: Model Lab (HRRR frames)
-
+name: Model Lab probe
 on:
-  schedule:
-    - cron: '18 * * * *'
-    - cron: '48 * * * *'
-  workflow_dispatch:
-
+  push:
+    branches: [models-dev]
 permissions:
   contents: write
-
-concurrency:
-  group: model-lab
-  cancel-in-progress: false
-
 jobs:
-  hrrr:
+  probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-        with:
-          sparse-checkout: tools/models
-          path: src
-      - name: Get the maps already made
-        run: |
-          git clone -q --depth 1 -b models "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" out || mkdir -p out
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install tools
-        run: pip install --quiet pygrib numpy pillow
-      - name: Make HRRR maps
-        run: python3 src/tools/models/hrrr.py out
-      - name: Publish to the models branch
-        run: |
-          cd out
-          if [ -f hrrr/SKIP ]; then echo "Nothing new"; exit 0; fi
-          [ -d .git ] || git init -q -b models
-          git config user.name "First Warn Model Lab"
-          git config user.email "actions@users.noreply.github.com"
-          git checkout -q --orphan fresh
-          git add -A
-          git commit -q -m "HRRR maps $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" fresh:models
+        with: {path: src}
+      - run: python3 src/tools/models/nbm_probe.py out
+      - run: |
+          cd out && git init -q -b d && git config user.name probe && git config user.email p@users.noreply.github.com && git add -A && git commit -qm probe
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" d:models-debug
