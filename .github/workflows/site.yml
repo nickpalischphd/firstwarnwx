@@ -23,7 +23,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Bring back the maps made last time
@@ -43,7 +43,7 @@ jobs:
       - name: Make HRRR and NBM maps
         if: steps.need.outputs.make == 'yes'
         run: |
-          pip install --quiet pygrib numpy pillow
+          pip install --quiet pygrib numpy pillow contourpy
           mkdir -p models-data && rm -f models-data/SKIP
           python3 tools/models/modellab.py models-data || true
           if [ -f models-data/SKIP ]; then echo "changed=no" >> "$GITHUB_ENV"; else echo "changed=yes" >> "$GITHUB_ENV"; fi
@@ -53,6 +53,8 @@ jobs:
         with:
           path: models-data
           key: models-${{ github.run_id }}
+      - name: List the newest satellite pictures
+        run: python3 tools/models/satlist.py models-data || true
       - name: Put the site together
         run: |
           mkdir -p _site

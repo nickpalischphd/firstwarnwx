@@ -325,6 +325,24 @@ footer{border-top-color:var(--gold)}
 .lab-info h2 span{color:var(--gold)}
 .lab-info p{line-height:1.65;margin-bottom:.6rem;max-width:75ch}
 @media(max-width:700px){.badge b{font-size:.92rem}.hinfo{min-width:0;flex:1}.models button{font-size:1.05rem}}
+.models{flex-wrap:wrap}
+.models button{flex:1 1 150px}
+.toggles{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;margin:.2rem 0 .7rem}
+.tg{display:flex;align-items:center;gap:.4rem;font-weight:700;font-size:.9rem;min-height:40px}
+.tg input{width:20px;height:20px;accent-color:var(--gold)}
+.tg select{font:inherit;background:#0e1428;color:#fff;border:1px solid rgba(159,208,255,.4);border-radius:6px;padding:.3rem;min-height:40px}
+.hint{font-size:.85rem;color:#9fd0ff;margin-left:auto}
+.panes{display:grid;grid-template-columns:1fr;gap:.6rem}
+.panes.two{grid-template-columns:1fr 1fr}
+@media(max-width:900px){.panes.two{grid-template-columns:1fr}}
+.city{margin:1rem 0;background:rgba(10,58,128,.3);border:1px solid rgba(159,208,255,.25);border-radius:12px;padding:1rem}
+.city-head{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start}
+.city-head .k{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9fd0ff}
+.city-head h2{font-family:'Archivo',sans-serif;font-style:italic;font-weight:900;font-size:1.6rem;text-transform:uppercase}
+.city-acts{display:flex;gap:.5rem}
+#cityChart,#cmpChart{display:block;width:100%;margin-top:.6rem;background:#0b2547;border-radius:8px}
+.ctitle{font-family:'Archivo',sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;margin-top:1rem;font-size:1.1rem}
+.lgroups{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.35rem;font-size:.78rem;font-weight:700}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,800;1,800;1,900&display=swap" rel="stylesheet">
 </head>
@@ -343,6 +361,7 @@ footer{border-top-color:var(--gold)}
     <li><a href="index.html#window">Dr. Nick's Window</a></li>
     <li><a href="weather-desk.html">Weather Desk</a></li>
     <li><a href="models.html" class="active">Model Lab</a></li>
+    <li><a href="satellite.html">Satellite</a></li>
     <li><a href="weather-watchers.html">🌩️ Watchers</a></li>
     <li><a href="index.html#about">About</a></li>
     <li><a href="index.html#pollen">Pollen</a></li>
@@ -360,6 +379,7 @@ footer{border-top-color:var(--gold)}
   <a href="index.html#about" onclick="toggleMenu()">👤 About Dr. Nick</a>
   <a href="weather-desk.html" onclick="toggleMenu()">📰 Weather Desk</a>
   <a href="models.html" onclick="toggleMenu()">🛰️ Model Lab</a>
+  <a href="satellite.html" onclick="toggleMenu()">🌎 Satellite</a>
   <a href="weather-watchers.html" onclick="toggleMenu()">🌩️ Weather Watchers</a>
   <a href="index.html#connect" onclick="toggleMenu()">📧 Contact</a>
 </div>
@@ -369,12 +389,12 @@ footer{border-top-color:var(--gold)}
     <div class="page-hero-text">
       <p class="eyebrow">Computer forecast models</p>
       <h1>First Warn <span>Model</span> <em>Lab</em></h1>
-      <p>Two NOAA models, mapped for you. The <b>HRRR</b> shows storms in fine detail over the next 18 to 48 hours. The <b>NBM</b> blends many models into one best guess out to a week. New runs arrive through the day.</p>
+      <p>Five computer models, mapped for you: the <b>HRRR</b> and <b>NAM</b> for storm-scale detail, the <b>NBM</b> blend, and the <b>GFS</b> and <b>ECMWF</b> for the week ahead. Rain, snow and ice, pressure and wind, and an hour-by-hour chart for any town.</p>
     </div>
   </div>
 </div>
 <main class="lab">
-  <div class="models" role="tablist" aria-label="Model"><button type="button" role="tab" data-m="hrrr" aria-selected="true">HRRR <small>high-resolution</small></button><button type="button" role="tab" data-m="nbm" aria-selected="false">NBM <small>National Blend</small></button></div>
+  <div class="models" id="modelTabs" role="tablist" aria-label="Model"></div>
   <div class="runbar">
     <div><span class="k">Model run</span><span class="v" id="rRun">—</span></div>
     <div class="arch"><label class="k" for="runSel">Earlier runs</label><select id="runSel"></select></div>
@@ -384,12 +404,19 @@ footer{border-top-color:var(--gold)}
   </div>
   <div class="regions" role="group" aria-label="Area"><button type="button" data-r="stl">St. Louis</button><button type="button" data-r="moil">MO &amp; IL</button><button type="button" data-r="midwest">Midwest</button><button type="button" data-r="np">N. Plains</button><button type="button" data-r="sp">S. Plains</button><button type="button" data-r="west">West</button><button type="button" data-r="se">Southeast</button><button type="button" data-r="ne">Northeast</button><button type="button" data-r="conus">U.S.</button></div>
   <div class="chips" id="fieldChips" role="tablist" aria-label="What to show"></div>
+  <div class="toggles"><label class="tg"><input type="checkbox" id="ovP"> Pressure lines</label><label class="tg"><input type="checkbox" id="ovW"> Wind barbs</label><label class="tg"><input type="checkbox" id="cmp"> Side by side</label><label class="tg" id="cmpPick" hidden>Compare with <select id="cmpModel"></select></label><span class="hint">Click any city or town on the map for its hour-by-hour forecast.</span></div>
+  <div class="panes" id="panes">
   <div class="mapwrap">
     <canvas id="map" aria-label="Model map"></canvas>
     <div class="badge" id="badge"><b id="bField">Model Lab</b><span id="bValid">Loading…</span></div>
     <div class="buffer" id="buffer" hidden>Loading maps <span id="bufN">0/0</span></div>
     <div class="readout" id="readout" hidden></div>
     <div class="loading" id="loading">Loading the newest model run…</div>
+  </div>
+  <div class="mapwrap" id="pane2" hidden>
+    <canvas id="map2" aria-label="Second model map"></canvas>
+    <div class="badge"><b id="bField2">—</b><span id="bValid2"></span></div>
+  </div>
   </div>
   <div class="controls">
     <button type="button" class="nbtn" id="prev" aria-label="Previous hour">◀</button>
@@ -406,6 +433,13 @@ footer{border-top-color:var(--gold)}
     <p class="lnote" id="lNote"></p>
   </div>
   <div class="about-field" id="aboutField"></div>
+  <section class="city" id="city" hidden aria-live="polite">
+    <div class="city-head"><div><p class="k">Hour by hour</p><h2 id="cityName">—</h2><p class="lab-note" id="cityNote"></p></div><div class="city-acts"><button type="button" class="sbtn" id="citySave">⬇ Save chart</button><button type="button" class="sbtn" id="cityClose">✕ Close</button></div></div>
+    <canvas id="cityChart" aria-label="Hour-by-hour chart"></canvas>
+    <h3 class="ctitle">How the models compare</h3>
+    <canvas id="cmpChart" aria-label="Model comparison chart"></canvas>
+    <p class="lab-note" id="cmpNote"></p>
+  </section>
   <div class="actions2"><button type="button" class="sbtn" id="save">⬇ Download image</button><button type="button" class="sbtn" id="share">🔗 Share</button><span class="lab-note" id="shareNote" aria-live="polite"></span></div>
   <p class="lab-note">Tip: on a keyboard, the ◀ ▶ arrow keys step through the hours and the space bar plays or pauses.</p>
   <section class="lab-info">
@@ -413,7 +447,8 @@ footer{border-top-color:var(--gold)}
     <p><b>HRRR (High-Resolution Rapid Refresh)</b> runs every hour on a 3-kilometer grid, fine enough to show individual thunderstorms. The newest runs look 18 hours ahead; the 00Z, 06Z, 12Z and 18Z runs look 48 hours ahead.</p>
     <p><b>NBM (National Blend of Models)</b> combines many computer models and corrects them against what actually happened. It is a steady big-picture guide out to a week, with hourly maps for two days and then every six hours.</p>
     <p>Models can be wrong on timing and placement. Use them alongside the First Warn forecast and National Weather Service warnings.</p>
-    <p class="lab-note">Model data: NOAA/NCEP HRRR and NBM through the NOAA Open Data Dissemination program. Maps and colors by First Warn Weather.</p>
+    <p><b>NAM 3 km</b> is NOAA's other high-resolution model, out to 60 hours. <b>GFS</b> is NOAA's global model and <b>ECMWF</b> is the European global model; both look a week ahead and are shown here every 3 to 6 hours.</p>
+    <p class="lab-note">Model data: NOAA/NCEP HRRR, NAM, GFS and NBM through the NOAA Open Data Dissemination program; ECMWF open data, © ECMWF, licensed CC BY 4.0. Maps, colors and city charts by First Warn Weather.</p>
   </section>
 </main>
 
@@ -522,80 +557,215 @@ const mlWhen = d => d.toLocaleString('en-US', {timeZone: mlTZ, weekday: 'short',
 const mlRunName = r => r.run.slice(11, 13) + 'Z ' + new Date(r.run).toLocaleString('en-US', {timeZone: 'UTC', month: 'short', day: 'numeric'});
 const mlF = fh => 'F' + String(fh).padStart(2, '0');
 // ---------- First Warn Model Lab page ----------
-const $ = id => document.getElementById(id), cv = $('map'), ctx = cv.getContext('2d');
-const S = {model: 'hrrr', field: 'refc', region: 'moil', runI: 0, hour: 0, speed: 520};
-const metas = {}; let meta = null, frames = {}, playing = null, P = null, W = 0, H = 0, pick = null;
+const $ = id => document.getElementById(id), cv = $('map'), ctx = cv.getContext('2d'), cv2 = $('map2'), ctx2 = cv2.getContext('2d');
+const S = {model: 'hrrr', field: 'ptype', region: 'moil', runI: 0, hour: 0, speed: 520, ovP: false, ovW: false, cmp: false, model2: 'gfs'};
+const MCOL = {hrrr: '#f39a1e', nam: '#ff6b5e', nbm: '#9fd0ff', gfs: '#5fcf8a', ecmwf: '#e58ccf'};
+const metas = {}, imgs = {}, ovs = {}, ptsCache = {}; let MODELS = [], meta = null, playing = null, P = null, W = 0, H = 0, pick = null, POINTS = null;
 const RUN = () => meta.runs[S.runI];
-const hoursFor = f => (meta && RUN() && RUN().hours[f]) || [];
-const validAt = fh => new Date(Date.parse(RUN().run) + fh * 3600e3);
-function size() { const w = cv.parentElement.clientWidth, h = Math.round(w * (w < 700 ? 1.05 : 0.6)), d = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.height = h + 'px'; W = cv.width; H = cv.height; }
-function frame(fh, f = S.field) { const k = S.model + RUN().id + f + fh; if (frames[k]) return frames[k]; const im = new Image(); im.crossOrigin = 'anonymous'; const p = new Promise(res => { im.onload = () => res(im); im.onerror = () => res(null); }); im.src = mlFrameUrl(S.model, RUN(), f, fh); return frames[k] = {im, p}; }
-function render() {
-  if (!meta || !mlGeo) return; const s = W / cv.clientWidth, fr = frame(S.hour), f = meta.fields[S.field];
-  P = mlDraw(ctx, W, H, S.region, meta, fr.im, s, {alpha: f.clear ? 0.92 : 0.8});
-  const fs = Math.round((S.region === 'stl' ? 13 : 12) * s); ctx.font = `800 ${fs}px Archivo, Barlow, sans-serif`; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-  mlCities(S.region).forEach(([n, lon, lat]) => { const q = P([lon, lat]); if (!q || q[0] < 0 || q[1] < 0 || q[0] > W - 30 || q[1] > H) return; const label = n.replace(/ (IL|SC|ME)$/, '');
-    ctx.beginPath(); ctx.arc(q[0], q[1], 3.2 * s, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 1.5 * s; ctx.strokeStyle = '#0b2547'; ctx.stroke();
-    ctx.lineWidth = 4 * s; ctx.strokeStyle = 'rgba(11,37,71,0.9)'; ctx.strokeText(label, q[0] + 6 * s, q[1]); ctx.fillStyle = '#fff'; ctx.fillText(label, q[0] + 6 * s, q[1]); });
+const hoursFor = (f, m = meta, r = RUN()) => (m && r && r.hours[f]) || [];
+const validAt = (fh, r = RUN()) => new Date(Date.parse(r.run) + fh * 3600e3);
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])); }
+function size() {
+  const two = S.cmp; $('panes').classList.toggle('two', two); $('pane2').hidden = !two;
+  for (const c of two ? [cv, cv2] : [cv]) { const w = c.parentElement.clientWidth, h = Math.round(w * (w < 700 ? 1.05 : two ? 0.78 : 0.6)), d = Math.min(2, window.devicePixelRatio || 1); c.width = Math.round(w * d); c.height = Math.round(h * d); c.style.height = h + 'px'; }
+  W = cv.width; H = cv.height;
+}
+function img(model, run, f, fh) { const k = model + run.id + f + fh; if (imgs[k]) return imgs[k]; const im = new Image(); im.crossOrigin = 'anonymous'; const p = new Promise(res => { im.onload = () => res(im); im.onerror = () => res(null); }); im.src = mlFrameUrl(model, run, f, fh); return imgs[k] = {im, p}; }
+function ov(model, run, fh) {
+  if (!(run.ov || []).includes(fh)) return null; const k = model + run.id + fh; if (ovs[k]) return ovs[k];
+  const o = ovs[k] = {d: null}; fetch(mlBase + model + '/runs/' + run.id + '/ov/' + String(fh).padStart(2, '0') + '.json').then(r => r.ok ? r.json() : null).then(d => { o.d = d; draw(); }).catch(() => {}); return o;
+}
+// ---------- drawing ----------
+function drawOverlays(c, proj, g, data, s) {
+  if (!data) return; const k = proj.scale() / g.radius, sw = proj([g.lon0, g.lat0]), cell = g.dx * k, X = i => sw[0] + i * cell, Y = j => sw[1] - j * cell;
+  if (S.ovP && data.p) {
+    c.save(); c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 1.4 * s; c.font = `800 ${Math.round(10 * s)}px Archivo, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    data.p.forEach(([lev, xy]) => { c.beginPath(); for (let n = 0; n < xy.length; n += 2) { const x = X(xy[n]), y = Y(xy[n + 1]); n ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+      if (xy.length > 30) { const m = (Math.floor(xy.length / 4) * 2), x = X(xy[m]), y = Y(xy[m + 1]); if (x > 0 && y > 0 && x < c.canvas.width && y < c.canvas.height) { const t = String(lev); c.fillStyle = '#0b2547'; c.fillRect(x - 13 * s, y - 7 * s, 26 * s, 14 * s); c.fillStyle = '#fff'; c.fillText(t, x, y); } } });
+    c.restore();
+  }
+  if (S.ovW && data.w) {
+    const w = data.w, gap = w.s * cell, skip = Math.max(1, Math.ceil(34 * s / gap)), L = 15 * s; c.save(); c.strokeStyle = '#fff'; c.fillStyle = '#fff'; c.lineWidth = 1.3 * s; c.lineCap = 'round';
+    for (let r = 0; r < w.ny; r += skip) for (let q = 0; q < w.nx; q += skip) {
+      const x = X(q * w.s), y = Y(r * w.s); if (x < 0 || y < 0 || x > c.canvas.width || y > c.canvas.height) continue;
+      const u = w.u[r * w.nx + q], v = w.v[r * w.nx + q], spd = Math.hypot(u, v); if (spd < 3) { c.beginPath(); c.arc(x, y, 2.5 * s, 0, 7); c.stroke(); continue; }
+      const dx = -u / spd, dy = v / spd, px = -dy, py = dx; let ex = x + dx * L, ey = y + dy * L; c.beginPath(); c.moveTo(x, y); c.lineTo(ex, ey); c.stroke();
+      let k5 = Math.round(spd / 5), pos = 0; const fl = Math.floor(k5 / 10); k5 -= fl * 10; const full = Math.floor(k5 / 2), half = k5 % 2, st = 3.4 * s;
+      for (let i = 0; i < fl; i++, pos += st * 1.4) { const bx = ex - dx * pos, by = ey - dy * pos; c.beginPath(); c.moveTo(bx, by); c.lineTo(bx + px * 7 * s - dx * st * 0.6, by + py * 7 * s - dy * st * 0.6); c.lineTo(bx - dx * st * 1.2, by - dy * st * 1.2); c.fill(); }
+      for (let i = 0; i < full; i++, pos += st) { const bx = ex - dx * pos, by = ey - dy * pos; c.beginPath(); c.moveTo(bx, by); c.lineTo(bx + px * 7 * s + dx * 2 * s, by + py * 7 * s + dy * 2 * s); c.stroke(); }
+      if (half) { if (pos === 0) pos = st; const bx = ex - dx * pos, by = ey - dy * pos; c.beginPath(); c.moveTo(bx, by); c.lineTo(bx + px * 3.5 * s + dx * s, by + py * 3.5 * s + dy * s); c.stroke(); }
+    }
+    c.restore();
+  }
+}
+function drawPane(c, Wd, Hd, m, run, field, fh, model, s) {
+  const f = m.fields[field], proj = mlDraw(c, Wd, Hd, S.region, m, img(model, run, field, fh).im, s, {alpha: f.clear ? 0.92 : 0.8});
+  if (S.ovP || S.ovW) { const o = ov(model, run, fh); if (o) drawOverlays(c, proj, m.grid, o.d, s); }
+  const fs = Math.round((S.region === 'stl' ? 13 : 12) * s); c.font = `800 ${fs}px Archivo, Barlow, sans-serif`; c.textBaseline = 'middle'; c.textAlign = 'left'; c.lineJoin = 'round';
+  mlCities(S.region).forEach(([n, lon, lat]) => { const q = proj([lon, lat]); if (!q || q[0] < 0 || q[1] < 0 || q[0] > Wd - 30 || q[1] > Hd) return; const label = n.replace(/ (IL|SC|ME)$/, '');
+    c.beginPath(); c.arc(q[0], q[1], 3.2 * s, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 1.5 * s; c.strokeStyle = '#0b2547'; c.stroke();
+    c.lineWidth = 4 * s; c.strokeStyle = 'rgba(11,37,71,0.9)'; c.strokeText(label, q[0] + 6 * s, q[1]); c.fillStyle = '#fff'; c.fillText(label, q[0] + 6 * s, q[1]); });
+  if (cityPick) { const q = proj([cityPick.lon, cityPick.lat]); if (q) { c.beginPath(); c.arc(q[0], q[1], 9 * s, 0, 7); c.lineWidth = 3 * s; c.strokeStyle = '#f0b020'; c.stroke(); } }
+  return proj;
+}
+let cityPick = null;
+function pane2() {
+  const m2 = metas[S.model2]; if (!m2 || !m2.runs.length) return null; const r2 = m2.runs[0];
+  const f2 = r2.hours[S.field] && r2.hours[S.field].length ? S.field : Object.keys(r2.hours).find(k => (r2.hours[k] || []).length);
+  const want = validAt(S.hour).getTime(), hs = r2.hours[f2]; let best = hs[0], bd = 1e15; hs.forEach(h => { const d = Math.abs(Date.parse(r2.run) + h * 3600e3 - want); if (d < bd) { bd = d; best = h; } });
+  return {m2, r2, f2, h2: best, off: bd};
+}
+function draw() {
+  if (!meta || !mlGeo) return; const s = W / cv.clientWidth, f = meta.fields[S.field];
+  P = drawPane(ctx, W, H, meta, RUN(), S.field, S.hour, S.model, s); if (cityPick) cityPick.m = S.model;
   const v = validAt(S.hour);
   $('bField').textContent = meta.model + ' · ' + f.name; $('bValid').textContent = mlRunName(RUN()) + ' run · ' + mlF(S.hour) + ' · valid ' + mlWhen(v);
   $('hLabel').textContent = S.hour === 0 ? 'Analysis (F00)' : 'Forecast hour ' + S.hour + ' (' + mlF(S.hour) + ')'; $('hValid').textContent = 'Valid ' + mlWhen(v);
+  if (S.cmp) { const p = pane2(); if (p) { const s2 = cv2.width / cv2.clientWidth; drawPane(ctx2, cv2.width, cv2.height, p.m2, p.r2, p.f2, p.h2, S.model2, s2); $('bField2').textContent = p.m2.model + ' · ' + p.m2.fields[p.f2].name; $('bValid2').textContent = mlRunName(p.r2) + ' run · ' + mlF(p.h2) + ' · valid ' + mlWhen(validAt(p.h2, p.r2)) + (p.off > 5400e3 ? ' (closest time)' : ''); [p.h2].forEach(h => img(S.model2, p.r2, p.f2, h).p.then(() => {})); } else { $('bField2').textContent = 'Loading…'; } }
 }
 function legend() {
   const f = meta.fields[S.field], n = f.colors.length, tick = n > 30 ? 10 : n > 14 ? 4 : 1;
-  $('lTitle').textContent = f.name + ' (' + f.unit + ')';
+  $('lTitle').textContent = f.name + (f.unit === 'type' ? ' (by intensity)' : ' (' + f.unit + ')');
   $('legend').innerHTML = f.colors.map(c => `<div style="background:${c}"></div>`).join('');
-  $('lTicks').innerHTML = f.edges.filter((e, i) => i % tick === 0).map(e => `<span>${e}</span>`).join('');
-  $('lNote').textContent = (ML_TOTALS[S.field] ? 'Running total since the start of this model run. ' : '') + (f.clear ? 'Clear areas are below ' + f.edges[0] + ' ' + f.unit + '.' : '');
-  $('aboutField').textContent = ML_ABOUT[S.field] || '';
+  $('lTicks').innerHTML = f.groups ? f.groups.map(g => `<span style="flex:${g[2] - g[1]};text-align:center">${esc(g[0])}</span>`).join('') : f.edges.filter((e, i) => i % tick === 0).map(e => `<span>${e}</span>`).join('');
+  $('lNote').textContent = f.groups ? 'Each color steps from light to intense. Where no color shows, the model has no precipitation.' : (ML_TOTALS[S.field] ? 'Running total since the start of this model run. ' : '') + (f.clear ? 'Clear areas are below ' + f.edges[0] + ' ' + f.unit + '.' : '');
+  $('aboutField').textContent = ML_ABOUT[S.field] || (S.field === 'ptype' ? 'Where the model has rain, snow, sleet or freezing rain falling, and how heavy. Watch the blues and pinks in winter: the line between them is where travel trouble starts.' : '');
 }
 function runbar() {
   const r = RUN(); $('rRun').innerHTML = esc(mlRunName(r)) + (S.runI === 0 ? '<span class="latest">LATEST</span>' : '<span class="latest older">EARLIER</span>');
   $('rMade').textContent = new Date(r.made || meta.made).toLocaleString('en-US', {timeZone: mlTZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'});
   $('rRange').textContent = r.last + ' hours'; $('rRes').textContent = meta.res || '';
   $('runSel').innerHTML = meta.runs.map((x, i) => `<option value="${i}">${esc(mlRunName(x) + ' · ' + new Date(x.run).toLocaleString('en-US', {timeZone: mlTZ, weekday: 'short', hour: 'numeric', timeZoneName: 'short'}) + ' · F00–' + mlF(x.last) + (i === 0 ? ' (latest)' : ''))}</option>`).join(''); $('runSel').value = S.runI;
+  const hasOv = (r.ov || []).length > 0; $('ovP').disabled = $('ovW').disabled = !hasOv; $('ovP').parentElement.style.opacity = $('ovW').parentElement.style.opacity = hasOv ? 1 : 0.45;
 }
 function setHours() { const hs = hoursFor(S.field); if (!hs.length) return; $('hour').min = 0; $('hour').max = hs.length - 1; if (!hs.includes(S.hour)) S.hour = hs.find(h => h >= S.hour) ?? hs[hs.length - 1]; $('hour').value = hs.indexOf(S.hour); $('hMin').textContent = mlF(hs[0]); $('hMax').textContent = mlF(hs[hs.length - 1]); }
 function buffer() {
-  const hs = hoursFor(S.field), all = hs.map(h => frame(h)); let done = 0; const tag = S.model + RUN().id + S.field;
+  const hs = hoursFor(S.field), run = RUN(), all = hs.map(h => img(S.model, run, S.field, h)); let done = 0; const tag = S.model + run.id + S.field;
   const upd = () => { $('bufN').textContent = done + '/' + hs.length; $('buffer').hidden = done >= hs.length; };
-  upd(); all.forEach((fr, i) => fr.p.then(() => { if (S.model + RUN().id + S.field !== tag) return; done++; upd(); if (hs[i] === S.hour) render(); }));
+  upd(); all.forEach((fr, i) => fr.p.then(() => { if (S.model + RUN().id + S.field !== tag) return; done++; upd(); if (hs[i] === S.hour) draw(); }));
 }
 function chips() {
   $('fieldChips').innerHTML = Object.entries(meta.fields).filter(([k]) => meta.runs.some(r => (r.hours[k] || []).length)).map(([k, f]) => `<button type="button" role="tab" data-f="${k}" aria-selected="${k === S.field}">${esc(f.name.replace(/ \(.*\)/, ''))}</button>`).join('');
   document.querySelectorAll('#fieldChips button').forEach(b => b.addEventListener('click', () => { S.field = b.dataset.f; pick = null; update(); }));
 }
+function tabs() {
+  $('modelTabs').innerHTML = MODELS.map(m => `<button type="button" role="tab" data-m="${m.key}" aria-selected="${m.key === S.model}">${esc(m.name)} <small>${esc(m.res.split(' · ')[0])}</small></button>`).join('');
+  document.querySelectorAll('#modelTabs button').forEach(b => b.addEventListener('click', () => { if (b.dataset.m !== S.model) { S.runI = 0; setModel(b.dataset.m); } }));
+  $('cmpModel').innerHTML = MODELS.map(m => `<option value="${m.key}">${esc(m.name)}</option>`).join(''); $('cmpModel').value = S.model2;
+}
 function update(full) {
   if (!meta.fields[S.field] || !meta.runs.some(r => (r.hours[S.field] || []).length)) S.field = Object.keys(meta.fields).find(k => meta.runs.some(r => (r.hours[k] || []).length));
   if (!hoursFor(S.field).length) S.runI = Math.max(0, meta.runs.findIndex(r => (r.hours[S.field] || []).length));
-  document.querySelectorAll('.models button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === S.model));
+  document.querySelectorAll('#modelTabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === S.model));
   document.querySelectorAll('.regions button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === S.region));
   if (full) chips(); document.querySelectorAll('#fieldChips button').forEach(b => b.setAttribute('aria-selected', b.dataset.f === S.field));
-  runbar(); setHours(); legend(); buffer(); render(); share(false);
+  runbar(); setHours(); legend(); buffer(); draw(); share(false);
 }
+async function loadMeta(m) { return metas[m] || (metas[m] = await mlFetchMeta(m)); }
 async function setModel(m) {
   S.model = m; if (playing) play(); $('loading').hidden = false; $('loading').textContent = 'Loading the newest model run…';
-  try { meta = metas[m] || (metas[m] = await mlFetchMeta(m)); } catch (e) { $('loading').textContent = 'The ' + m.toUpperCase() + ' maps could not load right now. Please try again in a few minutes.'; return; }
-  if (!meta.runs.length) { $('loading').textContent = 'No ' + m.toUpperCase() + ' maps yet. Check back soon.'; return; }
+  try { meta = await loadMeta(m); } catch (e) { $('loading').textContent = 'These maps could not load right now. Please try again in a few minutes.'; return; }
+  if (!meta.runs.length) { $('loading').textContent = 'No maps for this model yet. Check back soon.'; return; }
   S.runI = Math.min(S.runI, meta.runs.length - 1); $('loading').hidden = true; update(true);
+  if (cityPick) openCity(cityPick.n);
 }
-function step(d) { const hs = hoursFor(S.field), i = hs.indexOf(S.hour); S.hour = hs[(i + d + hs.length) % hs.length]; $('hour').value = hs.indexOf(S.hour); render(); share(false); }
+function step(d) { const hs = hoursFor(S.field), i = hs.indexOf(S.hour); S.hour = hs[(i + d + hs.length) % hs.length]; $('hour').value = hs.indexOf(S.hour); draw(); share(false); }
 function play() {
   if (playing) { clearTimeout(playing); playing = null; $('play').textContent = '▶'; $('play').setAttribute('aria-label', 'Play'); return; }
   $('play').textContent = '❚❚'; $('play').setAttribute('aria-label', 'Pause');
   const tick = () => { step(1); const hs = hoursFor(S.field); playing = setTimeout(tick, S.hour === hs[hs.length - 1] ? 1500 : S.speed); }; playing = setTimeout(tick, 60);
 }
-// value under the cursor
-cv.addEventListener('mousemove', e => { if (!P) return; const r = cv.getBoundingClientRect(), d = W / r.width, ll = P.invert([(e.clientX - r.left) * d, (e.clientY - r.top) * d]), fr = frame(S.hour), ro = $('readout'), f = meta.fields[S.field];
+// ---------- value under the cursor ----------
+cv.addEventListener('mousemove', e => { if (!P) return; const r = cv.getBoundingClientRect(), d = W / r.width, ll = P.invert([(e.clientX - r.left) * d, (e.clientY - r.top) * d]), fr = img(S.model, RUN(), S.field, S.hour), ro = $('readout'), f = meta.fields[S.field];
   if (!ll || !fr.im.naturalWidth) { ro.hidden = true; return; }
   const k = S.model + RUN().id + S.field + S.hour; if (!pick || pick.k !== k) pick = {k, d: mlPixels(fr.im, meta.grid)}; if (!pick.d) { ro.hidden = true; return; }
   const b = mlBin(pick.d, meta.grid, ll[0], ll[1], f); if (b === null) { ro.hidden = true; return; }
   const u = f.unit === '°F' ? '°F' : f.unit === '%' ? '%' : ' ' + f.unit, e2 = f.edges;
-  ro.textContent = b === -1 ? (f.clear ? 'Below ' + e2[0] + u : '—') : b < 0 ? '—' : b === e2.length - 1 ? e2[b] + u + ' or more' : (f.unit === '°F' ? e2[b] + '–' + (e2[b + 1] - 1) + '°F' : e2[b] + '–' + e2[b + 1] + u);
+  ro.textContent = b === -1 ? (f.labels ? 'No precipitation' : f.clear ? 'Below ' + e2[0] + u : '—') : b < 0 ? '—' : f.labels ? f.labels[b] : b === e2.length - 1 ? e2[b] + u + ' or more' : (f.unit === '°F' ? e2[b] + '–' + (e2[b + 1] - 1) + '°F' : e2[b] + '–' + e2[b + 1] + u);
   ro.hidden = false; ro.style.left = (e.clientX - r.left) + 'px'; ro.style.top = (e.clientY - r.top) + 'px'; });
 cv.addEventListener('mouseleave', () => { $('readout').hidden = true; });
-// share links remember the model, map, area, run and hour
-function link() { const u = new URL(location.href); u.search = ''; u.hash = ''; const q = u.searchParams; q.set('model', S.model); q.set('map', S.field); q.set('area', S.region); if (S.runI) q.set('run', RUN().id); q.set('hour', S.hour); return u.toString(); }
+// ---------- click a city ----------
+cv.addEventListener('click', async e => {
+  if (!P) return; const r = cv.getBoundingClientRect(), d = W / r.width, ll = P.invert([(e.clientX - r.left) * d, (e.clientY - r.top) * d]); if (!ll) return;
+  if (!POINTS) { try { POINTS = await fetch(mlBase + 'points.json').then(x => x.json()); } catch (err) { return; } }
+  let best = -1, bd = 1e9; const cl = Math.cos(ll[1] * Math.PI / 180); POINTS.forEach((p, i) => { const dd = (p[1] - ll[1]) ** 2 + ((p[2] - ll[0]) * cl) ** 2; if (dd < bd) { bd = dd; best = i; } });
+  if (best < 0 || Math.sqrt(bd) > 0.4) { $('shareNote').textContent = 'Click closer to a city or town for its hour-by-hour forecast.'; return; }
+  openCity(best);
+});
+async function pts(model, m) { const run = m.runs.find(r => r.pts); if (!run) return null; const k = model + run.id; if (!ptsCache[k]) ptsCache[k] = fetch(mlBase + model + '/runs/' + run.id + '/pts.json').then(r => r.ok ? r.json() : null).catch(() => null); const d = await ptsCache[k]; return d ? {run, d} : null; }
+const PTCOL = ['transparent', '#4fc46a', '#3d7ff0', '#9b5fd1', '#e8508f'], PTNAME = ['', 'Rain', 'Snow', 'Sleet', 'Freezing rain'];
+async function openCity(n) {
+  const p = POINTS[n]; cityPick = {n, lat: p[1], lon: p[2], m: S.model}; draw();
+  $('city').hidden = false; $('cityName').textContent = p[0]; $('cityNote').textContent = 'Loading…';
+  const one = await pts(S.model, meta); if (!one) { $('cityNote').textContent = 'No town data for this model run yet.'; return; }
+  $('cityNote').textContent = meta.model + ' ' + mlRunName(one.run) + ' run. Times are Central.';
+  chartCity($('cityChart'), one, n, meta.model);
+  const list = []; for (const m of MODELS) { try { const mm = await loadMeta(m.key), x = await pts(m.key, mm); if (x) list.push({key: m.key, name: mm.model, ...x}); } catch (e) {} }
+  chartCompare($('cmpChart'), list, n);
+  $('city').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+}
+function setupChart(c, hgt) { const w = c.parentElement.clientWidth - 2, d = Math.min(2, window.devicePixelRatio || 1); c.width = Math.round(w * d); c.height = Math.round(hgt * d); c.style.height = hgt + 'px'; const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); return {x, w, h: hgt}; }
+function axisTimes(x, X, t0, t1, top, bot, w) {
+  x.font = '700 11px Archivo, sans-serif'; x.fillStyle = '#9fd0ff'; x.textAlign = 'center'; x.strokeStyle = 'rgba(255,255,255,0.08)'; x.lineWidth = 1;
+  const span = (t1 - t0) / 3600e3, stepH = span > 96 ? 24 : span > 36 ? 12 : span > 18 ? 6 : 3;
+  for (let t = Math.ceil(t0 / 3600e3) * 3600e3; t <= t1; t += 3600e3) { const d = new Date(t), hr = +d.toLocaleString('en-US', {timeZone: mlTZ, hour: 'numeric', hour12: false}) % 24; if (hr % stepH) continue; const xx = X(t);
+    x.beginPath(); x.moveTo(xx, top); x.lineTo(xx, bot); x.stroke(); x.fillText(hr === 0 ? d.toLocaleString('en-US', {timeZone: mlTZ, weekday: 'short'}).toUpperCase() : d.toLocaleString('en-US', {timeZone: mlTZ, hour: 'numeric'}), xx, bot + 14); }
+}
+function line(x, pts, col, wid, dash, join) { x.save(); x.strokeStyle = col; x.lineWidth = wid; if (dash) x.setLineDash(dash); x.lineJoin = 'round'; x.beginPath(); let on = false; pts.forEach(([a, b]) => { if (b == null || !isFinite(b)) { if (!join) on = false; return; } on ? x.lineTo(a, b) : x.moveTo(a, b); on = true; }); x.stroke(); x.restore(); }
+function chartCity(c, one, n, name) {
+  const {x, w, h} = setupChart(c, 380), d = one.d, f = d.f, hrs = d.h, t = hrs.map(hh => Date.parse(one.run.run) + hh * 3600e3), L = 46, R = w - 46, T1 = 26, B1 = 200, T2 = 236, B2 = 330;
+  x.clearRect(0, 0, w, h); const get = k => f[k] ? f[k][n] : null, T = get('t2m'), D = get('dpt'), G = get('gust'), A = get('apcp'), Sn = get('snow'), C = get('tcdc'), PTp = get('ptype');
+  const X = tt => L + (tt - t[0]) / Math.max(1, t[t.length - 1] - t[0]) * (R - L);
+  const vals = [...(T || []), ...(D || [])].filter(v => v != null); const lo = Math.floor((Math.min(...vals) - 3) / 5) * 5, hi = Math.ceil((Math.max(...vals) + 3) / 5) * 5, Y = v => B1 - (v - lo) / Math.max(1, hi - lo) * (B1 - T1);
+  x.font = '800 13px Archivo, sans-serif'; x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillText('TEMPERATURE & DEW POINT (°F)', L, 16);
+  x.textAlign = 'right'; x.fillStyle = '#9fd0ff'; x.font = '700 11px Archivo, sans-serif'; for (let v = lo; v <= hi; v += 10) { x.fillText(v, L - 6, Y(v) + 4); x.strokeStyle = 'rgba(255,255,255,0.1)'; x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(R, Y(v)); x.stroke(); }
+  if (lo < 32 && hi > 32) { x.save(); x.setLineDash([5, 5]); x.strokeStyle = 'rgba(143,224,255,0.7)'; x.beginPath(); x.moveTo(L, Y(32)); x.lineTo(R, Y(32)); x.stroke(); x.restore(); }
+  axisTimes(x, X, t[0], t[t.length - 1], T1, B1, w);
+  if (D) line(x, D.map((v, i) => [X(t[i]), v == null ? null : Y(v)]), '#5fcf8a', 2.5);
+  if (T) line(x, T.map((v, i) => [X(t[i]), v == null ? null : Y(v)]), '#f39a1e', 3.5);
+  if (T) { const iMax = T.indexOf(Math.max(...T.filter(v => v != null))), iMin = T.indexOf(Math.min(...T.filter(v => v != null))); x.font = '900 13px Archivo, sans-serif'; x.textAlign = 'center'; x.fillStyle = '#f39a1e'; x.fillText(T[iMax] + '°', X(t[iMax]), Y(T[iMax]) - 8); x.fillStyle = '#9fd0ff'; x.fillText(T[iMin] + '°', X(t[iMin]), Y(T[iMin]) + 18); }
+  // precip panel
+  x.font = '800 13px Archivo, sans-serif'; x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillText('RAIN & MELTED SNOW TOTAL (in)' + (Sn ? ' · SNOW TOTAL (in)' : '') + (G ? ' · GUSTS' : ''), L, T2 - 10);
+  const amax = Math.max(0.25, ...(A || []).filter(v => v != null).map(v => v / 100), ...(Sn || []).filter(v => v != null).map(v => v / 100)), YA = v => B2 - v / amax * (B2 - T2);
+  if (PTp) PTp.forEach((v, i) => { if (!v) return; const x0 = X(t[i]), x1 = i < t.length - 1 ? X(t[i + 1]) : x0 + 4; x.fillStyle = PTCOL[v]; x.globalAlpha = 0.35; x.fillRect(x0, T2, Math.max(2, x1 - x0), B2 - T2); x.globalAlpha = 1; });
+  x.strokeStyle = 'rgba(255,255,255,0.15)'; x.strokeRect(L, T2, R - L, B2 - T2);
+  if (A) line(x, A.map((v, i) => [X(t[i]), v == null ? null : YA(v / 100)]), '#62b0f5', 3);
+  if (Sn) line(x, Sn.map((v, i) => [X(t[i]), v == null ? null : YA(v / 10)]), '#ffffff', 3, [6, 4]);
+  if (G) { const gm = Math.max(40, ...G.filter(v => v != null)); line(x, G.map((v, i) => [X(t[i]), v == null ? null : B2 - v / gm * (B2 - T2)]), 'rgba(242,225,74,0.85)', 1.5); }
+  x.textAlign = 'right'; x.fillStyle = '#9fd0ff'; x.font = '700 11px Archivo, sans-serif'; x.fillText(amax.toFixed(2) + '"', L - 6, T2 + 10); x.fillText('0', L - 6, B2);
+  const lastA = A ? A.filter(v => v != null).pop() : null, lastS = Sn ? Sn.filter(v => v != null).pop() : null;
+  x.textAlign = 'left'; x.font = '900 13px Archivo, sans-serif'; x.fillStyle = '#62b0f5'; x.fillText(lastA != null ? (lastA / 100).toFixed(2) + '"' : '', R + 4, YA((lastA || 0) / 100) + 4);
+  if (lastS) { x.fillStyle = '#fff'; x.fillText((lastS / 10).toFixed(1) + '" snow', Math.min(R - 70, R + 4), YA(lastS / 10) - 6); }
+  axisTimes(x, X, t[0], t[t.length - 1], T2, B2, w);
+  // key
+  let kx = L; x.font = '700 11px Archivo, sans-serif'; [['Temperature', '#f39a1e'], ['Dew point', '#5fcf8a'], ['Rain total', '#62b0f5'], ['Snow total', '#ffffff'], ['Gusts', '#f2e14a'], ['Rain', PTCOL[1]], ['Snow', PTCOL[2]], ['Sleet', PTCOL[3]], ['Freezing rain', PTCOL[4]]].forEach(([nm, col]) => { x.fillStyle = col; x.fillRect(kx, h - 16, 12, 8); x.fillStyle = '#e8eaf0'; x.textAlign = 'left'; x.fillText(nm, kx + 16, h - 8); kx += x.measureText(nm).width + 34; });
+}
+function chartCompare(c, list, n) {
+  const {x, w, h} = setupChart(c, 300); x.clearRect(0, 0, w, h); if (!list.length) return;
+  const L = 46, R = w - 120, T1 = 24, B1 = 150, T2 = 186, B2 = 270, now = Date.now(); let t0 = Infinity, t1 = -Infinity, vals = [];
+  list.forEach(m => { m.t = m.d.h.map(hh => Date.parse(m.run.run) + hh * 3600e3); t0 = Math.min(t0, m.t[0]); t1 = Math.max(t1, m.t[m.t.length - 1]); if (m.d.f.t2m) vals.push(...m.d.f.t2m[n].filter(v => v != null)); });
+  t0 = Math.max(t0, now - 3 * 3600e3); t1 = Math.min(t1, t0 + 7 * 86400e3); const X = tt => L + (tt - t0) / (t1 - t0) * (R - L);
+  const lo = Math.floor((Math.min(...vals) - 3) / 5) * 5, hi = Math.ceil((Math.max(...vals) + 3) / 5) * 5, Y = v => B1 - (v - lo) / Math.max(1, hi - lo) * (B1 - T1);
+  x.font = '800 13px Archivo, sans-serif'; x.fillStyle = '#fff'; x.textAlign = 'left'; x.fillText('TEMPERATURE (°F)', L, 15); x.fillText('RAIN & MELTED SNOW TOTAL FROM NOW (in)', L, T2 - 10);
+  x.textAlign = 'right'; x.font = '700 11px Archivo, sans-serif'; x.fillStyle = '#9fd0ff'; for (let v = lo; v <= hi; v += 10) x.fillText(v, L - 6, Y(v) + 4);
+  axisTimes(x, X, t0, t1, T1, B1, w); axisTimes(x, X, t0, t1, T2, B2, w);
+  let amax = 0.25; const tots = list.map(m => { const A = m.d.f.apcp ? m.d.f.apcp[n] : null; if (!A) return null; let base = null; return m.t.map((tt, i) => { if (tt < t0 || tt > t1 || A[i] == null) return null; if (base == null) base = A[i]; const v = (A[i] - base) / 100; amax = Math.max(amax, v); return v; }); });
+  const YA = v => B2 - v / amax * (B2 - T2); x.strokeStyle = 'rgba(255,255,255,0.15)'; x.strokeRect(L, T2, R - L, B2 - T2);
+  list.forEach((m, k) => { const col = MCOL[m.key] || '#fff', T = m.d.f.t2m ? m.d.f.t2m[n] : null;
+    if (T) line(x, T.map((v, i) => [X(m.t[i]), v == null || m.t[i] < t0 || m.t[i] > t1 ? null : Y(v)]), col, 2.5, null, true);
+    if (tots[k]) line(x, tots[k].map((v, i) => [X(m.t[i]), v == null ? null : YA(v)]), col, 2.5, null, true);
+    const last = tots[k] ? tots[k].filter(v => v != null).pop() : null;
+    x.fillStyle = col; x.fillRect(R + 12, T1 + k * 22, 12, 12); x.font = '800 12px Archivo, sans-serif'; x.textAlign = 'left'; x.fillText(m.name + (last != null ? '  ' + last.toFixed(2) + '"' : ''), R + 28, T1 + k * 22 + 11); });
+  x.textAlign = 'right'; x.fillStyle = '#9fd0ff'; x.font = '700 11px Archivo, sans-serif'; x.fillText(amax.toFixed(2) + '"', L - 6, T2 + 10); x.fillText('0', L - 6, B2);
+  $('cmpNote').textContent = 'Each model\'s newest run. Totals count from now. When the lines agree, confidence is higher.';
+}
+$('cityClose').addEventListener('click', () => { $('city').hidden = true; cityPick = null; draw(); });
+$('citySave').addEventListener('click', () => { const a = $('cityChart'), b = $('cmpChart'), c = document.createElement('canvas'); c.width = Math.max(a.width, b.width); c.height = a.height + b.height + 120; const x = c.getContext('2d');
+  x.fillStyle = '#0b2547'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#fff'; x.font = 'italic 900 ' + Math.round(c.width / 30) + 'px Archivo, sans-serif'; x.fillText(($('cityName').textContent + ' · First Warn Model Lab').toUpperCase(), 20, Math.round(c.width / 30) + 16);
+  x.drawImage(a, 0, 80); x.drawImage(b, 0, 100 + a.height); x.font = '700 ' + Math.round(c.width / 70) + 'px Archivo, sans-serif'; x.fillStyle = '#9fd0ff'; x.fillText('firstwarnwx.com', 20, c.height - 12);
+  const l = document.createElement('a'); l.download = 'first-warn-' + $('cityName').textContent.replace(/\W+/g, '-').toLowerCase() + '.png'; l.href = c.toDataURL('image/png'); l.click(); });
+// ---------- share links ----------
+function link() { const u = new URL(location.href); u.search = ''; u.hash = ''; const q = u.searchParams; q.set('model', S.model); q.set('map', S.field); q.set('area', S.region); if (S.runI) q.set('run', RUN().id); q.set('hour', S.hour); if (S.ovP) q.set('pressure', 1); if (S.ovW) q.set('wind', 1); if (S.cmp) q.set('vs', S.model2); return u.toString(); }
 function share(ask) {
   try { history.replaceState(null, '', link()); } catch (e) {}
   if (!ask) return; const url = link(), title = 'First Warn Model Lab: ' + meta.model + ' ' + meta.fields[S.field].name;
@@ -603,42 +773,45 @@ function share(ask) {
   else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { $('shareNote').textContent = 'Link copied.'; }, () => { $('shareNote').textContent = url; });
   else $('shareNote').textContent = url;
 }
-// a 1920x1080 picture for social and on-air use
+// ---------- 1920x1080 picture ----------
 async function save() {
   const w = 1920, h = 1080, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), f = meta.fields[S.field];
-  x.save(); x.translate(0, 120); const pr = mlDraw(x, w, h - 200, S.region, meta, frame(S.hour).im, 2.1, {alpha: f.clear ? 0.92 : 0.8});
-  x.font = '800 26px Archivo, sans-serif'; x.textBaseline = 'middle'; x.lineJoin = 'round';
-  mlCities(S.region).forEach(([n, lon, lat]) => { const q = pr([lon, lat]); if (!q || q[0] < 0 || q[1] < 0 || q[0] > w - 60 || q[1] > h - 200) return; const l = n.replace(/ (IL|SC|ME)$/, '').toUpperCase(); x.beginPath(); x.arc(q[0], q[1], 6, 0, 7); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 8; x.strokeStyle = 'rgba(11,37,71,.92)'; x.strokeText(l, q[0] + 12, q[1]); x.fillStyle = '#fff'; x.fillText(l, q[0] + 12, q[1]); });
-  x.restore();
+  x.save(); x.translate(0, 120); drawPane(x, w, h - 200, meta, RUN(), S.field, S.hour, S.model, 2.1); x.restore();
   x.fillStyle = '#fff'; x.fillRect(0, 0, w, 120); x.fillStyle = '#f39a1e'; x.fillRect(0, 114, w, 6);
   const logo = new Image(); logo.src = 'fw-logo.png'; try { await logo.decode(); x.drawImage(logo, 30, 14, 92 * logo.naturalWidth / logo.naturalHeight, 92); } catch (e) {}
   x.fillStyle = '#0b2547'; x.font = 'italic 900 50px Archivo, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText((meta.model + ' ' + f.name).toUpperCase(), w / 2, 46);
   x.font = '700 28px Archivo, sans-serif'; x.fillStyle = '#1565c8'; x.fillText(mlWhen(validAt(S.hour)).toUpperCase() + '  ·  ' + mlRunName(RUN()).toUpperCase() + ' RUN  ·  ' + mlF(S.hour), w / 2, 92);
   x.fillStyle = '#0b2547'; x.fillRect(0, h - 80, w, 80); const n = f.colors.length, lw = 1100, lx = 60, bw = lw / n;
   f.colors.forEach((col, i) => { x.fillStyle = col; x.fillRect(lx + i * bw, h - 62, bw + 0.5, 26); });
-  x.font = '700 18px Archivo, sans-serif'; x.fillStyle = '#fff'; const stp = n > 30 ? 10 : n > 14 ? 2 : 1; f.edges.forEach((e, i) => { if (i % stp === 0) x.fillText(e, lx + i * bw, h - 20); });
-  x.textAlign = 'right'; x.font = 'italic 800 26px Archivo, sans-serif'; x.fillText('FIRSTWARNWX.COM', w - 40, h - 48); x.font = '600 16px Archivo, sans-serif'; x.fillStyle = '#9fd0ff'; x.fillText('Model data: NOAA ' + meta.model + ' · ' + f.unit, w - 40, h - 20);
+  x.font = '700 18px Archivo, sans-serif'; x.fillStyle = '#fff';
+  if (f.groups) f.groups.forEach(g => x.fillText(g[0], lx + (g[1] + g[2]) / 2 * bw, h - 20)); else { const stp = n > 30 ? 10 : n > 14 ? 2 : 1; f.edges.forEach((e, i) => { if (i % stp === 0) x.fillText(e, lx + i * bw, h - 20); }); }
+  x.textAlign = 'right'; x.font = 'italic 800 26px Archivo, sans-serif'; x.fillText('FIRSTWARNWX.COM', w - 40, h - 48); x.font = '600 16px Archivo, sans-serif'; x.fillStyle = '#9fd0ff'; x.fillText('Model data: ' + (meta.attrib || 'NOAA ' + meta.model), w - 40, h - 20);
   const a = document.createElement('a'); a.download = 'first-warn-' + S.model + '-' + S.field + '-' + RUN().id + '-' + mlF(S.hour) + '.png'; a.href = c.toDataURL('image/png'); a.click();
 }
-function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])); }
+// ---------- start ----------
 async function start() {
-  const q = new URLSearchParams(location.search); let saved = {}; try { saved = JSON.parse(localStorage.getItem('fw-lab2') || '{}'); } catch (e) {}
-  S.model = ['hrrr', 'nbm'].includes(q.get('model')) ? q.get('model') : ['hrrr', 'nbm'].includes(saved.model) ? saved.model : 'hrrr';
-  S.field = q.get('map') || saved.field || 'refc'; S.region = ML_REGIONS[q.get('area')] ? q.get('area') : ML_REGIONS[saved.region] ? saved.region : 'moil';
-  if (/^\d{1,3}$/.test(q.get('hour') || '')) S.hour = +q.get('hour');
-  document.querySelectorAll('.models button').forEach(b => b.addEventListener('click', () => { if (b.dataset.m !== S.model) { S.runI = 0; setModel(b.dataset.m); } }));
+  const q = new URLSearchParams(location.search); let saved = {}; try { saved = JSON.parse(localStorage.getItem('fw-lab3') || '{}'); } catch (e) {}
+  S.field = q.get('map') || saved.field || 'ptype'; S.region = ML_REGIONS[q.get('area')] ? q.get('area') : ML_REGIONS[saved.region] ? saved.region : 'moil';
+  if (/^\d{1,3}$/.test(q.get('hour') || '')) S.hour = +q.get('hour'); S.ovP = q.get('pressure') === '1'; S.ovW = q.get('wind') === '1'; $('ovP').checked = S.ovP; $('ovW').checked = S.ovW;
   document.querySelectorAll('.regions button').forEach(b => b.addEventListener('click', () => { S.region = b.dataset.r; update(); }));
   document.querySelectorAll('.speeds button').forEach(b => b.addEventListener('click', () => { S.speed = +b.dataset.s; document.querySelectorAll('.speeds button').forEach(x => x.setAttribute('aria-pressed', x === b)); }));
-  $('runSel').addEventListener('change', () => { S.runI = +$('runSel').value; frames = {}; pick = null; update(); });
-  $('hour').addEventListener('input', () => { S.hour = hoursFor(S.field)[+$('hour').value]; render(); share(false); });
+  $('runSel').addEventListener('change', () => { S.runI = +$('runSel').value; pick = null; update(); });
+  $('hour').addEventListener('input', () => { S.hour = hoursFor(S.field)[+$('hour').value]; draw(); share(false); });
   $('prev').addEventListener('click', () => step(-1)); $('next').addEventListener('click', () => step(1)); $('play').addEventListener('click', play);
   $('save').addEventListener('click', save); $('share').addEventListener('click', () => share(true));
+  $('ovP').addEventListener('change', () => { S.ovP = $('ovP').checked; draw(); share(false); }); $('ovW').addEventListener('change', () => { S.ovW = $('ovW').checked; draw(); share(false); });
+  $('cmp').addEventListener('change', async () => { S.cmp = $('cmp').checked; $('cmpPick').hidden = !S.cmp; size(); if (S.cmp) { try { await loadMeta(S.model2); } catch (e) {} } draw(); share(false); });
+  $('cmpModel').addEventListener('change', async () => { S.model2 = $('cmpModel').value; try { await loadMeta(S.model2); } catch (e) {} draw(); share(false); });
   document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.id !== 'hour') return; if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); play(); } });
-  window.addEventListener('resize', () => { size(); render(); });
-  setInterval(() => { try { localStorage.setItem('fw-lab2', JSON.stringify({model: S.model, field: S.field, region: S.region})); } catch (e) {} }, 3000);
+  window.addEventListener('resize', () => { size(); draw(); });
+  setInterval(() => { try { localStorage.setItem('fw-lab3', JSON.stringify({model: S.model, field: S.field, region: S.region})); } catch (e) {} }, 3000);
   size();
   try { await mlLoadGeo(); } catch (e) { $('loading').textContent = 'The map could not load. Please check your connection.'; return; }
-  await setModel(S.model);
+  try { await mlFetchMeta('hrrr'); MODELS = await fetch(mlBase + 'models.json?t=' + Date.now()).then(r => r.json()); } catch (e) { MODELS = [{key: 'hrrr', name: 'HRRR', res: '3 km'}, {key: 'nbm', name: 'NBM', res: '5 km'}]; }
+  const keys = MODELS.map(m => m.key); S.model = keys.includes(q.get('model')) ? q.get('model') : keys.includes(saved.model) ? saved.model : keys[0];
+  if (keys.includes(q.get('vs'))) { S.model2 = q.get('vs'); S.cmp = true; $('cmp').checked = true; $('cmpPick').hidden = false; size(); try { await loadMeta(S.model2); } catch (e) {} }
+  else if (!keys.includes(S.model2)) S.model2 = keys.find(k => k !== S.model) || keys[0];
+  tabs(); await setModel(S.model);
   const rid = q.get('run'); if (rid && meta) { const i = meta.runs.findIndex(r => r.id === rid); if (i > 0) { S.runI = i; update(); } }
 }
 start();
