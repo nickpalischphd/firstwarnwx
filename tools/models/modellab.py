@@ -65,7 +65,7 @@ BASE = {
               colors=['#e3f1ff', '#bcdcff', '#8fc3f7', '#5aa0ec', '#2f6fd0', '#2a3fa8', '#6b3fb8', '#9b30c8', '#d23ca8', '#f29ad8', '#ffffff']),
 }
 def fld(k, **over): return dict(BASE[k], **over)
-PT = {'ptype': dict(refc=':REFC:entire atmosphere:', rain=':CRAIN:surface:', snow=':CSNOW:surface:', sleet=':CICEP:surface:', frz=':CFRZR:surface:')}
+PT = {'ptype': dict(refc=':REFC:entire atmosphere', rain=':CRAIN:surface:', snow=':CSNOW:surface:', sleet=':CICEP:surface:', frz=':CFRZR:surface:')}
 
 def get(url, rng=None, tries=6, text=False):
     for k in range(tries):
@@ -184,7 +184,7 @@ class Model:
 class HRRR(Model):
     key, name, res, attrib = 'hrrr', 'HRRR', '3 km · hourly', 'NOAA/NCEP HRRR'
     B = 'https://noaa-hrrr-bdp-pds.s3.amazonaws.com'
-    fields = {'ptype': fld('ptype'), 'refc': fld('refc', match=':REFC:entire atmosphere:'), 't2m': fld('t2m', match=':TMP:2 m above ground:'), 'dpt': fld('dpt', match=':DPT:2 m above ground:'),
+    fields = {'ptype': fld('ptype'), 'refc': fld('refc', match=':REFC:entire atmosphere'), 't2m': fld('t2m', match=':TMP:2 m above ground:'), 'dpt': fld('dpt', match=':DPT:2 m above ground:'),
               'gust': fld('gust', match=':GUST:surface:'), 'cape': fld('cape', match=':CAPE:surface:'), 'uh': fld('uh', match=':MXUPHL:5000-2000 m above ground:'),
               'apcp': fld('apcp', var='APCP', sum=True), 'snow': fld('snow', var='ASNOW', sum=True)}
     ov = {'mslp': ':MSLMA:mean sea level:', 'u': ':UGRD:10 m above ground:', 'v': ':VGRD:10 m above ground:'}
@@ -205,7 +205,7 @@ class RRFS(Model):
     """NOAA's Rapid Refresh Forecast System (replaced the NAM in November 2026). The file names are found by listing the bucket."""
     key, name, res, attrib, step = 'rrfs', 'RRFS', '6 km shown · hourly', 'NOAA/NCEP RRFS', 2
     B = 'https://noaa-rrfs-ops-pds.s3.amazonaws.com'
-    fields = {'ptype': fld('ptype'), 'refc': fld('refc', match=':REFC:entire atmosphere:'), 't2m': fld('t2m', match=':TMP:2 m above ground:'), 'dpt': fld('dpt', match=':DPT:2 m above ground:'),
+    fields = {'ptype': fld('ptype'), 'refc': fld('refc', match=':REFC:entire atmosphere'), 't2m': fld('t2m', match=':TMP:2 m above ground:'), 'dpt': fld('dpt', match=':DPT:2 m above ground:'),
               'gust': fld('gust', match=':GUST:surface:'), 'cape': fld('cape', match=':CAPE:surface:'), 'uh': fld('uh', match=':MXUPHL:5000-2000 m above ground:'),
               'apcp': fld('apcp', var='APCP', sum=True), 'snow': fld('snow', var='ASNOW', sum=True)}
     ov = {'mslp': ':MSLMA:mean sea level:', 'u': ':UGRD:10 m above ground:', 'v': ':VGRD:10 m above ground:'}
@@ -217,7 +217,7 @@ class RRFS(Model):
         k = run.strftime('%Y%m%d%H')
         if k in self.tpl: return self.tpl[k]
         for pre in ('rrfs.%s/%s/' % (run.strftime('%Y%m%d'), run.strftime('%H')), 'rrfs_a/rrfs.%s/%s/' % (run.strftime('%Y%m%d'), run.strftime('%H')), 'prod/rrfs.%s/%s/' % (run.strftime('%Y%m%d'), run.strftime('%H'))):
-            ks = [x for x in self.keys(pre) if x.endswith('.grib2') and 'conus' in x.lower() and re.search(r'\.f0\d\d\.', x)]
+            ks = [x for x in self.keys(pre) if x.endswith('.grib2') and 'conus' in x.lower() and re.search(r'\.f0\d\d\.', x) and 'subh' not in x]
             if not ks: continue
             best = sorted(ks, key=lambda x: (('2dfld' not in x) * 4 + ('nomads' in x) * 2 + ('3km' not in x)))
             for x in best:
@@ -264,7 +264,7 @@ class NBM(Model):
 class GFS(Model):
     key, name, res, attrib, regrid = 'gfs', 'GFS', '25 km · every 3 h to 5 days, then 6 h', 'NOAA/NCEP GFS', True
     B = 'https://noaa-gfs-bdp-pds.s3.amazonaws.com'
-    fields = {'ptype': fld('ptype'), 'refc': fld('refc', match=':REFC:entire atmosphere:'), 't2m': fld('t2m', match=':TMP:2 m above ground:'), 'dpt': fld('dpt', match=':DPT:2 m above ground:'),
+    fields = {'ptype': fld('ptype'), 'refc': fld('refc', match=':REFC:entire atmosphere'), 't2m': fld('t2m', match=':TMP:2 m above ground:'), 'dpt': fld('dpt', match=':DPT:2 m above ground:'),
               'gust': fld('gust', match=':GUST:surface:'), 'tcdc': fld('tcdc', match=':TCDC:entire atmosphere:'), 'cape': fld('cape', match=':CAPE:surface:'),
               'apcp': fld('apcp', var='APCP', sum=True)}
     ov = {'mslp': ':PRMSL:mean sea level:', 'u': ':UGRD:10 m above ground:', 'v': ':VGRD:10 m above ground:'}
