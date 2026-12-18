@@ -18,7 +18,7 @@ concurrency:
 jobs:
   hrrr:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,9 +31,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install tools
-        run: pip install --quiet pygrib numpy pillow
+        run: pip install --quiet pygrib numpy pillow contourpy
       - name: Make HRRR and NBM maps
-        run: rm -rf out/nbm && python3 src/tools/models/modellab.py out
+        run: python3 src/tools/models/modellab.py out
       - name: Publish to the models branch
         run: |
           cd out
