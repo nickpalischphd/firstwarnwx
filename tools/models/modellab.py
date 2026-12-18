@@ -135,19 +135,13 @@ class NBM:
     B = 'https://noaa-nbm-grib2-pds.s3.amazonaws.com'
     def url(self, run, fh, idx=False):
         return '%s/blend.%s/%s/core/blend.t%sz.core.f%03d.co.grib2%s' % (self.B, run.strftime('%Y%m%d'), run.strftime('%H'), run.strftime('%H'), fh, '.idx' if idx else '')
-    def hours_in(self, run):
-        lst = get('%s/?list-type=2&max-keys=1000&prefix=blend.%s/%s/core/' % (self.B, run.strftime('%Y%m%d'), run.strftime('%H')), text=True) or ''
-        return sorted({int(m) for m in re.findall(r'core\.f(\d{3})\.co\.grib2</Key>', lst)})
     def wanted(self, now):
-        """The two newest 01/07/13/19Z runs that reach a week out."""
+        """The two newest 01/07/13/19Z runs that reach a week out: hourly to 48 h, then every 6 h to 168 h."""
         out = []
         for back in range(1, 30):
             run = now - dt.timedelta(hours=back)
-            if run.hour % 6 != 1: continue
-            hs = self.hours_in(run)
-            if not hs or max(hs) < 150: continue
-            use = [h for h in hs if h <= 48] + [h for h in hs if 48 < h <= 168 and h % 6 == 0]
-            out.append((run, use, run.strftime('%Y%m%d%H')))
+            if run.hour % 6 != 1 or not get(self.url(run, 168, True), text=True): continue
+            out.append((run, list(range(1, 49)) + list(range(54, 169, 6)), run.strftime('%Y%m%d%H')))
             if len(out) >= 2: break
         return out
 
