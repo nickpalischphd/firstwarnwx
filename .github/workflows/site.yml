@@ -1,0 +1,74 @@
+name: Publish website and Model Lab maps
+
+# Publishes firstwarnwx.com from the main branch, together with fresh HRRR and NBM
+# map frames. The frames are kept in the Actions cache, never committed, so the
+# repository does not grow. Runs on every push to main, twice an hour, and on demand.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 * * * *'
+    - cron: '47 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bring back the maps made last time
+        uses: actions/cache/restore@v4
+        with:
+          path: models-data
+          key: models-${{ github.run_id }}
+          restore-keys: models-
+      - name: Decide whether to make new maps
+        id: need
+        run: |
+          if [ "${{ github.event_name }}" != "push" ] || [ ! -f models-data/hrrr/latest.json ]; then echo "make=yes" >> "$GITHUB_OUTPUT"; else echo "make=no" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-python@v5
+        if: steps.need.outputs.make == 'yes'
+        with:
+          python-version: '3.12'
+      - name: Make HRRR and NBM maps
+        if: steps.need.outputs.make == 'yes'
+        run: |
+          pip install --quiet pygrib numpy pillow
+          mkdir -p models-data && rm -f models-data/SKIP
+          python3 tools/models/modellab.py models-data || true
+          if [ -f models-data/SKIP ]; then echo "changed=no" >> "$GITHUB_ENV"; else echo "changed=yes" >> "$GITHUB_ENV"; fi
+      - name: Keep the new maps for next time
+        if: env.changed == 'yes'
+        uses: actions/cache/save@v4
+        with:
+          path: models-data
+          key: models-${{ github.run_id }}
+      - name: Put the site together
+        run: |
+          mkdir -p _site
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'tools' --exclude 'models-data' --exclude '_site' ./ _site/
+          if [ -d models-data ]; then mkdir -p _site/models-data && rsync -a --exclude SKIP models-data/ _site/models-data/; fi
+          touch _site/.nojekyll
+          du -sh _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

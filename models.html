@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Model Lab — First Warn Weather</title>
-  <meta name="description" content="First Warn Model Lab: HRRR forecast model maps for St. Louis, Missouri and Illinois. Simulated radar, temperatures, wind gusts, storm ingredients, rain and snow.">
+  <meta name="description" content="First Warn Model Lab: HRRR and NBM forecast model maps for St. Louis, Missouri, Illinois and the U.S.: future radar, temperatures, gusts, clouds, storm ingredients, rain and snow.">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#cc1a1a">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -272,37 +272,59 @@ footer{border-top-color:var(--gold)}
 </style>
 <style>
 .lab{max-width:1280px;margin:0 auto;padding:1.5rem 1rem 3rem}
-.lab-top{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;margin-bottom:.75rem}
-.chips,.regions{display:flex;flex-wrap:wrap;gap:.4rem}
-.chips button,.regions button{font:inherit;font-family:'Archivo',sans-serif;font-weight:800;font-style:italic;font-size:.9rem;padding:.5rem .95rem;border-radius:999px;border:2px solid rgba(159,208,255,.35);background:rgba(10,58,128,.35);color:#fff;cursor:pointer}
+.lab button{font:inherit;cursor:pointer}
+.lab button:focus-visible,.lab select:focus-visible,.lab input:focus-visible{outline:3px solid #9fd0ff;outline-offset:2px}
+.models{display:flex;gap:.5rem;margin-bottom:.8rem}
+.models button{flex:1;max-width:260px;font-family:'Archivo',sans-serif;font-weight:900;font-style:italic;font-size:1.25rem;padding:.6rem 1rem;border-radius:10px;border:2px solid rgba(159,208,255,.35);background:rgba(10,58,128,.35);color:#fff;text-align:left}
+.models button small{display:block;font-size:.75rem;font-weight:700;font-style:normal;color:#9fd0ff;letter-spacing:.02em}
+.models button[aria-selected="true"]{background:linear-gradient(135deg,#1565c8,#0b4a8f);border-color:var(--gold);box-shadow:inset 0 -4px 0 var(--gold)}
+.runbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem 1rem;background:rgba(10,58,128,.3);border:1px solid rgba(159,208,255,.25);border-radius:10px;padding:.7rem 1rem;margin-bottom:.8rem;align-items:center}
+.runbar .k{display:block;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9fd0ff}
+.runbar .v{font-family:'Archivo',sans-serif;font-weight:800;font-size:1rem}
+.runbar .latest{display:inline-block;margin-left:.4rem;font-size:.68rem;font-weight:900;font-style:normal;background:var(--gold);color:#0b2547;border-radius:999px;padding:.1rem .5rem;vertical-align:middle}
+.runbar .older{background:#9fd0ff}
+.arch select{width:100%;font:inherit;font-weight:700;background:#0e1428;color:#fff;border:1px solid rgba(159,208,255,.4);border-radius:6px;padding:.35rem;min-height:40px}
+.chips,.regions{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.6rem}
+.chips button,.regions button{font-family:'Archivo',sans-serif;font-weight:800;font-style:italic;font-size:.88rem;padding:.5rem .9rem;border-radius:999px;border:2px solid rgba(159,208,255,.35);background:rgba(10,58,128,.35);color:#fff;min-height:40px}
+.regions button{font-style:normal;font-weight:700;border-radius:8px}
 .chips button[aria-selected="true"],.regions button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#0b2547}
-.chips button:focus-visible,.regions button:focus-visible,.controls button:focus-visible{outline:3px solid #9fd0ff;outline-offset:2px}
 .mapwrap{position:relative;border-radius:14px;overflow:hidden;border:2px solid rgba(159,208,255,.3);background:#0b2f5c}
 #map{display:block;width:100%;height:auto;touch-action:manipulation}
 .badge{position:absolute;left:12px;top:12px;background:#fff;color:#0b2547;border-left:6px solid var(--gold);padding:.45rem .8rem;border-radius:6px;font-family:'Archivo',sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35);max-width:calc(100% - 24px)}
-.badge b{display:block;font-style:italic;font-weight:900;font-size:1.05rem;text-transform:uppercase;letter-spacing:.01em}
+.badge b{display:block;font-style:italic;font-weight:900;font-size:1.05rem;text-transform:uppercase}
 .badge span{display:block;font-weight:600;font-size:.85rem;color:#1565c8}
+.buffer{position:absolute;left:12px;bottom:12px;background:rgba(11,37,71,.9);color:#fff;border:1px solid var(--gold);border-radius:999px;padding:.3rem .8rem;font-size:.82rem;font-weight:700}
+.buffer[hidden],.loading[hidden]{display:none}
 .readout{position:absolute;pointer-events:none;background:#0b2547;color:#fff;border:2px solid var(--gold);border-radius:8px;padding:.3rem .55rem;font-weight:700;font-size:.85rem;white-space:nowrap;transform:translate(12px,-50%)}
 .loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,26,58,.6);color:#fff;font-weight:700;font-size:1.05rem;text-align:center;padding:1rem}
-.loading[hidden]{display:none}
-.controls{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin:.8rem 0 .4rem}
-.pbtn{width:52px;height:52px;border-radius:50%;border:none;background:var(--gold);color:#0b2547;font-size:1.3rem;font-weight:900;cursor:pointer}
-#hour{flex:1 1 260px;accent-color:var(--gold);height:44px}
-.hlabel{font-family:'Archivo',sans-serif;font-weight:800;font-style:italic;min-width:9.5rem}
-.speed{font-weight:600;color:var(--text-mid)}
-.speed select{font:inherit;background:#0e1428;color:#fff;border:1px solid var(--border);border-radius:6px;padding:.35rem;min-height:40px}
-.sbtn{font:inherit;font-weight:700;padding:.6rem 1rem;border-radius:8px;border:2px solid rgba(159,208,255,.45);background:transparent;color:#fff;cursor:pointer;min-height:44px}
-.legend{display:flex;align-items:stretch;gap:0;margin:.4rem 0 .3rem;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,.25)}
-.legend div{flex:1;min-width:0;height:30px;position:relative}
-.legend span{position:absolute;left:2px;bottom:2px;font-size:.68rem;font-weight:800;color:#0b2547;text-shadow:0 0 3px #fff,0 0 3px #fff}
-.legend-unit{font-size:.85rem;color:var(--text-mid);margin-bottom:.6rem}
-.about-field{background:rgba(21,101,200,.18);border-left:4px solid var(--gold);padding:.75rem 1rem;border-radius:6px;margin:.6rem 0;line-height:1.55}
-.lab-note{font-size:.85rem;color:var(--text-mid);margin:.4rem 0}
+.controls{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.8rem 0;background:rgba(10,58,128,.3);border:1px solid rgba(159,208,255,.25);border-radius:10px;padding:.6rem .8rem}
+.pbtn{width:52px;height:52px;border-radius:50%;border:none;background:var(--gold);color:#0b2547;font-size:1.3rem;font-weight:900}
+.nbtn{width:44px;height:44px;border-radius:8px;border:2px solid rgba(159,208,255,.45);background:transparent;color:#fff;font-weight:900}
+#prev{transform:none}
+.hinfo{min-width:11rem}
+.hinfo b{display:block;font-family:'Archivo',sans-serif;font-weight:900;font-style:italic;font-size:1.05rem}
+.hinfo span{font-size:.85rem;color:var(--text-mid)}
+.slider{flex:1 1 240px}
+#hour{width:100%;accent-color:var(--gold);height:32px}
+.ends{display:flex;justify-content:space-between;font-size:.72rem;font-weight:700;color:#9fd0ff}
+.speeds{display:flex;border:2px solid rgba(159,208,255,.35);border-radius:8px;overflow:hidden}
+.speeds button{border:none;background:transparent;color:#fff;font-weight:700;padding:.45rem .8rem;min-height:40px}
+.speeds button[aria-pressed="true"]{background:#1565c8}
+.legendbox{background:rgba(10,58,128,.3);border:1px solid rgba(159,208,255,.25);border-radius:10px;padding:.7rem 1rem}
+.ltitle{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9fd0ff;margin-bottom:.4rem}
+.legend{display:flex;border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,.3)}
+.legend div{flex:1;min-width:0;height:22px}
+.lticks{display:flex;justify-content:space-between;font-size:.72rem;font-weight:700;margin-top:.25rem;color:#e8eaf0}
+.lnote{font-size:.82rem;color:var(--text-mid);margin-top:.35rem}
+.about-field{background:rgba(21,101,200,.18);border-left:4px solid var(--gold);padding:.75rem 1rem;border-radius:6px;margin:.8rem 0;line-height:1.55}
+.actions2{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.sbtn{font-weight:700;padding:.6rem 1rem;border-radius:8px;border:2px solid rgba(159,208,255,.45);background:transparent;color:#fff;min-height:44px}
+.lab-note{font-size:.85rem;color:var(--text-mid);margin:.5rem 0}
 .lab-info{margin-top:2rem}
 .lab-info h2{font-family:'Archivo',sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;font-size:1.6rem;margin-bottom:.5rem}
 .lab-info h2 span{color:var(--gold)}
-.lab-info p{line-height:1.65;margin-bottom:.6rem;max-width:70ch}
-@media(max-width:700px){.hlabel{min-width:0}.badge b{font-size:.92rem}}
+.lab-info p{line-height:1.65;margin-bottom:.6rem;max-width:75ch}
+@media(max-width:700px){.badge b{font-size:.92rem}.hinfo{min-width:0;flex:1}.models button{font-size:1.05rem}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,800;1,800;1,900&display=swap" rel="stylesheet">
 </head>
@@ -347,36 +369,51 @@ footer{border-top-color:var(--gold)}
     <div class="page-hero-text">
       <p class="eyebrow">Computer forecast models</p>
       <h1>First Warn <span>Model</span> <em>Lab</em></h1>
-      <p>See what the high-resolution HRRR model expects over the next 18 to 48 hours: simulated radar, temperatures, wind gusts, storm ingredients, rain and snow. New runs arrive every hour.</p>
+      <p>Two NOAA models, mapped for you. The <b>HRRR</b> shows storms in fine detail over the next 18 to 48 hours. The <b>NBM</b> blends many models into one best guess out to a week. New runs arrive through the day.</p>
     </div>
   </div>
 </div>
 <main class="lab">
-  <div class="lab-top">
-    <div class="chips" id="fieldChips" role="tablist" aria-label="What to show"></div>
-    <div class="regions" role="group" aria-label="Area"><button type="button" data-r="stl">St. Louis</button><button type="button" data-r="moil" aria-pressed="true">MO &amp; IL</button><button type="button" data-r="midwest">Midwest</button><button type="button" data-r="conus">U.S.</button></div>
+  <div class="models" role="tablist" aria-label="Model"><button type="button" role="tab" data-m="hrrr" aria-selected="true">HRRR <small>high-resolution</small></button><button type="button" role="tab" data-m="nbm" aria-selected="false">NBM <small>National Blend</small></button></div>
+  <div class="runbar">
+    <div><span class="k">Model run</span><span class="v" id="rRun">—</span></div>
+    <div class="arch"><label class="k" for="runSel">Earlier runs</label><select id="runSel"></select></div>
+    <div><span class="k">Maps made</span><span class="v" id="rMade">—</span></div>
+    <div><span class="k">Forecast range</span><span class="v" id="rRange">—</span></div>
+    <div><span class="k">Detail</span><span class="v" id="rRes">—</span></div>
   </div>
+  <div class="regions" role="group" aria-label="Area"><button type="button" data-r="stl">St. Louis</button><button type="button" data-r="moil">MO &amp; IL</button><button type="button" data-r="midwest">Midwest</button><button type="button" data-r="np">N. Plains</button><button type="button" data-r="sp">S. Plains</button><button type="button" data-r="west">West</button><button type="button" data-r="se">Southeast</button><button type="button" data-r="ne">Northeast</button><button type="button" data-r="conus">U.S.</button></div>
+  <div class="chips" id="fieldChips" role="tablist" aria-label="What to show"></div>
   <div class="mapwrap">
     <canvas id="map" aria-label="Model map"></canvas>
-    <div class="badge" id="badge"><b id="bField">HRRR</b><span id="bValid">Loading…</span></div>
+    <div class="badge" id="badge"><b id="bField">Model Lab</b><span id="bValid">Loading…</span></div>
+    <div class="buffer" id="buffer" hidden>Loading maps <span id="bufN">0/0</span></div>
     <div class="readout" id="readout" hidden></div>
     <div class="loading" id="loading">Loading the newest model run…</div>
   </div>
   <div class="controls">
+    <button type="button" class="nbtn" id="prev" aria-label="Previous hour">◀</button>
     <button type="button" class="pbtn" id="play" aria-label="Play">▶</button>
-    <input type="range" id="hour" min="0" max="18" value="0" step="1" aria-label="Forecast hour">
-    <span class="hlabel" id="hLabel">Hour 0</span>
-    <label class="speed">Run <select id="runSel" aria-label="Model run"></select></label>
-    <label class="speed">Speed <select id="speed"><option value="900">Slow</option><option value="550" selected>Normal</option><option value="280">Fast</option></select></label>
-    <button type="button" class="sbtn" id="save">⬇ Save image</button>
+    <button type="button" class="nbtn" id="next" aria-label="Next hour">▶</button>
+    <div class="hinfo"><b id="hLabel">Analysis (F00)</b><span id="hValid"></span></div>
+    <div class="slider"><input type="range" id="hour" min="0" max="18" value="0" step="1" aria-label="Forecast hour"><div class="ends"><span id="hMin">F00</span><span id="hMax">F18</span></div></div>
+    <div class="speeds" role="group" aria-label="Speed"><button type="button" data-s="900" aria-pressed="false">Slow</button><button type="button" data-s="520" aria-pressed="true">Normal</button><button type="button" data-s="260" aria-pressed="false">Fast</button></div>
   </div>
-  <div class="legend" id="legend"></div>
+  <div class="legendbox">
+    <p class="ltitle" id="lTitle"></p>
+    <div class="legend" id="legend"></div>
+    <div class="lticks" id="lTicks"></div>
+    <p class="lnote" id="lNote"></p>
+  </div>
   <div class="about-field" id="aboutField"></div>
-  <p class="lab-note" id="runNote"></p>
+  <div class="actions2"><button type="button" class="sbtn" id="save">⬇ Download image</button><button type="button" class="sbtn" id="share">🔗 Share</button><span class="lab-note" id="shareNote" aria-live="polite"></span></div>
+  <p class="lab-note">Tip: on a keyboard, the ◀ ▶ arrow keys step through the hours and the space bar plays or pauses.</p>
   <section class="lab-info">
-    <h2>About the <span>HRRR</span></h2>
-    <p>The High-Resolution Rapid Refresh is a NOAA forecast model that runs every hour on a 3-kilometer grid, fine enough to show individual thunderstorms. It looks 18 hours ahead every hour and 48 hours ahead four times a day. Like any model it can be wrong on timing and placement, so use it alongside the First Warn forecast and National Weather Service warnings.</p>
-    <p class="lab-note">Model data: NOAA/NCEP HRRR through the NOAA Open Data Dissemination program. Maps and colors by First Warn Weather.</p>
+    <h2>About the <span>models</span></h2>
+    <p><b>HRRR (High-Resolution Rapid Refresh)</b> runs every hour on a 3-kilometer grid, fine enough to show individual thunderstorms. The newest runs look 18 hours ahead; the 00Z, 06Z, 12Z and 18Z runs look 48 hours ahead.</p>
+    <p><b>NBM (National Blend of Models)</b> combines many computer models and corrects them against what actually happened. It is a steady big-picture guide out to a week, with hourly maps for two days and then every six hours.</p>
+    <p>Models can be wrong on timing and placement. Use them alongside the First Warn forecast and National Weather Service warnings.</p>
+    <p class="lab-note">Model data: NOAA/NCEP HRRR and NBM through the NOAA Open Data Dissemination program. Maps and colors by First Warn Weather.</p>
   </section>
 </main>
 
@@ -390,7 +427,7 @@ footer{border-top-color:var(--gold)}
       </div>
       <div class="footer-col">
         <h4>Model Lab</h4>
-        <a href="models.html">HRRR model maps</a>
+        <a href="models.html">HRRR &amp; NBM model maps</a>
         <a href="weather-desk.html">The Weather Desk</a>
         <a href="forecast.html">First Warn Forecast</a>
         <a href="https://www.weather.gov/lsx/" target="_blank">NWS St. Louis</a>
@@ -417,143 +454,192 @@ footer{border-top-color:var(--gold)}
 <script>
 function toggleMenu(){const m=document.getElementById('mobileMenu');m.style.display=m.style.display==='block'?'none':'block';}
 document.getElementById('yr').textContent=new Date().getFullYear();
-// ---------- First Warn Model Lab ----------
-const DATA = 'https://raw.githubusercontent.com/nickpalischphd/firstwarnwx/models/hrrr/';
-const REGIONS = {stl: [-91.7, 37.75, -88.95, 39.55], moil: [-96.2, 35.7, -87.2, 42.7], midwest: [-104.5, 33.5, -80.5, 49.5], conus: [-124.5, 23.5, -67, 49.8]};
-const ABOUT = {
+// ---------- shared by the Model Lab page and the Model Map Builder ----------
+const ML_BASES = ['https://firstwarnwx.com/models-data/', 'https://raw.githubusercontent.com/nickpalischphd/firstwarnwx/models/'];
+const ML_REGIONS = {stl: ['St. Louis area', [-91.7, 37.75, -88.95, 39.55]], moil: ['Missouri & Illinois', [-96.2, 35.7, -87.2, 42.7]], midwest: ['Midwest', [-99, 35.5, -80.5, 48.5]], np: ['Northern Plains', [-106.5, 40, -89, 49.5]], sp: ['Southern Plains', [-107, 25.5, -88, 40]], west: ['West', [-125, 31, -102, 49.5]], se: ['Southeast', [-92.5, 24.3, -75, 37.5]], ne: ['Northeast', [-83, 37, -66.5, 47.8]], conus: ['United States', [-124.5, 23.5, -67, 49.8]]};
+// [name, lon, lat, areas it shows in]; 'c' = U.S. view
+const ML_CITIES = [['St. Louis', -90.199, 38.627, 'stl moil midwest c sp'], ['Kansas City', -94.578, 39.1, 'moil midwest c np sp'], ['Springfield', -93.292, 37.209, 'moil sp'], ['Columbia', -92.334, 38.952, 'moil'], ['Chicago', -87.63, 41.878, 'moil midwest c ne'], ['Springfield IL', -89.65, 39.78, 'moil'], ['Peoria', -89.589, 40.694, 'moil'], ['Champaign', -88.243, 40.116, 'moil'], ['Cape Girardeau', -89.518, 37.306, 'moil'], ['Jefferson City', -92.173, 38.577, ''], ['Quincy', -91.41, 39.936, 'moil'], ['Rolla', -91.771, 37.951, 'moil'], ['Joplin', -94.513, 37.084, ''], ['Carbondale', -89.217, 37.727, 'moil'], ['Effingham', -88.543, 39.12, 'moil'], ['Hannibal', -91.358, 39.708, ''], ['Mount Vernon', -88.903, 38.317, 'moil'], ['Poplar Bluff', -90.393, 36.757, 'moil'], ['Kirksville', -92.583, 40.195, 'moil'],
+  ['St. Charles', -90.497, 38.784, 'stl'], ['Belleville', -89.984, 38.52, 'stl'], ['Alton', -90.184, 38.891, 'stl'], ['Edwardsville', -89.953, 38.811, 'stl'], ['Festus', -90.395, 38.22, 'stl'], ['Washington', -91.012, 38.558, 'stl'], ['Farmington', -90.421, 37.781, 'stl'], ['Litchfield', -89.654, 39.175, 'stl'], ['Troy', -90.981, 38.979, 'stl'], ['Sullivan', -91.16, 38.208, 'stl'], ['Waterloo', -90.15, 38.335, 'stl'], ['Jerseyville', -90.328, 39.12, 'stl'], ['Ste. Genevieve', -90.044, 37.981, 'stl'], ['Carlyle', -89.372, 38.61, 'stl'], ['Centralia', -89.133, 38.525, 'stl'],
+  ['Minneapolis', -93.265, 44.978, 'midwest c np'], ['Omaha', -95.934, 41.257, 'midwest np'], ['Des Moines', -93.609, 41.587, 'midwest np'], ['Indianapolis', -86.158, 39.768, 'midwest ne'], ['Louisville', -85.759, 38.253, 'midwest se'], ['Memphis', -90.049, 35.149, 'midwest se sp'], ['Nashville', -86.781, 36.163, 'midwest se'], ['Tulsa', -95.993, 36.154, 'sp'], ['Dallas', -96.797, 32.777, 'c sp'], ['Denver', -104.99, 39.74, 'c west np'], ['Detroit', -83.046, 42.331, 'midwest ne'], ['Milwaukee', -87.906, 43.039, 'midwest'], ['Little Rock', -92.289, 34.746, 'sp se'], ['Oklahoma City', -97.516, 35.468, 'sp'], ['Wichita', -97.336, 37.687, 'sp np'],
+  ['Bismarck', -100.784, 46.808, 'np'], ['Fargo', -96.79, 46.877, 'np'], ['Sioux Falls', -96.731, 43.546, 'np'], ['Rapid City', -103.231, 44.081, 'np'], ['Lincoln', -96.7, 40.814, 'np'], ['Duluth', -92.1, 46.787, 'np'],
+  ['San Antonio', -98.494, 29.424, 'sp'], ['Austin', -97.743, 30.267, 'sp'], ['Amarillo', -101.831, 35.222, 'sp'], ['Lubbock', -101.855, 33.578, 'sp'], ['El Paso', -106.485, 31.759, 'sp west'], ['Shreveport', -93.75, 32.525, 'sp'], ['Jackson', -90.184, 32.299, 'se sp'],
+  ['Boise', -116.202, 43.615, 'west'], ['Reno', -119.814, 39.53, 'west'], ['Las Vegas', -115.14, 36.17, 'west'], ['Portland', -122.676, 45.523, 'west'], ['Spokane', -117.426, 47.659, 'west'], ['Helena', -112.036, 46.589, 'west'], ['Sacramento', -121.494, 38.582, 'west'],
+  ['Birmingham', -86.802, 33.521, 'se'], ['Tampa', -82.458, 27.951, 'se'], ['Jacksonville', -81.656, 30.332, 'se'], ['Raleigh', -78.639, 35.78, 'se'], ['Columbia SC', -81.035, 34.0, 'se'], ['Savannah', -81.099, 32.081, 'se'],
+  ['Philadelphia', -75.165, 39.953, 'ne'], ['Pittsburgh', -79.996, 40.441, 'ne'], ['Buffalo', -78.878, 42.886, 'ne'], ['Albany', -73.756, 42.653, 'ne'], ['Portland ME', -70.255, 43.661, 'ne'], ['Burlington', -73.212, 44.476, 'ne'], ['Cleveland', -81.694, 41.499, 'ne midwest'],
+  ['Atlanta', -84.388, 33.749, 'c se'], ['New York', -74.006, 40.713, 'c ne'], ['Washington DC', -77.037, 38.907, 'c ne se'], ['Miami', -80.192, 25.762, 'c se'], ['Houston', -95.37, 29.76, 'c sp'], ['Phoenix', -112.074, 33.448, 'c west'], ['Los Angeles', -118.244, 34.052, 'c west'], ['San Francisco', -122.419, 37.775, 'c west'], ['Seattle', -122.332, 47.606, 'c west'], ['Salt Lake City', -111.891, 40.761, 'c west'], ['Boston', -71.059, 42.36, 'c ne'], ['Charlotte', -80.843, 35.227, 'c se'], ['New Orleans', -90.071, 29.951, 'c se sp'], ['Billings', -108.5, 45.783, 'c west np'], ['Albuquerque', -106.65, 35.084, 'c west sp']];
+const ML_ABOUT = {
   refc: 'What radar could look like if the model is right. Greens are light rain or snow, yellows and oranges are heavier, reds and purples are intense storms.',
   t2m: 'Air temperature about 6 feet above the ground, the same height as a backyard thermometer.',
   dpt: 'Dew point is how much moisture is in the air. Below 30°F feels dry; above 60°F feels muggy and can feed storms.',
-  gust: 'The strongest gusts the model expects at the surface. 40 mph and up can bring down tree limbs.',
+  gust: 'The strongest gusts expected near the ground. 40 mph and up can bring down tree limbs.',
   cape: 'CAPE measures the energy available for thunderstorms to grow. Higher numbers mean stronger updrafts if storms form, but it is only one ingredient.',
   uh: 'Updraft helicity marks storms the model shows rotating. Streaks of color are tracks of possible supercells, not a tornado forecast.',
-  apcp: 'Rain and melted snow added up from the start of this model run to the hour shown.',
-  snow: 'Snow added up from the start of this model run. Real totals depend on temperatures and how fast snow falls, so treat this as a rough guide.'};
-const CITIES = [['St. Louis', -90.199, 38.627, 1], ['Kansas City', -94.578, 39.1, 1], ['Springfield', -93.292, 37.209, 1], ['Columbia', -92.334, 38.952, 1], ['Chicago', -87.63, 41.878, 1], ['Springfield IL', -89.65, 39.78, 1], ['Peoria', -89.589, 40.694, 2], ['Champaign', -88.243, 40.116, 2], ['Cape Girardeau', -89.518, 37.306, 2], ['Jefferson City', -92.173, 38.577, 2], ['Quincy', -91.41, 39.936, 2], ['Rolla', -91.771, 37.951, 2], ['Joplin', -94.513, 37.084, 2], ['Carbondale', -89.217, 37.727, 2], ['Effingham', -88.543, 39.12, 2], ['Hannibal', -91.358, 39.708, 2], ['Mount Vernon', -88.903, 38.317, 2], ['Poplar Bluff', -90.393, 36.757, 2], ['Kirksville', -92.583, 40.195, 2],
-  ['St. Charles', -90.497, 38.784, 3], ['Belleville', -89.984, 38.52, 3], ['Alton', -90.184, 38.891, 3], ['Edwardsville', -89.953, 38.811, 3], ['Festus', -90.395, 38.22, 3], ['Washington', -91.012, 38.558, 3], ['Farmington', -90.421, 37.781, 3], ['Litchfield', -89.654, 39.175, 3], ['Troy', -90.981, 38.979, 3], ['Sullivan', -91.16, 38.208, 3], ['Waterloo', -90.15, 38.335, 3], ['Jerseyville', -90.328, 39.12, 3], ['Ste. Genevieve', -90.044, 37.981, 3], ['Carlyle', -89.372, 38.61, 3], ['Centralia', -89.133, 38.525, 3],
-  ['Chicago', -87.63, 41.878, 0], ['Minneapolis', -93.265, 44.978, 0], ['Omaha', -95.934, 41.257, 0], ['Des Moines', -93.609, 41.587, 0], ['Indianapolis', -86.158, 39.768, 0], ['Louisville', -85.759, 38.253, 0], ['Memphis', -90.049, 35.149, 0], ['Nashville', -86.781, 36.163, 0], ['Tulsa', -95.993, 36.154, 0], ['Dallas', -96.797, 32.777, 0], ['Denver', -104.99, 39.74, 0], ['Detroit', -83.046, 42.331, 0], ['Milwaukee', -87.906, 43.039, 0], ['Little Rock', -92.289, 34.746, 0], ['Oklahoma City', -97.516, 35.468, 0], ['Wichita', -97.336, 37.687, 0],
-  ['Atlanta', -84.388, 33.749, -1], ['New York', -74.006, 40.713, -1], ['Washington DC', -77.037, 38.907, -1], ['Miami', -80.192, 25.762, -1], ['Houston', -95.37, 29.76, -1], ['Phoenix', -112.074, 33.448, -1], ['Los Angeles', -118.244, 34.052, -1], ['San Francisco', -122.419, 37.775, -1], ['Seattle', -122.332, 47.606, -1], ['Salt Lake City', -111.891, 40.761, -1], ['Boston', -71.059, 42.36, -1], ['Charlotte', -80.843, 35.227, -1], ['New Orleans', -90.071, 29.951, -1], ['Billings', -108.5, 45.783, -1], ['Albuquerque', -106.65, 35.084, -1]];
-CITIES.push(['St. Louis', -90.199, 38.627, -1], ['Kansas City', -94.578, 39.1, -1], ['Chicago', -87.63, 41.878, -1], ['Dallas', -96.797, 32.777, -1], ['Denver', -104.99, 39.74, -1], ['Minneapolis', -93.265, 44.978, -1]);
-const SHOW = {stl: [1, 2, 3], moil: [1, 2], midwest: [0, 1], conus: [-1]};
-const $ = id => document.getElementById(id), cv = $('map'), ctx = cv.getContext('2d');
-let meta = null, runI = 0, field = 'refc', region = 'moil', hour = 0, playing = null, geo = null, frames = {}, P = null, P0 = null, W = 0, H = 0;
-const tz = 'America/Chicago';
-const fmtT = d => d.toLocaleString('en-US', {timeZone: tz, weekday: 'short', hour: 'numeric'}) + ' ' + (d.toLocaleString('en-US', {timeZone: tz, timeZoneName: 'short'}).split(' ').pop());
-const RUN = () => meta.runs[runI];
-const validAt = fh => new Date(Date.parse(RUN().run) + fh * 3600e3);
-function hoursFor(f) { return meta && RUN().hours[f] ? RUN().hours[f] : []; }
-
-async function loadGeo() {
-  const [us, world] = await Promise.all([fetch('https://cdn.jsdelivr.net/npm/us-atlas@3/counties-10m.json').then(r => r.json()), fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json').then(r => r.json())]);
-  geo = {land: topojson.feature(world, world.objects.land), borders: topojson.mesh(world, world.objects.countries, (a, b) => a !== b), nation: topojson.feature(us, us.objects.nation), states: topojson.mesh(us, us.objects.states, (a, b) => a !== b), counties: topojson.mesh(us, us.objects.counties, (a, b) => a !== b && (a.id / 1000 | 0) === (b.id / 1000 | 0))};
+  apcp: 'Rain and melted snow added up from the start of this model run to the time shown.',
+  snow: 'Snow added up from the start of this model run. Real totals depend on temperatures and how fast snow falls, so treat this as a rough guide.',
+  tcdc: 'How much of the sky is covered by clouds. Clear areas are mostly sunny or clear skies.'};
+const ML_TOTALS = {apcp: 1, snow: 1};
+let mlGeo = null;
+async function mlLoadGeo() {
+  if (mlGeo) return mlGeo; const [us, world] = await Promise.all([fetch('https://cdn.jsdelivr.net/npm/us-atlas@3/counties-10m.json').then(r => r.json()), fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json').then(r => r.json())]);
+  return mlGeo = {land: topojson.feature(world, world.objects.land), borders: topojson.mesh(world, world.objects.countries, (a, b) => a !== b), nation: topojson.feature(us, us.objects.nation), states: topojson.mesh(us, us.objects.states, (a, b) => a !== b), counties: topojson.mesh(us, us.objects.counties, (a, b) => a !== b && (a.id / 1000 | 0) === (b.id / 1000 | 0))};
 }
-function makeProj(w, h, reg) {
-  const g = meta.grid, b = REGIONS[reg], pts = [];
-  for (let i = 0; i <= 8; i++) { const x = b[0] + (b[2] - b[0]) * i / 8; pts.push([x, b[1]], [x, b[3]]); }
-  for (let i = 0; i <= 8; i++) { const y = b[1] + (b[3] - b[1]) * i / 8; pts.push([b[0], y], [b[2], y]); }
-  return d3.geoConicConformal().parallels([g.latin, g.latin]).rotate([-g.lov, 0]).fitExtent([[0, 0], [w, h]], {type: 'MultiPoint', coordinates: pts});
+let mlBase = null;
+async function mlFetchMeta(model) {  // newest list of runs; tries the website first, then the backup copy
+  const order = mlBase ? [mlBase, ...ML_BASES.filter(b => b !== mlBase)] : ML_BASES;
+  for (const b of order) { try { const r = await fetch(b + model + '/latest.json?t=' + Date.now()); if (r.ok) { mlBase = b; return await r.json(); } } catch (e) {} }
+  throw new Error('no data');
 }
-function size() { const w = cv.parentElement.clientWidth, h = Math.round(w * (w < 700 ? 1.05 : 0.6)), d = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.height = h + 'px'; W = cv.width; H = cv.height; }
-function frameUrl(f, fh) { return DATA + 'runs/' + RUN().id + '/' + f + '/' + String(fh).padStart(2, '0') + '.png'; }
-function getFrame(f, fh) {
-  const k = RUN().id + f + fh; if (frames[k]) return frames[k];
-  const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async'; const p = new Promise(res => { im.onload = () => res(im); im.onerror = () => res(null); }); im.src = frameUrl(f, fh);
-  return frames[k] = {im, p};
+const mlFrameUrl = (model, run, f, fh) => mlBase + model + '/runs/' + run.id + '/' + f + '/' + String(fh).padStart(2, '0') + '.png';
+function mlProj(grid, w, h, reg) {
+  const b = ML_REGIONS[reg][1], pts = [];
+  for (let i = 0; i <= 8; i++) { const x = b[0] + (b[2] - b[0]) * i / 8, y = b[1] + (b[3] - b[1]) * i / 8; pts.push([x, b[1]], [x, b[3]], [b[0], y], [b[2], y]); }
+  return d3.geoConicConformal().parallels([grid.latin, grid.latin]).rotate([-grid.lov, 0]).fitExtent([[0, 0], [w, h]], {type: 'MultiPoint', coordinates: pts});
 }
-// draw a whole map: base, model frame, borders, cities
-function drawMap(c, w, h, reg, scaleUI) {
-  const proj = makeProj(w, h, reg), path = d3.geoPath(proj, c), s = scaleUI;
+// draw base map + model image + borders; labels are left to the caller
+function mlDraw(c, w, h, reg, meta, img, s, opt = {}) {
+  const proj = mlProj(meta.grid, w, h, reg), path = d3.geoPath(proj, c), g = meta.grid, G = mlGeo;
   c.fillStyle = '#0b2f5c'; c.fillRect(0, 0, w, h);
-  c.beginPath(); path(geo.land); c.fillStyle = '#1f4f8a'; c.fill();
-  c.beginPath(); path(geo.nation); c.fillStyle = '#2b5f9e'; c.fill();
-  const fr = getFrame(field, hour), g = meta.grid;
-  if (fr.im.complete && fr.im.naturalWidth) {
-    const k = proj.scale() / g.radius, sw = proj([g.lon0, g.lat0]), cell = g.dx * k;
-    c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.globalAlpha = field === 'refc' || meta.fields[field].clear ? 0.92 : 0.8;
-    c.drawImage(fr.im, sw[0] - cell / 2, sw[1] - (g.ny - 0.5) * cell, g.nx * cell, g.ny * cell); c.restore();
-  }
-  if (reg === 'stl' || reg === 'moil') { c.beginPath(); path(geo.counties); c.strokeStyle = 'rgba(255,255,255,0.22)'; c.lineWidth = 0.8 * s; c.stroke(); }
-  c.beginPath(); path(geo.states); c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 1.6 * s; c.stroke();
-  c.beginPath(); path(geo.borders); c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = 1.4 * s; c.stroke();
-  c.beginPath(); path(geo.nation); c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 1.8 * s; c.stroke();
-  const fs = Math.round((reg === 'stl' ? 13 : 12) * s);
-  c.font = `800 ${fs}px Archivo, Barlow, sans-serif`; c.textBaseline = 'middle'; c.lineJoin = 'round';
-  const seen = new Set();
-  CITIES.forEach(([n, lon, lat, t]) => { if (!SHOW[reg].includes(t) || seen.has(n)) return; seen.add(n); const q = proj([lon, lat]); if (!q || q[0] < 0 || q[1] < 0 || q[0] > w || q[1] > h) return;
-    const label = n.replace(/ IL$/, '');
-    c.beginPath(); c.arc(q[0], q[1], 3.2 * s, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 1.5 * s; c.strokeStyle = '#0b2547'; c.stroke();
-    c.lineWidth = 4 * s; c.strokeStyle = 'rgba(11,37,71,0.9)'; c.strokeText(label, q[0] + 6 * s, q[1]); c.fillStyle = '#fff'; c.fillText(label, q[0] + 6 * s, q[1]); });
+  c.beginPath(); path(G.land); c.fillStyle = '#1f4f8a'; c.fill();
+  c.beginPath(); path(G.nation); c.fillStyle = '#2b5f9e'; c.fill();
+  if (img && img.complete && img.naturalWidth) { const k = proj.scale() / g.radius, sw = proj([g.lon0, g.lat0]), cell = g.dx * k; c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.globalAlpha = opt.alpha || 0.88; c.drawImage(img, sw[0] - cell / 2, sw[1] - (g.ny - 0.5) * cell, g.nx * cell, g.ny * cell); c.restore(); }
+  if (opt.counties !== false && (reg === 'stl' || reg === 'moil')) { c.beginPath(); path(G.counties); c.strokeStyle = 'rgba(255,255,255,0.22)'; c.lineWidth = 0.8 * s; c.stroke(); }
+  c.beginPath(); path(G.states); c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 1.6 * s; c.stroke();
+  c.beginPath(); path(G.borders); c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = 1.4 * s; c.stroke();
+  c.beginPath(); path(G.nation); c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 1.8 * s; c.stroke();
   return proj;
 }
+function mlCities(reg) { const tag = reg === 'conus' ? 'c' : reg, seen = new Set(); return ML_CITIES.filter(([n, , , a]) => a.split(' ').includes(tag) && !seen.has(n) && seen.add(n)); }
+// reading the colour under a point back into its value bin
+function mlPixels(img, grid) { const c = document.createElement('canvas'); c.width = grid.nx; c.height = grid.ny; const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(img, 0, 0); try { return x.getImageData(0, 0, grid.nx, grid.ny).data; } catch (e) { return null; } }
+function mlBin(d, grid, lon, lat, field) {
+  const P0 = d3.geoConicConformal().parallels([grid.latin, grid.latin]).rotate([-grid.lov, 0]).scale(grid.radius).translate([0, 0]), p = P0([lon, lat]), sw = P0([grid.lon0, grid.lat0]);
+  const i = Math.round((p[0] - sw[0]) / grid.dx), j = Math.round((sw[1] - p[1]) / grid.dx); if (i < 0 || j < 0 || i >= grid.nx || j >= grid.ny) return null;
+  const o = ((grid.ny - 1 - j) * grid.nx + i) * 4; if (d[o + 3] < 10) return -1;
+  const hex = '#' + [d[o], d[o + 1], d[o + 2]].map(v => v.toString(16).padStart(2, '0')).join(''); return field.colors.indexOf(hex);
+}
+const mlTZ = 'America/Chicago';
+const mlWhen = d => d.toLocaleString('en-US', {timeZone: mlTZ, weekday: 'short', hour: 'numeric'}) + ' ' + d.toLocaleString('en-US', {timeZone: mlTZ, timeZoneName: 'short'}).split(' ').pop();
+const mlRunName = r => r.run.slice(11, 13) + 'Z ' + new Date(r.run).toLocaleString('en-US', {timeZone: 'UTC', month: 'short', day: 'numeric'});
+const mlF = fh => 'F' + String(fh).padStart(2, '0');
+// ---------- First Warn Model Lab page ----------
+const $ = id => document.getElementById(id), cv = $('map'), ctx = cv.getContext('2d');
+const S = {model: 'hrrr', field: 'refc', region: 'moil', runI: 0, hour: 0, speed: 520};
+const metas = {}; let meta = null, frames = {}, playing = null, P = null, W = 0, H = 0, pick = null;
+const RUN = () => meta.runs[S.runI];
+const hoursFor = f => (meta && RUN() && RUN().hours[f]) || [];
+const validAt = fh => new Date(Date.parse(RUN().run) + fh * 3600e3);
+function size() { const w = cv.parentElement.clientWidth, h = Math.round(w * (w < 700 ? 1.05 : 0.6)), d = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.height = h + 'px'; W = cv.width; H = cv.height; }
+function frame(fh, f = S.field) { const k = S.model + RUN().id + f + fh; if (frames[k]) return frames[k]; const im = new Image(); im.crossOrigin = 'anonymous'; const p = new Promise(res => { im.onload = () => res(im); im.onerror = () => res(null); }); im.src = mlFrameUrl(S.model, RUN(), f, fh); return frames[k] = {im, p}; }
 function render() {
-  if (!meta || !geo) return; const d = W / cv.clientWidth;
-  P = drawMap(ctx, W, H, region, d);
-  const f = meta.fields[field];
-  $('bField').textContent = 'HRRR · ' + f.name; $('bValid').textContent = fmtT(validAt(hour)) + ' · hour ' + hour;
-  $('hLabel').textContent = fmtT(validAt(hour));
+  if (!meta || !mlGeo) return; const s = W / cv.clientWidth, fr = frame(S.hour), f = meta.fields[S.field];
+  P = mlDraw(ctx, W, H, S.region, meta, fr.im, s, {alpha: f.clear ? 0.92 : 0.8});
+  const fs = Math.round((S.region === 'stl' ? 13 : 12) * s); ctx.font = `800 ${fs}px Archivo, Barlow, sans-serif`; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  mlCities(S.region).forEach(([n, lon, lat]) => { const q = P([lon, lat]); if (!q || q[0] < 0 || q[1] < 0 || q[0] > W - 30 || q[1] > H) return; const label = n.replace(/ (IL|SC|ME)$/, '');
+    ctx.beginPath(); ctx.arc(q[0], q[1], 3.2 * s, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 1.5 * s; ctx.strokeStyle = '#0b2547'; ctx.stroke();
+    ctx.lineWidth = 4 * s; ctx.strokeStyle = 'rgba(11,37,71,0.9)'; ctx.strokeText(label, q[0] + 6 * s, q[1]); ctx.fillStyle = '#fff'; ctx.fillText(label, q[0] + 6 * s, q[1]); });
+  const v = validAt(S.hour);
+  $('bField').textContent = meta.model + ' · ' + f.name; $('bValid').textContent = mlRunName(RUN()) + ' run · ' + mlF(S.hour) + ' · valid ' + mlWhen(v);
+  $('hLabel').textContent = S.hour === 0 ? 'Analysis (F00)' : 'Forecast hour ' + S.hour + ' (' + mlF(S.hour) + ')'; $('hValid').textContent = 'Valid ' + mlWhen(v);
 }
 function legend() {
-  const f = meta.fields[field], n = f.colors.length, step = n > 30 ? 5 : n > 14 ? 2 : 1;
-  $('legend').innerHTML = f.colors.map((c, i) => `<div style="background:${c}">${i % step === 0 ? `<span>${f.edges[i]}</span>` : ''}</div>`).join('');
-  $('legend').insertAdjacentHTML('afterend', ''); let u = $('legendUnit'); if (!u) { u = document.createElement('p'); u.id = 'legendUnit'; u.className = 'legend-unit'; $('legend').after(u); }
-  u.textContent = f.name + ' (' + f.unit + ')' + (f.clear ? '. Clear areas are below ' + f.edges[0] + ' ' + f.unit + '.' : '');
-  $('aboutField').textContent = ABOUT[field] || '';
+  const f = meta.fields[S.field], n = f.colors.length, tick = n > 30 ? 10 : n > 14 ? 4 : 1;
+  $('lTitle').textContent = f.name + ' (' + f.unit + ')';
+  $('legend').innerHTML = f.colors.map(c => `<div style="background:${c}"></div>`).join('');
+  $('lTicks').innerHTML = f.edges.filter((e, i) => i % tick === 0).map(e => `<span>${e}</span>`).join('');
+  $('lNote').textContent = (ML_TOTALS[S.field] ? 'Running total since the start of this model run. ' : '') + (f.clear ? 'Clear areas are below ' + f.edges[0] + ' ' + f.unit + '.' : '');
+  $('aboutField').textContent = ML_ABOUT[S.field] || '';
 }
-function setHourRange() { const hs = hoursFor(field); $('hour').min = hs[0] ?? 0; $('hour').max = hs[hs.length - 1] ?? 0; if (!hs.includes(hour)) hour = hs.includes(hour) ? hour : (hs.find(h => h >= hour) ?? hs[0] ?? 0); $('hour').value = hour; }
-function preload() { hoursFor(field).forEach(fh => getFrame(field, fh).p.then(() => { if (fh === hour) render(); })); }
-function chooseRun(i) { runI = i; frames = {}; pick = null; if (playing) play(); setHourRange(); preload(); render(); }
-function chooseField(f) { field = f; document.querySelectorAll('#fieldChips button').forEach(b => b.setAttribute('aria-selected', b.dataset.f === f)); setHourRange(); legend(); preload(); render(); try { localStorage.setItem('fw-lab', JSON.stringify({field, region})); } catch (e) {} }
-function chooseRegion(r) { region = r; document.querySelectorAll('.regions button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r)); render(); try { localStorage.setItem('fw-lab', JSON.stringify({field, region})); } catch (e) {} }
-function step() { const hs = hoursFor(field), i = hs.indexOf(hour); hour = hs[(i + 1) % hs.length]; $('hour').value = hour; render(); }
-function play() { if (playing) { clearTimeout(playing); playing = null; $('play').textContent = '▶'; $('play').setAttribute('aria-label', 'Play'); return; }
+function runbar() {
+  const r = RUN(); $('rRun').innerHTML = esc(mlRunName(r)) + (S.runI === 0 ? '<span class="latest">LATEST</span>' : '<span class="latest older">EARLIER</span>');
+  $('rMade').textContent = new Date(r.made || meta.made).toLocaleString('en-US', {timeZone: mlTZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'});
+  $('rRange').textContent = r.last + ' hours'; $('rRes').textContent = meta.res || '';
+  $('runSel').innerHTML = meta.runs.map((x, i) => `<option value="${i}">${esc(mlRunName(x) + ' · ' + new Date(x.run).toLocaleString('en-US', {timeZone: mlTZ, weekday: 'short', hour: 'numeric', timeZoneName: 'short'}) + ' · F00–' + mlF(x.last) + (i === 0 ? ' (latest)' : ''))}</option>`).join(''); $('runSel').value = S.runI;
+}
+function setHours() { const hs = hoursFor(S.field); if (!hs.length) return; $('hour').min = 0; $('hour').max = hs.length - 1; if (!hs.includes(S.hour)) S.hour = hs.find(h => h >= S.hour) ?? hs[hs.length - 1]; $('hour').value = hs.indexOf(S.hour); $('hMin').textContent = mlF(hs[0]); $('hMax').textContent = mlF(hs[hs.length - 1]); }
+function buffer() {
+  const hs = hoursFor(S.field), all = hs.map(h => frame(h)); let done = 0; const tag = S.model + RUN().id + S.field;
+  const upd = () => { $('bufN').textContent = done + '/' + hs.length; $('buffer').hidden = done >= hs.length; };
+  upd(); all.forEach((fr, i) => fr.p.then(() => { if (S.model + RUN().id + S.field !== tag) return; done++; upd(); if (hs[i] === S.hour) render(); }));
+}
+function chips() {
+  $('fieldChips').innerHTML = Object.entries(meta.fields).filter(([k]) => meta.runs.some(r => (r.hours[k] || []).length)).map(([k, f]) => `<button type="button" role="tab" data-f="${k}" aria-selected="${k === S.field}">${esc(f.name.replace(/ \(.*\)/, ''))}</button>`).join('');
+  document.querySelectorAll('#fieldChips button').forEach(b => b.addEventListener('click', () => { S.field = b.dataset.f; pick = null; update(); }));
+}
+function update(full) {
+  if (!meta.fields[S.field] || !meta.runs.some(r => (r.hours[S.field] || []).length)) S.field = Object.keys(meta.fields).find(k => meta.runs.some(r => (r.hours[k] || []).length));
+  if (!hoursFor(S.field).length) S.runI = Math.max(0, meta.runs.findIndex(r => (r.hours[S.field] || []).length));
+  document.querySelectorAll('.models button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === S.model));
+  document.querySelectorAll('.regions button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === S.region));
+  if (full) chips(); document.querySelectorAll('#fieldChips button').forEach(b => b.setAttribute('aria-selected', b.dataset.f === S.field));
+  runbar(); setHours(); legend(); buffer(); render(); share(false);
+}
+async function setModel(m) {
+  S.model = m; if (playing) play(); $('loading').hidden = false; $('loading').textContent = 'Loading the newest model run…';
+  try { meta = metas[m] || (metas[m] = await mlFetchMeta(m)); } catch (e) { $('loading').textContent = 'The ' + m.toUpperCase() + ' maps could not load right now. Please try again in a few minutes.'; return; }
+  if (!meta.runs.length) { $('loading').textContent = 'No ' + m.toUpperCase() + ' maps yet. Check back soon.'; return; }
+  S.runI = Math.min(S.runI, meta.runs.length - 1); $('loading').hidden = true; update(true);
+}
+function step(d) { const hs = hoursFor(S.field), i = hs.indexOf(S.hour); S.hour = hs[(i + d + hs.length) % hs.length]; $('hour').value = hs.indexOf(S.hour); render(); share(false); }
+function play() {
+  if (playing) { clearTimeout(playing); playing = null; $('play').textContent = '▶'; $('play').setAttribute('aria-label', 'Play'); return; }
   $('play').textContent = '❚❚'; $('play').setAttribute('aria-label', 'Pause');
-  const tick = () => { step(); const hs = hoursFor(field); playing = setTimeout(tick, hour === hs[hs.length - 1] ? 1400 : +$('speed').value); }; playing = setTimeout(tick, 50); }
-// value under the cursor, read from the model image itself
-let pick = null;
-function pickData(fr) { if (pick && pick.k === RUN().id + field + hour) return pick; const g = meta.grid, c = document.createElement('canvas'); c.width = g.nx; c.height = g.ny; const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(fr.im, 0, 0); let d = null; try { d = x.getImageData(0, 0, g.nx, g.ny).data; } catch (e) {} return pick = {k: RUN().id + field + hour, d}; }
-const colIdx = {};
-function binOf(rgb) { const f = meta.fields[field]; if (!colIdx[field]) { colIdx[field] = new Map(f.colors.map((h, i) => [parseInt(h.slice(1), 16), i])); } return colIdx[field].get((rgb[0] << 16) | (rgb[1] << 8) | rgb[2]); }
-function binText(i) { const f = meta.fields[field], e = f.edges, u = f.unit === '°F' ? '°F' : ' ' + f.unit; return i === e.length - 1 ? e[i] + u + ' or more' : (field === 't2m' || field === 'dpt') ? e[i] + '–' + (e[i + 1] - 1) + '°F' : e[i] + '–' + e[i + 1] + u; }
-cv.addEventListener('mousemove', e => { if (!P) return; const r = cv.getBoundingClientRect(), d = W / r.width, x = (e.clientX - r.left) * d, y = (e.clientY - r.top) * d, ll = P.invert([x, y]), fr = getFrame(field, hour), g = meta.grid, ro = $('readout');
+  const tick = () => { step(1); const hs = hoursFor(S.field); playing = setTimeout(tick, S.hour === hs[hs.length - 1] ? 1500 : S.speed); }; playing = setTimeout(tick, 60);
+}
+// value under the cursor
+cv.addEventListener('mousemove', e => { if (!P) return; const r = cv.getBoundingClientRect(), d = W / r.width, ll = P.invert([(e.clientX - r.left) * d, (e.clientY - r.top) * d]), fr = frame(S.hour), ro = $('readout'), f = meta.fields[S.field];
   if (!ll || !fr.im.naturalWidth) { ro.hidden = true; return; }
-  const p = P0(ll), sw = P0([g.lon0, g.lat0]), i = Math.round((p[0] - sw[0]) / g.dx), j = Math.round((sw[1] - p[1]) / g.dx);
-  if (i < 0 || j < 0 || i >= g.nx || j >= g.ny) { ro.hidden = true; return; }
-  const pd = pickData(fr); if (!pd.d) { ro.hidden = true; return; } const o = ((g.ny - 1 - j) * g.nx + i) * 4; const f = meta.fields[field];
-  const txt = pd.d[o + 3] < 10 ? (f.clear ? 'Below ' + f.edges[0] + (f.unit === '°F' ? '°F' : ' ' + f.unit) : '—') : (() => { const b = binOf([pd.d[o], pd.d[o + 1], pd.d[o + 2]]); return b === undefined ? '—' : binText(b); })();
-  ro.textContent = txt; ro.hidden = false; ro.style.left = (e.clientX - r.left) + 'px'; ro.style.top = (e.clientY - r.top) + 'px'; });
+  const k = S.model + RUN().id + S.field + S.hour; if (!pick || pick.k !== k) pick = {k, d: mlPixels(fr.im, meta.grid)}; if (!pick.d) { ro.hidden = true; return; }
+  const b = mlBin(pick.d, meta.grid, ll[0], ll[1], f); if (b === null) { ro.hidden = true; return; }
+  const u = f.unit === '°F' ? '°F' : f.unit === '%' ? '%' : ' ' + f.unit, e2 = f.edges;
+  ro.textContent = b === -1 ? (f.clear ? 'Below ' + e2[0] + u : '—') : b < 0 ? '—' : b === e2.length - 1 ? e2[b] + u + ' or more' : (f.unit === '°F' ? e2[b] + '–' + (e2[b + 1] - 1) + '°F' : e2[b] + '–' + e2[b + 1] + u);
+  ro.hidden = false; ro.style.left = (e.clientX - r.left) + 'px'; ro.style.top = (e.clientY - r.top) + 'px'; });
 cv.addEventListener('mouseleave', () => { $('readout').hidden = true; });
+// share links remember the model, map, area, run and hour
+function link() { const u = new URL(location.href); u.search = ''; u.hash = ''; const q = u.searchParams; q.set('model', S.model); q.set('map', S.field); q.set('area', S.region); if (S.runI) q.set('run', RUN().id); q.set('hour', S.hour); return u.toString(); }
+function share(ask) {
+  try { history.replaceState(null, '', link()); } catch (e) {}
+  if (!ask) return; const url = link(), title = 'First Warn Model Lab: ' + meta.model + ' ' + meta.fields[S.field].name;
+  if (navigator.share) navigator.share({title, url}).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => { $('shareNote').textContent = 'Link copied.'; }, () => { $('shareNote').textContent = url; });
+  else $('shareNote').textContent = url;
+}
 // a 1920x1080 picture for social and on-air use
 async function save() {
-  const w = 1920, h = 1080, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
-  x.save(); x.translate(0, 120); drawMap(x, w, h - 200, region, 2.1); x.restore();
+  const w = 1920, h = 1080, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), f = meta.fields[S.field];
+  x.save(); x.translate(0, 120); const pr = mlDraw(x, w, h - 200, S.region, meta, frame(S.hour).im, 2.1, {alpha: f.clear ? 0.92 : 0.8});
+  x.font = '800 26px Archivo, sans-serif'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+  mlCities(S.region).forEach(([n, lon, lat]) => { const q = pr([lon, lat]); if (!q || q[0] < 0 || q[1] < 0 || q[0] > w - 60 || q[1] > h - 200) return; const l = n.replace(/ (IL|SC|ME)$/, '').toUpperCase(); x.beginPath(); x.arc(q[0], q[1], 6, 0, 7); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 8; x.strokeStyle = 'rgba(11,37,71,.92)'; x.strokeText(l, q[0] + 12, q[1]); x.fillStyle = '#fff'; x.fillText(l, q[0] + 12, q[1]); });
+  x.restore();
   x.fillStyle = '#fff'; x.fillRect(0, 0, w, 120); x.fillStyle = '#f39a1e'; x.fillRect(0, 114, w, 6);
   const logo = new Image(); logo.src = 'fw-logo.png'; try { await logo.decode(); x.drawImage(logo, 30, 14, 92 * logo.naturalWidth / logo.naturalHeight, 92); } catch (e) {}
-  const f = meta.fields[field]; x.fillStyle = '#0b2547'; x.font = 'italic 900 52px Archivo, sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillText(('HRRR ' + f.name).toUpperCase(), w / 2, 48);
-  x.font = '700 30px Archivo, sans-serif'; x.fillStyle = '#1565c8'; x.fillText(fmtT(validAt(hour)) + '  ·  FORECAST HOUR ' + hour + '  ·  ' + RUN().run.slice(11, 13) + 'Z RUN', w / 2, 92);
+  x.fillStyle = '#0b2547'; x.font = 'italic 900 50px Archivo, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText((meta.model + ' ' + f.name).toUpperCase(), w / 2, 46);
+  x.font = '700 28px Archivo, sans-serif'; x.fillStyle = '#1565c8'; x.fillText(mlWhen(validAt(S.hour)).toUpperCase() + '  ·  ' + mlRunName(RUN()).toUpperCase() + ' RUN  ·  ' + mlF(S.hour), w / 2, 92);
   x.fillStyle = '#0b2547'; x.fillRect(0, h - 80, w, 80); const n = f.colors.length, lw = 1100, lx = 60, bw = lw / n;
   f.colors.forEach((col, i) => { x.fillStyle = col; x.fillRect(lx + i * bw, h - 62, bw + 0.5, 26); });
-  x.font = '700 18px Archivo, sans-serif'; x.textAlign = 'center'; x.fillStyle = '#fff'; const stp = n > 30 ? 6 : n > 14 ? 2 : 1; f.edges.forEach((e, i) => { if (i % stp === 0) x.fillText(e, lx + i * bw, h - 20); });
-  x.textAlign = 'right'; x.font = 'italic 800 26px Archivo, sans-serif'; x.fillText('FIRSTWARNWX.COM', w - 40, h - 48); x.font = '600 16px Archivo, sans-serif'; x.fillStyle = '#9fd0ff'; x.fillText('Model data: NOAA HRRR · ' + f.unit, w - 40, h - 20);
-  const a = document.createElement('a'); a.download = 'first-warn-hrrr-' + field + '-hour' + hour + '.png'; a.href = c.toDataURL('image/png'); a.click();
+  x.font = '700 18px Archivo, sans-serif'; x.fillStyle = '#fff'; const stp = n > 30 ? 10 : n > 14 ? 2 : 1; f.edges.forEach((e, i) => { if (i % stp === 0) x.fillText(e, lx + i * bw, h - 20); });
+  x.textAlign = 'right'; x.font = 'italic 800 26px Archivo, sans-serif'; x.fillText('FIRSTWARNWX.COM', w - 40, h - 48); x.font = '600 16px Archivo, sans-serif'; x.fillStyle = '#9fd0ff'; x.fillText('Model data: NOAA ' + meta.model + ' · ' + f.unit, w - 40, h - 20);
+  const a = document.createElement('a'); a.download = 'first-warn-' + S.model + '-' + S.field + '-' + RUN().id + '-' + mlF(S.hour) + '.png'; a.href = c.toDataURL('image/png'); a.click();
 }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c])); }
 async function start() {
-  try {
-    const [m] = await Promise.all([fetch(DATA + 'latest.json?t=' + Date.now()).then(r => { if (!r.ok) throw 0; return r.json(); }), loadGeo()]);
-    meta = m; const g = meta.grid; P0 = d3.geoConicConformal().parallels([g.latin, g.latin]).rotate([-g.lov, 0]).scale(g.radius).translate([0, 0]);
-  } catch (e) { $('loading').textContent = 'The model maps could not load right now. Please try again in a few minutes.'; return; }
-  let saved = {}; try { saved = JSON.parse(localStorage.getItem('fw-lab') || '{}'); } catch (e) {}
-  $('fieldChips').innerHTML = Object.entries(meta.fields).filter(([k]) => meta.runs.some(r => (r.hours[k] || []).length)).map(([k, f]) => `<button type="button" role="tab" data-f="${k}" aria-selected="false">${f.name.replace(/ \(.*\)/, '')}</button>`).join('');
-  document.querySelectorAll('#fieldChips button').forEach(b => b.addEventListener('click', () => chooseField(b.dataset.f)));
-  document.querySelectorAll('.regions button').forEach(b => b.addEventListener('click', () => chooseRegion(b.dataset.r)));
-  $('hour').addEventListener('input', () => { hour = +$('hour').value; const hs = hoursFor(field); if (!hs.includes(hour)) hour = hs.find(h => h >= hour) ?? hs[hs.length - 1]; render(); });
-  $('play').addEventListener('click', play); $('save').addEventListener('click', save);
+  const q = new URLSearchParams(location.search); let saved = {}; try { saved = JSON.parse(localStorage.getItem('fw-lab2') || '{}'); } catch (e) {}
+  S.model = ['hrrr', 'nbm'].includes(q.get('model')) ? q.get('model') : ['hrrr', 'nbm'].includes(saved.model) ? saved.model : 'hrrr';
+  S.field = q.get('map') || saved.field || 'refc'; S.region = ML_REGIONS[q.get('area')] ? q.get('area') : ML_REGIONS[saved.region] ? saved.region : 'moil';
+  if (/^\d{1,3}$/.test(q.get('hour') || '')) S.hour = +q.get('hour');
+  document.querySelectorAll('.models button').forEach(b => b.addEventListener('click', () => { if (b.dataset.m !== S.model) { S.runI = 0; setModel(b.dataset.m); } }));
+  document.querySelectorAll('.regions button').forEach(b => b.addEventListener('click', () => { S.region = b.dataset.r; update(); }));
+  document.querySelectorAll('.speeds button').forEach(b => b.addEventListener('click', () => { S.speed = +b.dataset.s; document.querySelectorAll('.speeds button').forEach(x => x.setAttribute('aria-pressed', x === b)); }));
+  $('runSel').addEventListener('change', () => { S.runI = +$('runSel').value; frames = {}; pick = null; update(); });
+  $('hour').addEventListener('input', () => { S.hour = hoursFor(S.field)[+$('hour').value]; render(); share(false); });
+  $('prev').addEventListener('click', () => step(-1)); $('next').addEventListener('click', () => step(1)); $('play').addEventListener('click', play);
+  $('save').addEventListener('click', save); $('share').addEventListener('click', () => share(true));
+  document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && e.target.id !== 'hour') return; if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } else if (e.key === ' ' && e.target.tagName !== 'BUTTON') { e.preventDefault(); play(); } });
   window.addEventListener('resize', () => { size(); render(); });
-  const runName = r => new Date(r.run).toLocaleString('en-US', {timeZone: tz, weekday: 'short', hour: 'numeric', timeZoneName: 'short'}) + ' (' + r.run.slice(11, 13) + 'Z) · ' + r.last + ' hours';
-  $('runSel').innerHTML = meta.runs.map((r, i) => `<option value="${i}">${runName(r)}</option>`).join('');
-  $('runSel').addEventListener('change', () => chooseRun(+$('runSel').value));
-  $('runNote').textContent = 'The newest runs go 18 hours ahead. The 00Z, 06Z, 12Z and 18Z runs go 48 hours ahead. Maps update automatically each hour.';
-  size(); if (REGIONS[saved.region]) region = saved.region; chooseRegion(region); chooseField(meta.fields[saved.field] && hoursFor(saved.field).length ? saved.field : 'refc');
-  $('loading').hidden = true;
+  setInterval(() => { try { localStorage.setItem('fw-lab2', JSON.stringify({model: S.model, field: S.field, region: S.region})); } catch (e) {} }, 3000);
+  size();
+  try { await mlLoadGeo(); } catch (e) { $('loading').textContent = 'The map could not load. Please check your connection.'; return; }
+  await setModel(S.model);
+  const rid = q.get('run'); if (rid && meta) { const i = meta.runs.findIndex(r => r.id === rid); if (i > 0) { S.runI = i; update(); } }
 }
 start();
 </script>
