@@ -193,6 +193,10 @@ footer{background:var(--dark-blue);border-top:3px solid var(--red);padding:2.5re
 .desk-sec{margin-bottom:2.6rem;scroll-margin-top:84px}
 .desk-sec h2{font-size:clamp(1.5rem,3vw,2.1rem);color:#fff;margin:0 0 .3rem;text-transform:uppercase}
 .desk-sec h2 span{color:var(--gold)}
+.ntabs{display:flex;gap:.5rem;margin:.6rem 0 1rem;flex-wrap:wrap}
+.ntabs button{font:inherit;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.04em;padding:.55rem 1.3rem;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}
+.ntabs button[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:#0b2547}
+a.row.news{text-decoration:none;color:inherit}a.row.news:hover h4{text-decoration:underline}
 .desk-sub{color:var(--silver);margin:0 0 1.1rem;font-size:.98rem}
 .lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.1rem}
 .story{background:#fff;color:#0b2547;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(4,20,50,.35);display:flex;flex-direction:column}
@@ -310,8 +314,8 @@ footer{border-top-color:var(--gold)}
     <div class="page-hero-text">
       <p class="eyebrow">Missouri &amp; Illinois weather news</p>
       <h1>The <span>Weather</span> <em>Desk</em></h1>
-      <p>Stories and updates from Dr. Nick, plus what is happening across Missouri and Illinois right now: active alerts, records and storm reports, updated automatically.</p>
-      <div class="jump"><a href="#stories">From Dr. Nick</a><a href="#now">Alerts now</a><a href="#records">Records</a><a href="#reports">Storm reports</a><a href="#watchers">Watcher reports</a></div>
+      <p>Stories and updates from Dr. Nick, weather and climate headlines, plus what is happening in our area right now: active alerts, records and storm reports, updated automatically.</p>
+      <div class="jump"><a href="#stories">From Dr. Nick</a><a href="#headlines">Headlines</a><a href="#now">Alerts now</a><a href="#records">Records</a><a href="#reports">Storm reports</a><a href="#watchers">Watcher reports</a></div>
     </div>
   </div>
 </div>
@@ -321,19 +325,25 @@ footer{border-top-color:var(--gold)}
     <p class="desk-sub">Forecast stories and updates, newest first.</p>
     <div class="lead" id="storyList"><p class="empty">Loading stories…</p></div>
   </section>
+  <section class="desk-sec" id="headlines">
+    <h2>Weather <span>headlines</span></h2>
+    <p class="desk-sub">Weather and climate news from around the area, the country and the world.</p>
+    <div class="ntabs" role="tablist" aria-label="Headlines"><button type="button" role="tab" data-cat="local" aria-selected="true">Local</button><button type="button" role="tab" data-cat="national" aria-selected="false">National</button><button type="button" role="tab" data-cat="world" aria-selected="false">World</button></div>
+    <div class="list" id="newsList" role="tabpanel"><p class="empty">Loading headlines…</p></div>
+  </section>
   <section class="desk-sec" id="now">
     <h2>Alerts <span>right now</span></h2>
-    <p class="desk-sub">Active National Weather Service warnings, watches and advisories in Missouri and Illinois.</p>
+    <p class="desk-sub">Active warnings, watches and advisories from the National Weather Service in St. Louis, which covers our area.</p>
     <div class="list" id="alertList"><p class="empty">Checking the National Weather Service…</p></div>
   </section>
   <section class="desk-sec" id="records">
     <h2>Records &amp; <span>milestones</span></h2>
-    <p class="desk-sub">Record temperatures and rainfall reported by the National Weather Service offices that cover our area.</p>
+    <p class="desk-sub">Record temperatures, rainfall and snowfall reported by the National Weather Service in St. Louis.</p>
     <div class="list" id="recordList"><p class="empty">Checking for record reports…</p></div>
   </section>
   <section class="desk-sec" id="reports">
     <h2>Storm reports, <span>last 24 hours</span></h2>
-    <p class="desk-sub">Snow, ice, rain, hail, wind and damage reports gathered by the National Weather Service.</p>
+    <p class="desk-sub">Snow, ice, rain, hail, wind and damage reports in our area, gathered by the National Weather Service in St. Louis.</p>
     <div class="list" id="lsrList"><p class="empty">Checking storm reports…</p></div>
   </section>
   <section class="desk-sec" id="watchers">
@@ -392,26 +402,35 @@ const CATS={forecast:'Forecast',severe:'Severe weather',winter:'Winter weather',
 }catch(e){el.innerHTML='<p class="empty">Stories could not load right now.</p>';}})();
 // ---- active NWS alerts ----
 (async()=>{const el=$('alertList');try{const r=await fetch('https://api.weather.gov/alerts/active?area=MO,IL',{headers:{Accept:'application/geo+json'}});if(!r.ok)throw 0;const j=await r.json(),g={};
- (j.features||[]).forEach(f=>{const p=f.properties;if(!p||p.status!=='Actual')return;const k=p.event;(g[k]=g[k]||{ev:k,sev:p.severity,n:0,areas:new Set(),ends:p.ends||p.expires,head:p.headline});g[k].n++;String(p.areaDesc||'').split(';').forEach(a=>g[k].areas.add(a.trim()));});
+ (j.features||[]).forEach(f=>{const p=f.properties;if(!p||p.status!=='Actual'||!/St\.? Louis/i.test(p.senderName||''))return;const k=p.event;(g[k]=g[k]||{ev:k,sev:p.severity,n:0,areas:new Set(),ends:p.ends||p.expires,head:p.headline});g[k].n++;String(p.areaDesc||'').split(';').forEach(a=>g[k].areas.add(a.trim()));});
  const rank=e=>/Warning/.test(e)?0:/Watch/.test(e)?1:/Advisory/.test(e)?2:3,list=Object.values(g).sort((a,b)=>rank(a.ev)-rank(b.ev));
- if(!list.length){el.innerHTML='<div class="row"><div class="ico">✅</div><div><h4>No active alerts</h4><p>There are no National Weather Service warnings, watches or advisories in Missouri or Illinois right now.</p></div></div>';return;}
+ if(!list.length){el.innerHTML='<div class="row"><div class="ico">✅</div><div><h4>No active alerts</h4><p>There are no National Weather Service warnings, watches or advisories in our area right now.</p></div></div>';return;}
  el.innerHTML=list.slice(0,12).map(a=>{const cls=/Warning/.test(a.ev)?'warn':/Watch/.test(a.ev)?'watch':'adv',ico=/Tornado/.test(a.ev)?'🌪️':/Thunder/.test(a.ev)?'⛈️':/Flood/.test(a.ev)?'🌊':/Winter|Snow|Ice|Blizzard/.test(a.ev)?'❄️':/Heat/.test(a.ev)?'🌡️':/Cold|Chill|Freeze|Frost/.test(a.ev)?'🥶':/Wind/.test(a.ev)?'💨':/Fog/.test(a.ev)?'🌫️':'⚠️',ar=[...a.areas].filter(Boolean),txt=ar.slice(0,8).join(', ')+(ar.length>8?` and ${ar.length-8} more`:'');
   return`<div class="row ${cls}"><div class="ico">${ico}</div><div><h4>${esc(a.ev)}</h4><p>${esc(txt)}</p>${a.ends?`<div class="when">Until ${esc(fmtWhen(a.ends))}</div>`:''}</div></div>`;}).join('')+'<p class="desk-note"><a href="forecast.html#alerts">See every alert with full details →</a></p>';
 }catch(e){el.innerHTML='<p class="empty">Alerts could not load right now. <a href="forecast.html#alerts">Open the alerts page.</a></p>';}})();
 // ---- record event reports (RER) ----
-(async()=>{const el=$('recordList'),offices=['LSX','SGF','EAX','PAH','ILX','LOT','DVN'],out=[];
- await Promise.all(offices.map(async o=>{try{const r=await fetch(`https://api.weather.gov/products/types/RER/locations/${o}`,{headers:{Accept:'application/ld+json'}});if(!r.ok)return;const j=await r.json(),items=(j['@graph']||[]).filter(x=>Date.now()-new Date(x.issuanceTime)<3*86400000).slice(0,3);
+(async()=>{const el=$('recordList'),offices=['LSX'],out=[];
+ await Promise.all(offices.map(async o=>{try{const r=await fetch(`https://api.weather.gov/products/types/RER/locations/${o}`,{headers:{Accept:'application/ld+json'}});if(!r.ok)return;const j=await r.json(),items=(j['@graph']||[]).filter(x=>Date.now()-new Date(x.issuanceTime)<3*86400000).slice(0,6);
   for(const it of items){try{const p=await fetch(it['@id']).then(r=>r.json()),t=String(p.productText||'');const body=t.split(/\n\s*\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>/RECORD/i.test(x)&&!/^RER|^RECORD EVENT REPORT|^\$\$/i.test(x)&&x.length>30);if(body.length)out.push({t:it.issuanceTime,o,txt:body[0].replace(/^\.\.\.|\.\.\.$/g,'').slice(0,320)});}catch(e){}}}catch(e){}}));
  out.sort((a,b)=>new Date(b.t)-new Date(a.t));
  el.innerHTML=out.length?out.slice(0,8).map(x=>`<div class="row"><div class="ico">🏆</div><div><h4>${esc(x.txt.toLowerCase().replace(/(^|[\s(])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Of|At|The|A|In|On|For|Was|Set|And|To|By)\b/g,w=>w.toLowerCase()).replace(/^./,c=>c.toUpperCase()).replace(/\bNws\b/g,'NWS'))}</h4><div class="when">${esc(fmtWhen(x.t))} · NWS ${esc(x.o)}</div></div></div>`).join(''):'<p class="empty">No new records reported in the last three days.</p>';
 })();
 // ---- local storm reports (IEM, last 24 hours) ----
-(async()=>{const el=$('lsrList');try{const r=await fetch('https://mesonet.agron.iastate.edu/geojson/lsr.geojson?wfos=LSX,SGF,EAX,PAH,ILX,LOT,DVN&hours=24');if(!r.ok)throw 0;const j=await r.json();
+(async()=>{const el=$('lsrList');try{const r=await fetch('https://mesonet.agron.iastate.edu/geojson/lsr.geojson?wfos=LSX&hours=24');if(!r.ok)throw 0;const j=await r.json();
  const f=(j.features||[]).map(x=>x.properties).filter(p=>p&&['MO','IL'].includes(p.state)).sort((a,b)=>new Date(b.valid)-new Date(a.valid));
- if(!f.length){el.innerHTML='<p class="empty">No storm reports in the last 24 hours.</p>';return;}
+ if(!f.length){el.innerHTML='<p class="empty">No storm reports in our area in the last 24 hours.</p>';return;}
  const ico=t=>/SNOW/i.test(t)?'❄️':/ICE|FREEZ|SLEET/i.test(t)?'🧊':/HAIL/i.test(t)?'🧊':/TORN|FUNNEL/i.test(t)?'🌪️':/WIND|TSTM WND/i.test(t)?'💨':/FLOOD/i.test(t)?'🌊':/RAIN/i.test(t)?'🌧️':'📍';
  el.innerHTML=f.slice(0,15).map(p=>{const mag=p.magnitude?(' — '+p.magnitude+(/SNOW|RAIN|ICE|HAIL/i.test(p.typetext)?'"':/WIND/i.test(p.typetext)?' mph':'')):'';return`<div class="row"><div class="ico">${ico(p.typetext)}</div><div><h4>${esc((p.typetext||'Report').replace(/\b\w+/g,w=>w.charAt(0)+w.slice(1).toLowerCase()))}${esc(mag)} · ${esc((p.city||'').replace(/\b\w+/g,w=>w.charAt(0)+w.slice(1).toLowerCase()))}, ${esc(p.state)}</h4>${p.remark?`<p>${esc(p.remark)}</p>`:''}<div class="when">${esc(fmtWhen(p.valid+'Z'))} · ${esc(p.source||'')}</div></div></div>`;}).join('');
 }catch(e){el.innerHTML='<p class="empty">Storm reports could not load right now.</p>';}})();
+// ---- weather & climate headlines (Google News, through the First Warn relay) ----
+const newsCache={};
+async function loadNews(cat){const el=$('newsList');document.querySelectorAll('.ntabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.cat===cat));
+ try{const j=newsCache[cat]||(newsCache[cat]=await fetch('https://firstwarn-alerts.nickpalischphd.workers.dev/news?cat='+cat).then(r=>{if(!r.ok)throw 0;return r.json();}));const it=(j.items||[]).filter(x=>/^https:\/\//.test(x.link)).slice(0,10);
+  if(!it.length){el.innerHTML='<p class="empty">No headlines right now. Check back soon.</p>';return;}
+  el.innerHTML=it.map(x=>`<a class="row news" href="${esc(x.link)}" target="_blank" rel="noopener"><div class="ico">${cat==='local'?'📍':cat==='national'?'🇺🇸':'🌎'}</div><div><h4>${esc(x.title)}</h4><div class="when">${esc(x.src)}${x.t?' · '+esc(fmtWhen(x.t)):''}</div></div></a>`).join('')+'<p class="desk-note">Headlines link to other news sites.</p>';
+ }catch(e){delete newsCache[cat];el.innerHTML='<p class="empty">Headlines could not load right now.</p>';}}
+document.querySelectorAll('.ntabs button').forEach(b=>b.addEventListener('click',()=>loadNews(b.dataset.cat)));
+loadNews('local');
 // ---- Weather Watcher reports (approved) ----
 (async()=>{const el=$('watchList');try{const r=await fetch('https://firstwarn-alerts.nickpalischphd.workers.dev/watch?hours=48');if(!r.ok)throw 0;const rs=((await r.json()).reports||[]).slice(0,10);
  if(!rs.length){el.innerHTML='<p class="empty">No Weather Watcher reports in the last two days. <a href="weather-watchers.html#report">Be the first!</a></p>';return;}
