@@ -141,12 +141,14 @@ class NBM:
         for back in range(1, 30):
             run = now - dt.timedelta(hours=back)
             if run.hour % 6 != 1 or not get(self.url(run, 168, True), text=True): continue
-            out.append((run, list(range(1, 49)) + list(range(54, 169, 6)), run.strftime('%Y%m%d%H')))
+            # beyond 48 h the full set of fields comes every 6 h at 00/06/12/18Z; rain and snow come every hour
+            out.append((run, list(range(1, 49)) + [h for h in range(49, 169) if (run.hour + h) % 6 == 0], run.strftime('%Y%m%d%H')))
             if len(out) >= 2: break
         return out
 
 def make_run(M, run, hours, base):
-    grid = {}
+    grid = {}; show = set(hours)
+    if M.key == 'nbm': hours = list(range(1, max(hours) + 1))  # every hour, so rain and snow totals add up
     for k in M.fields: os.makedirs(os.path.join(base, k), exist_ok=True)
     def fetch(fh):
         it = get(M.url(run, fh, True), text=True)
@@ -154,6 +156,7 @@ def make_run(M, run, hours, base):
         lines = parse_idx(it); got = {}
         for k, f in M.fields.items():
             if fh < f.get('first', 0): continue
+            if fh not in show and not f.get('sum'): continue
             if 'accum' in f and f.get('sum'):
                 cands = []
                 for rest, a, b in lines:
@@ -167,7 +170,7 @@ def make_run(M, run, hours, base):
             else:
                 hit = next(((a, b) for rest, a, b in lines if rest.startswith(f['match']) and plain(rest)), None)
             if hit: got[k] = ('one', hit)
-        if fh in (54, 60, 168) and M.key == 'nbm': log('NBM hour', fh, 'found', sorted(got), '| sample:', [r for r, a, b in lines if r.startswith((':TMP:2', ':APCP:surface:'))][:6])
+        if fh in (53, 59, 167) and M.key == 'nbm': log('NBM hour', fh, 'found', sorted(got), '| sample:', [r for r, a, b in lines if r.startswith((':TMP:2', ':APCP:surface:'))][:6])
         res = {}
         for k, (kind, v) in got.items():
             if kind == 'one':
@@ -193,6 +196,7 @@ def make_run(M, run, hours, base):
                 else:
                     g = pygrib.fromstring(data); vals = g.values
                 if not grid: grid.update(grid_of(g, M.step))
+                if fh not in show: continue
                 to_png(vals, f, os.path.join(base, k, '%02d.png' % fh), M.step); made[k].append(fh)
     return grid, made
 
