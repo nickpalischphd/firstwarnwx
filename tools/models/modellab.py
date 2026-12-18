@@ -204,7 +204,7 @@ class HRRR(Model):
 class RRFS(Model):
     """NOAA's Rapid Refresh Forecast System (replaced the NAM in November 2026). The file names are found by listing the bucket."""
     key, name, res, attrib, step = 'rrfs', 'RRFS', '6 km shown · hourly', 'NOAA/NCEP RRFS', 2
-    B = 'https://noaa-rrfs-pds.s3.amazonaws.com'
+    B = 'https://noaa-rrfs-ops-pds.s3.amazonaws.com'
     fields = {'ptype': fld('ptype'), 'refc': fld('refc', match=':REFC:entire atmosphere:'), 't2m': fld('t2m', match=':TMP:2 m above ground:'), 'dpt': fld('dpt', match=':DPT:2 m above ground:'),
               'gust': fld('gust', match=':GUST:surface:'), 'cape': fld('cape', match=':CAPE:surface:'), 'uh': fld('uh', match=':MXUPHL:5000-2000 m above ground:'),
               'apcp': fld('apcp', var='APCP', sum=True), 'snow': fld('snow', var='ASNOW', sum=True)}
@@ -217,9 +217,9 @@ class RRFS(Model):
         k = run.strftime('%Y%m%d%H')
         if k in self.tpl: return self.tpl[k]
         for pre in ('rrfs.%s/%s/' % (run.strftime('%Y%m%d'), run.strftime('%H')), 'rrfs_a/rrfs.%s/%s/' % (run.strftime('%Y%m%d'), run.strftime('%H')), 'prod/rrfs.%s/%s/' % (run.strftime('%Y%m%d'), run.strftime('%H'))):
-            ks = [x for x in self.keys(pre) if x.endswith('.grib2') and 'conus' in x.lower()]
+            ks = [x for x in self.keys(pre) if x.endswith('.grib2') and 'conus' in x.lower() and re.search(r'\.f0\d\d\.', x)]
             if not ks: continue
-            best = sorted(ks, key=lambda x: (('prslev' not in x) * 2 + ('3km' not in x and '3p0' not in x)))
+            best = sorted(ks, key=lambda x: (('2dfld' not in x) * 4 + ('nomads' in x) * 2 + ('3km' not in x)))
             for x in best:
                 m = re.search(r'f(\d{2,3})', x.rsplit('/', 1)[-1])
                 if m: self.tpl[k] = (x[:m.start(1)] if False else x, m.group(1)); log('RRFS file pattern', x); return self.tpl[k]
