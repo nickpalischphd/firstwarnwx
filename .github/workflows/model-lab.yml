@@ -37,7 +37,7 @@ jobs:
       - name: Publish to the models branch
         run: |
           cd out
-          if [ -f SKIP ]; then echo "Nothing new"; exit 0; fi
+          rm -f SKIP
           [ -d .git ] || git init -q -b models
           git config user.name "First Warn Model Lab"
           git config user.email "actions@users.noreply.github.com"
