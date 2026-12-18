@@ -170,7 +170,6 @@ def make_run(M, run, hours, base):
             else:
                 hit = next(((a, b) for rest, a, b in lines if rest.startswith(f['match']) and plain(rest)), None)
             if hit: got[k] = ('one', hit)
-        if fh in (53, 59, 167) and M.key == 'nbm': log('NBM hour', fh, 'found', sorted(got), '| sample:', [r for r, a, b in lines if r.startswith((':TMP:2', ':APCP:surface:'))][:6])
         res = {}
         for k, (kind, v) in got.items():
             if kind == 'one':
@@ -188,11 +187,12 @@ def make_run(M, run, hours, base):
             for k, data in res.items():
                 f = M.fields[k]
                 if isinstance(data, list):
-                    last, tot = sums.get(k, (0, None))
-                    inc = next((d for a0, d in data if a0 == last), None)
-                    if inc is None: continue
-                    g = pygrib.fromstring(inc); v = np.ma.filled(g.values.astype('float32'), 0)
-                    tot = v if tot is None else tot + v; sums[k] = (fh, tot); vals = tot
+                    cum = sums.setdefault(k, {0: None})  # running totals by hour; an a-b amount adds to the total at hour a
+                    pick = max(((a0, d) for a0, d in data if a0 in cum), default=None, key=lambda x: x[0])
+                    if pick is None: continue
+                    g = pygrib.fromstring(pick[1]); v = np.ma.filled(g.values.astype('float32'), 0)
+                    base0 = cum[pick[0]]; tot = v if base0 is None else base0 + v; cum[fh] = tot; vals = tot
+                    for old in [h for h in cum if h and h < fh - 12]: del cum[old]
                 else:
                     g = pygrib.fromstring(data); vals = g.values
                 if not grid: grid.update(grid_of(g, M.step))
