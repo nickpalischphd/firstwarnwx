@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Model Lab — First Warn Weather</title>
+  <meta name="description" content="First Warn Model Lab: HRRR forecast model maps for St. Louis, Missouri and Illinois. Simulated radar, temperatures, wind gusts, storm ingredients, rain and snow.">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#cc1a1a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FirstWarnWX">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Barlow:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+:root{
+  --red:#cc1a1a;--red-dark:#9e0e0e;--red-bright:#e82222;
+  --blue:#1a2a8f;--blue-mid:#1e3aab;--blue-light:#2a4fd4;
+  --gold:#f0b020;--gold-light:#f5c840;--silver:#c8d4e8;
+  --dark:#080c18;--dark-mid:#0e1428;--dark-blue:#0a1030;
+  --text:#e8eaf0;--text-mid:#a8b4cc;--border:rgba(255,255,255,0.12);
+  --shadow:0 4px 32px rgba(0,0,0,0.5);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Barlow',sans-serif;background:var(--dark);color:var(--text);overflow-x:hidden}
+a{color:var(--gold);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(8,12,24,0.97);backdrop-filter:blur(12px);border-bottom:2px solid var(--red);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{display:flex;align-items:center;gap:0.8rem;text-decoration:none}
+.nav-brand img{height:40px;object-fit:contain}
+.nav-brand-text{font-family:'Oswald',sans-serif;font-size:1.1rem;font-weight:700;color:#fff;letter-spacing:0.05em;line-height:1.2}
+.nav-brand-text span{color:var(--gold);display:block;font-size:0.6rem;font-weight:600;letter-spacing:0.2em;text-transform:uppercase}
+.nav-links{display:flex;gap:1.5rem;list-style:none;align-items:center}
+.nav-links a{font-family:'Barlow',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-mid);text-decoration:none;transition:color 0.2s}
+.nav-links a:hover,.nav-links a.active{color:var(--gold)}
+.nav-alert-btn{background:var(--red);color:#fff!important;padding:0.35rem 1rem;border-radius:2px;animation:navpulse 2s infinite}
+@keyframes navpulse{0%,100%{opacity:1}50%{opacity:0.8}}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;z-index:201}
+.hamburger span{display:block;width:24px;height:2px;background:white}
+.mobile-menu{display:none;position:fixed;top:64px;left:0;right:0;background:rgba(8,12,24,0.99);padding:1.5rem 2rem;z-index:199;border-bottom:1px solid var(--border)}
+.mobile-menu a{display:block;font-family:'Barlow',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-mid);text-decoration:none;padding:0.8rem 0;border-bottom:1px solid var(--border)}
+.mobile-menu a:hover{color:var(--gold)}
+
+/* STRIPE */
+.stripe{height:4px;background:linear-gradient(90deg,var(--red-dark),var(--red),var(--gold),var(--red),var(--blue),var(--red))}
+
+/* CONTAINERS */
+.container{max-width:1100px;margin:0 auto;padding:0 1.5rem}
+.sec-label{font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);margin-bottom:0.8rem;display:flex;align-items:center;gap:0.6rem}
+.sec-label::before{content:'';display:block;width:28px;height:2px;background:var(--red)}
+.sec-title{font-family:'Oswald',sans-serif;font-size:clamp(2rem,4vw,3rem);font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#fff;margin-bottom:1rem;line-height:1.1}
+.sec-title span{color:var(--gold)}
+.sec-title em{color:var(--red);font-style:normal}
+.sec-body{font-size:0.95rem;line-height:1.85;color:var(--text-mid);font-weight:300}
+.btn-red{background:var(--red);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:0.88rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;padding:0.9rem 2rem;border:none;border-radius:2px;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.2s;box-shadow:0 4px 20px rgba(204,26,26,0.4)}
+.btn-red:hover{background:var(--red-bright);transform:translateY(-2px);text-decoration:none}
+.btn-outline{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,0.35);font-family:'Barlow Condensed',sans-serif;font-size:0.88rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;padding:0.9rem 2rem;border-radius:2px;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.2s}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px);text-decoration:none}
+
+/* PAGE HERO */
+.page-hero{margin-top:64px;background:linear-gradient(135deg,#040810 0%,#0a1428 50%,#0e0a1e 100%);border-bottom:2px solid var(--red);padding:3.5rem 2rem;position:relative;overflow:hidden}
+.page-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='rgba(204,26,26,0.04)' stroke-width='1'%3E%3Crect x='0' y='0' width='80' height='80'/%3E%3C/g%3E%3C/svg%3E");background-size:80px}
+.page-hero-inner{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap}
+.page-hero-text .eyebrow{font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:0.8rem;display:flex;align-items:center;gap:0.6rem}
+.page-hero-text .eyebrow::before{content:'';display:block;width:28px;height:2px;background:var(--red)}
+.page-hero-text h1{font-family:'Oswald',sans-serif;font-size:clamp(2.5rem,6vw,4.5rem);font-weight:700;text-transform:uppercase;letter-spacing:0.02em;color:#fff;line-height:0.95;margin-bottom:0.8rem}
+.page-hero-text h1 span{color:var(--gold)}
+.page-hero-text h1 em{color:var(--red);font-style:normal}
+.page-hero-text p{font-size:1rem;color:var(--text-mid);line-height:1.7;max-width:560px;font-weight:300}
+.hero-stats{display:flex;gap:1.5rem;flex-wrap:wrap}
+.hero-stat{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-top:3px solid var(--red);border-radius:4px;padding:1rem 1.5rem;text-align:center;min-width:100px}
+.hero-stat-val{font-family:'Oswald',sans-serif;font-size:2.2rem;font-weight:700;color:var(--gold);line-height:1}
+.hero-stat-lbl{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-mid);margin-top:0.3rem}
+
+/* WATCHER GRID */
+.watchers-section{padding:3.5rem 2rem;background:var(--dark)}
+.watcher-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.8rem;margin-top:2rem}
+
+/* WATCHER CARD */
+.watcher-card{background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;overflow:hidden;transition:all 0.25s;position:relative}
+.watcher-card:hover{border-color:rgba(240,176,32,0.35);transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.4)}
+.watcher-card-photo{width:100%;height:220px;object-fit:cover;object-position:top;display:block;background:linear-gradient(180deg,#1a2a3a,#0d1520)}
+.watcher-card-photo-placeholder{width:100%;height:220px;background:linear-gradient(135deg,#0e1428,#1a2a4a);display:flex;align-items:center;justify-content:center;font-size:4.5rem}
+.watcher-card-body{padding:1.4rem}
+.watcher-badge-row{display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.8rem}
+.watcher-badge{font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:0.2rem 0.6rem;border-radius:2px}
+.badge-skywarn{background:rgba(26,95,204,0.25);border:1px solid rgba(26,95,204,0.5);color:#6aabff}
+.badge-spotter{background:rgba(204,26,26,0.2);border:1px solid rgba(204,26,26,0.45);color:#ff8a8a}
+.badge-ham{background:rgba(120,60,180,0.25);border:1px solid rgba(120,60,180,0.5);color:#b080ff}
+.badge-ems{background:rgba(240,176,32,0.15);border:1px solid rgba(240,176,32,0.35);color:#f0b020}
+.badge-lead{background:rgba(204,26,26,0.35);border:1px solid var(--red);color:#fff}
+.badge-fire{background:rgba(220,80,20,0.25);border:1px solid rgba(220,80,20,0.5);color:#ff7040}
+.badge-police{background:rgba(20,60,180,0.25);border:1px solid rgba(20,60,180,0.5);color:#6090ff}
+.badge-emgmt{background:rgba(120,60,180,0.25);border:1px solid rgba(120,60,180,0.5);color:#b080ff}
+.badge-met{background:rgba(0,160,180,0.25);border:1px solid rgba(0,160,180,0.5);color:#40d0e8}
+.badge-comms{background:rgba(20,140,80,0.25);border:1px solid rgba(20,140,80,0.5);color:#40d090}
+.badge-pilot{background:rgba(80,80,80,0.3);border:1px solid rgba(80,80,80,0.5);color:#c0c8d8}
+.badge-backyard{background:rgba(40,120,40,0.25);border:1px solid rgba(40,120,40,0.5);color:#80c860}
+.watcher-name{font-family:'Oswald',sans-serif;font-size:1.3rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#fff;margin-bottom:0.15rem}
+.watcher-location{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:0.9rem;display:flex;align-items:center;gap:0.4rem}
+.watcher-bio{font-size:0.86rem;color:var(--text-mid);line-height:1.7;font-weight:300;margin-bottom:1rem}
+.watcher-specialties{display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.specialty-tag{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--text-mid);padding:0.2rem 0.6rem;border-radius:2px}
+.watcher-since{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.25);border-top:1px solid var(--border);padding-top:0.8rem;margin-top:0.2rem}
+
+/* LEAD WATCHER CARD — featured/large */
+.watcher-card.featured{grid-column:1/-1;display:grid;grid-template-columns:280px 1fr;border-top:3px solid var(--red)}
+.watcher-card.featured .watcher-card-photo{width:280px;height:100%;min-height:280px;object-position:top center}
+.watcher-card.featured .watcher-card-photo-placeholder{width:280px;height:100%;min-height:280px}
+.watcher-card.featured .watcher-card-body{padding:2rem}
+.watcher-card.featured .watcher-name{font-size:1.8rem}
+@media(max-width:600px){.watcher-card.featured{grid-template-columns:1fr}.watcher-card.featured .watcher-card-photo,.watcher-card.featured .watcher-card-photo-placeholder{width:100%;height:220px}}
+
+/* NO WATCHERS YET */
+.no-watchers{background:rgba(255,255,255,0.03);border:1px dashed var(--border);border-radius:6px;padding:3rem;text-align:center;margin-top:2rem}
+.no-watchers .nw-icon{font-size:3.5rem;margin-bottom:1rem;display:block;opacity:0.5}
+.no-watchers p{font-size:0.9rem;color:var(--text-mid);line-height:1.8}
+
+/* STORM REPORT SECTION */
+.report-section{padding:3.5rem 2rem;background:var(--dark-mid)}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;margin-top:2rem}
+.report-form-wrap{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:6px;padding:2rem}
+.report-form-wrap h3{font-family:'Oswald',sans-serif;font-size:1.2rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#fff;margin-bottom:1.2rem;display:flex;align-items:center;gap:0.6rem}
+.fg{margin-bottom:1rem}
+.fg label{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-mid);display:block;margin-bottom:0.4rem}
+.fg input,.fg select,.fg textarea{width:100%;padding:0.75rem 1rem;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:2px;color:var(--text);font-family:'Barlow',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--gold)}
+.fg textarea{min-height:90px;resize:vertical}
+.fg input::placeholder,.fg textarea::placeholder{color:rgba(255,255,255,0.2)}
+.fg select option{background:var(--dark)}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.success-msg{background:rgba(45,138,78,0.15);border:1px solid rgba(45,138,78,0.35);color:#5ee080;padding:0.8rem 1rem;border-radius:2px;font-size:0.82rem;font-weight:600;margin-bottom:1rem;display:none}
+.report-tips h3{font-family:'Oswald',sans-serif;font-size:1.1rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#fff;margin-bottom:1rem}
+.tip-item{display:flex;gap:0.8rem;padding:0.9rem 0;border-bottom:1px solid var(--border)}
+.tip-item:last-child{border-bottom:none}
+.tip-icon{font-size:1.4rem;flex-shrink:0;margin-top:0.1rem}
+.tip-text strong{font-size:0.88rem;color:#fff;display:block;margin-bottom:0.2rem}
+.tip-text span{font-size:0.8rem;color:var(--text-mid)}
+
+/* APPLY SECTION */
+.apply-section{padding:3.5rem 2rem;background:var(--dark);scroll-margin-top:80px}
+.apply-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;margin-top:2rem}
+.apply-info{display:flex;flex-direction:column;gap:1.2rem}
+.apply-card{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-left:3px solid var(--red);border-radius:0 4px 4px 0;padding:1.2rem 1.4rem}
+.apply-card h4{font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:0.4rem}
+.apply-card p{font-size:0.82rem;color:var(--text-mid);line-height:1.65}
+.apply-form-wrap{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:6px;padding:2rem}
+.apply-form-wrap h3{font-family:'Oswald',sans-serif;font-size:1.2rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#fff;margin-bottom:1.2rem;display:flex;align-items:center;gap:0.6rem}
+.checkbox-group{display:flex;flex-direction:column;gap:0.6rem}
+.checkbox-item{display:flex;align-items:center;gap:0.6rem;font-size:0.85rem;color:var(--text-mid);cursor:pointer}
+.checkbox-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--red);cursor:pointer}
+
+/* LIVE FEED */
+.feed-section{padding:3rem 2rem;background:var(--dark-mid)}
+.feed-item{display:flex;align-items:flex-start;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--border)}
+.feed-item:last-child{border-bottom:none}
+.feed-icon{font-size:1.6rem;flex-shrink:0;margin-top:0.1rem}
+.feed-body strong{font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#fff;display:block}
+.feed-body span{font-size:0.78rem;color:var(--text-mid)}
+.feed-time{font-size:0.65rem;color:rgba(255,255,255,0.28);flex-shrink:0;white-space:nowrap;margin-top:0.2rem}
+
+/* FOOTER */
+footer{background:var(--dark-blue);border-top:3px solid var(--red);padding:2.5rem 2rem 1.5rem}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:3rem;margin-bottom:2rem}
+.footer-brand img{height:50px;margin-bottom:1rem;object-fit:contain}
+.footer-brand p{font-size:0.82rem;color:var(--text-mid);line-height:1.7;max-width:320px}
+.footer-col h4{font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem}
+.footer-col a{display:block;font-size:0.82rem;color:var(--text-mid);text-decoration:none;margin-bottom:0.5rem;transition:color 0.2s}
+.footer-col a:hover{color:#fff}
+.footer-bottom{border-top:1px solid var(--border);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.footer-bottom p{font-size:0.72rem;color:rgba(255,255,255,0.3)}
+.footer-tagline{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--red)}
+
+/* FADE UP */
+.fade-up{opacity:0;transform:translateY(24px);transition:opacity 0.7s ease,transform 0.7s ease}
+.fade-up.visible{opacity:1;transform:none}
+
+@media(max-width:900px){.report-grid,.apply-grid{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .nav-links{display:none}.hamburger{display:flex}
+  .footer-grid{grid-template-columns:1fr}
+  .hero-stats{justify-content:center}
+  .fg-row{grid-template-columns:1fr}
+}
+
+
+/* ===== Weather Desk ===== */
+.desk{max-width:1100px;margin:0 auto;padding:2.2rem 1.5rem 3rem}
+.desk-sec{margin-bottom:2.6rem;scroll-margin-top:84px}
+.desk-sec h2{font-size:clamp(1.5rem,3vw,2.1rem);color:#fff;margin:0 0 .3rem;text-transform:uppercase}
+.desk-sec h2 span{color:var(--gold)}
+.ntabs{display:flex;gap:.5rem;margin:.6rem 0 1rem;flex-wrap:wrap}
+.ntabs button{font:inherit;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.04em;padding:.55rem 1.3rem;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}
+.ntabs button[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:#0b2547}
+a.row.news{text-decoration:none;color:inherit}a.row.news:hover h4{text-decoration:underline}
+.desk-sub{color:var(--silver);margin:0 0 1.1rem;font-size:.98rem}
+.lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.1rem}
+.story{background:#fff;color:#0b2547;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(4,20,50,.35);display:flex;flex-direction:column}
+.story img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#dfe9f5}
+.story .in{padding:1rem 1.1rem 1.2rem;display:flex;flex-direction:column;gap:.45rem;border-top:5px solid var(--gold)}
+.story h3{font-family:'Archivo',sans-serif;font-style:italic;font-weight:900;font-size:1.3rem;line-height:1.15;margin:0}
+.story p{margin:0;line-height:1.55;color:#2a3d5c}
+.story .meta{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-size:.8rem;font-weight:700;color:#4b6283;text-transform:uppercase;letter-spacing:.06em}
+.tag{display:inline-block;padding:.18rem .6rem;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#1565c8;color:#fff}
+.tag.severe{background:#d62828}.tag.winter{background:#4aa3f0;color:#062a5c}.tag.records{background:#7a3fd0}.tag.safety{background:#23963a}.tag.community{background:#f39a1e;color:#0b2547}
+.story.big{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
+.story.big img{flex:1 1 420px;width:auto;min-height:240px;aspect-ratio:auto}
+.story.big .in{flex:1 1 320px;border-top:0;border-left:6px solid var(--gold);justify-content:center}
+.story.big h3{font-size:1.8rem}
+.list{display:flex;flex-direction:column;gap:.6rem}
+.row{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-left:5px solid var(--gold);border-radius:10px;padding:.8rem 1rem;display:flex;gap:.9rem;align-items:flex-start}
+.row .ico{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:1.2rem;background:rgba(255,255,255,.12)}
+.row h4{margin:0 0 .15rem;color:#fff;font-size:1.02rem;font-weight:800}
+.row p{margin:0;color:var(--silver);font-size:.92rem;line-height:1.5}
+.row .when{color:var(--gold);font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.row.warn{border-left-color:#d62828}.row.adv{border-left-color:#f5c518}.row.watch{border-left-color:#ef8a10}
+.empty{color:var(--silver);font-style:italic;padding:.6rem 0}
+.jump{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.4rem}
+.jump a{background:rgba(255,255,255,.14);color:#fff;padding:.5rem .9rem;border-radius:999px;font-weight:700;font-size:.85rem}
+.jump a:hover{background:var(--gold);color:#0b2547;text-decoration:none}
+.desk-note{font-size:.8rem;color:var(--silver);margin-top:.7rem}
+  </style>
+<style>/* ===== First Warn Weather 2026 brand theme (navy, sky blue, orange) ===== */
+:root{--red:#e66a10;--red-dark:#b8520a;--red-bright:#f39a1e;--blue:#0b2f66;--blue-mid:#1565c8;--blue-light:#2a86e0;--blue-sky:#4aa3f0;--gold:#f39a1e;--gold-light:#ffb84d;--silver:#d6e4f5;--dark:#062a5c;--dark-mid:#0a3a78;--dark-blue:#041f47;--text:#f2f6fc;--text-mid:#c9d9ef;--border:rgba(255,255,255,0.18);--alert:#d62828;--alert-dark:#a51d1d}
+body{background:var(--dark)}
+.hero h1,.sec-title,h1,h2{font-family:'Archivo','Oswald',sans-serif;font-style:italic;font-weight:900;letter-spacing:0}
+nav{background:#ffffff;border-bottom:4px solid var(--gold);box-shadow:0 6px 20px rgba(4,30,80,.28)}
+.nav-brand img{height:40px;width:auto}
+.nav-brand-text{display:none}
+.nav-links a{color:#0b2f66}
+.nav-links a:hover{color:#c4560a}
+.nav-alert-btn{background:var(--alert)!important;color:#fff!important}
+.hamburger span{background:#0b2f66}
+.mobile-menu{background:rgba(6,42,92,.99)}
+.mobile-menu a:hover{color:var(--gold)}
+#alertsBanner{background:linear-gradient(90deg,var(--alert-dark),var(--alert),var(--alert-dark))}
+#nwsAlertsFeed{border-bottom-color:var(--alert)}
+.alerts-feed-title{color:#ff8a8a}.alerts-feed-title::before{background:var(--alert)}
+.alert-item{background:rgba(214,40,40,.16);border-color:rgba(214,40,40,.4);border-left-color:var(--alert)}
+.hero-bg{background:linear-gradient(115deg,transparent 0 56%,rgba(255,255,255,.10) 56% 63%,transparent 63% 71%,rgba(255,255,255,.07) 71% 75%,transparent 75%),linear-gradient(115deg,transparent 0 78%,rgba(243,154,30,.9) 78% 78.6%,transparent 78.6%),linear-gradient(170deg,#0a3a80 0%,#1565c8 42%,#3f95e6 78%,#8cc2f2 100%)!important;filter:none!important}
+.hero-overlay{background:linear-gradient(180deg,rgba(6,42,92,0) 0%,rgba(6,42,92,0) 62%,rgba(6,42,92,.8) 92%,var(--dark) 100%)}
+.hero h1{text-shadow:0 6px 24px rgba(4,30,80,.45)}
+.hero h1 span{color:var(--gold)}
+.hero h1 em{color:#bfe0ff}
+.hero-eyebrow{color:#ffffff}.hero-eyebrow::before,.hero-eyebrow::after{background:var(--gold)}
+.hero-tagline{color:#ffffff}.hero-tagline span{color:var(--gold)}
+.hero-desc{color:rgba(255,255,255,.92)}
+.btn-red{background:var(--gold);color:#0b2547}
+.btn-red:hover{background:var(--gold-light)}
+.btn-outline-w{border-color:rgba(255,255,255,.7)}
+.ticker{background:linear-gradient(90deg,#0b4a8f,#1565c8)}
+.ticker::before{background:var(--gold);color:#0b2547}
+.stripe{background:linear-gradient(90deg,#0b2f66,#1565c8,#f39a1e,#1565c8,#0b2f66)}
+.sec-label::before{background:var(--gold)}
+.sec-title em,.window-content h2 em{color:#9fd0ff}
+.about-photo-wrap::after{border-color:var(--gold)}
+.county-box{border-top-color:var(--gold)}
+.forecast-narrative{border-left-color:var(--gold)}
+footer{border-top-color:var(--gold)}
+.footer-tagline{color:var(--gold)}
+.shop-inner{background:linear-gradient(135deg,#0b4a8f,#1565c8);border-color:rgba(159,208,255,.4)}
+.page-hero{background:linear-gradient(115deg,transparent 0 60%,rgba(255,255,255,.08) 60% 67%,transparent 67%),linear-gradient(160deg,#0a3a80 0%,#1565c8 60%,#2f86e0 100%)!important;border-bottom-color:var(--gold)!important}
+.hero-stat{background:rgba(255,255,255,.1);border-top-color:var(--gold)}
+.nick-section{background:linear-gradient(135deg,rgba(21,101,200,.35),rgba(4,31,71,.85));border-color:rgba(159,208,255,.3)}
+.nav-links{gap:1.1rem}
+.nav-brand img{height:36px}
+
+</style>
+<style>
+.lab{max-width:1280px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.lab-top{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;margin-bottom:.75rem}
+.chips,.regions{display:flex;flex-wrap:wrap;gap:.4rem}
+.chips button,.regions button{font:inherit;font-family:'Archivo',sans-serif;font-weight:800;font-style:italic;font-size:.9rem;padding:.5rem .95rem;border-radius:999px;border:2px solid rgba(159,208,255,.35);background:rgba(10,58,128,.35);color:#fff;cursor:pointer}
+.chips button[aria-selected="true"],.regions button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#0b2547}
+.chips button:focus-visible,.regions button:focus-visible,.controls button:focus-visible{outline:3px solid #9fd0ff;outline-offset:2px}
+.mapwrap{position:relative;border-radius:14px;overflow:hidden;border:2px solid rgba(159,208,255,.3);background:#0b2f5c}
+#map{display:block;width:100%;height:auto;touch-action:manipulation}
+.badge{position:absolute;left:12px;top:12px;background:#fff;color:#0b2547;border-left:6px solid var(--gold);padding:.45rem .8rem;border-radius:6px;font-family:'Archivo',sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35);max-width:calc(100% - 24px)}
+.badge b{display:block;font-style:italic;font-weight:900;font-size:1.05rem;text-transform:uppercase;letter-spacing:.01em}
+.badge span{display:block;font-weight:600;font-size:.85rem;color:#1565c8}
+.readout{position:absolute;pointer-events:none;background:#0b2547;color:#fff;border:2px solid var(--gold);border-radius:8px;padding:.3rem .55rem;font-weight:700;font-size:.85rem;white-space:nowrap;transform:translate(12px,-50%)}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,26,58,.6);color:#fff;font-weight:700;font-size:1.05rem;text-align:center;padding:1rem}
+.loading[hidden]{display:none}
+.controls{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin:.8rem 0 .4rem}
+.pbtn{width:52px;height:52px;border-radius:50%;border:none;background:var(--gold);color:#0b2547;font-size:1.3rem;font-weight:900;cursor:pointer}
+#hour{flex:1 1 260px;accent-color:var(--gold);height:44px}
+.hlabel{font-family:'Archivo',sans-serif;font-weight:800;font-style:italic;min-width:9.5rem}
+.speed{font-weight:600;color:var(--text-mid)}
+.speed select{font:inherit;background:#0e1428;color:#fff;border:1px solid var(--border);border-radius:6px;padding:.35rem;min-height:40px}
+.sbtn{font:inherit;font-weight:700;padding:.6rem 1rem;border-radius:8px;border:2px solid rgba(159,208,255,.45);background:transparent;color:#fff;cursor:pointer;min-height:44px}
+.legend{display:flex;align-items:stretch;gap:0;margin:.4rem 0 .3rem;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,.25)}
+.legend div{flex:1;min-width:0;height:30px;position:relative}
+.legend span{position:absolute;left:2px;bottom:2px;font-size:.68rem;font-weight:800;color:#0b2547;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.legend-unit{font-size:.85rem;color:var(--text-mid);margin-bottom:.6rem}
+.about-field{background:rgba(21,101,200,.18);border-left:4px solid var(--gold);padding:.75rem 1rem;border-radius:6px;margin:.6rem 0;line-height:1.55}
+.lab-note{font-size:.85rem;color:var(--text-mid);margin:.4rem 0}
+.lab-info{margin-top:2rem}
+.lab-info h2{font-family:'Archivo',sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;font-size:1.6rem;margin-bottom:.5rem}
+.lab-info h2 span{color:var(--gold)}
+.lab-info p{line-height:1.65;margin-bottom:.6rem;max-width:70ch}
+@media(max-width:700px){.hlabel{min-width:0}.badge b{font-size:.92rem}}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,800;1,800;1,900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-brand">
+    <img src="fw-logo.png" alt="First Warn Weather">
+    <div class="nav-brand-text">First Warn Weather<span>First. Accurate. Trusted.</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html#radar">Radar</a></li>
+    <li><a href="index.html#forecast">Forecast</a></li>
+    <li><a href="forecast.html#alerts" class="nav-alert-btn">⚡ Alerts</a></li>
+    <li><a href="index.html#window">Dr. Nick's Window</a></li>
+    <li><a href="weather-desk.html">Weather Desk</a></li>
+    <li><a href="models.html" class="active">Model Lab</a></li>
+    <li><a href="weather-watchers.html">🌩️ Watchers</a></li>
+    <li><a href="index.html#about">About</a></li>
+    <li><a href="index.html#pollen">Pollen</a></li>
+    <li><a href="index.html#connect">Contact</a></li>
+    <li><a href="https://inspirewithdrnick.com" target="_blank">Inspire</a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="toggleMenu()">🏠 Home</a>
+  <a href="index.html#radar" onclick="toggleMenu()">📡 Radar</a>
+  <a href="index.html#forecast" onclick="toggleMenu()">⛅ Forecast</a>
+  <a href="forecast.html" onclick="toggleMenu()">⚡ Full Forecast & Alerts</a>
+  <a href="index.html#about" onclick="toggleMenu()">👤 About Dr. Nick</a>
+  <a href="weather-desk.html" onclick="toggleMenu()">📰 Weather Desk</a>
+  <a href="models.html" onclick="toggleMenu()">🛰️ Model Lab</a>
+  <a href="weather-watchers.html" onclick="toggleMenu()">🌩️ Weather Watchers</a>
+  <a href="index.html#connect" onclick="toggleMenu()">📧 Contact</a>
+</div>
+
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="page-hero-text">
+      <p class="eyebrow">Computer forecast models</p>
+      <h1>First Warn <span>Model</span> <em>Lab</em></h1>
+      <p>See what the high-resolution HRRR model expects over the next 18 to 48 hours: simulated radar, temperatures, wind gusts, storm ingredients, rain and snow. New runs arrive every hour.</p>
+    </div>
+  </div>
+</div>
+<main class="lab">
+  <div class="lab-top">
+    <div class="chips" id="fieldChips" role="tablist" aria-label="What to show"></div>
+    <div class="regions" role="group" aria-label="Area"><button type="button" data-r="stl">St. Louis</button><button type="button" data-r="moil" aria-pressed="true">MO &amp; IL</button><button type="button" data-r="midwest">Midwest</button><button type="button" data-r="conus">U.S.</button></div>
+  </div>
+  <div class="mapwrap">
+    <canvas id="map" aria-label="Model map"></canvas>
+    <div class="badge" id="badge"><b id="bField">HRRR</b><span id="bValid">Loading…</span></div>
+    <div class="readout" id="readout" hidden></div>
+    <div class="loading" id="loading">Loading the newest model run…</div>
+  </div>
+  <div class="controls">
+    <button type="button" class="pbtn" id="play" aria-label="Play">▶</button>
+    <input type="range" id="hour" min="0" max="18" value="0" step="1" aria-label="Forecast hour">
+    <span class="hlabel" id="hLabel">Hour 0</span>
+    <label class="speed">Run <select id="runSel" aria-label="Model run"></select></label>
+    <label class="speed">Speed <select id="speed"><option value="900">Slow</option><option value="550" selected>Normal</option><option value="280">Fast</option></select></label>
+    <button type="button" class="sbtn" id="save">⬇ Save image</button>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="about-field" id="aboutField"></div>
+  <p class="lab-note" id="runNote"></p>
+  <section class="lab-info">
+    <h2>About the <span>HRRR</span></h2>
+    <p>The High-Resolution Rapid Refresh is a NOAA forecast model that runs every hour on a 3-kilometer grid, fine enough to show individual thunderstorms. It looks 18 hours ahead every hour and 48 hours ahead four times a day. Like any model it can be wrong on timing and placement, so use it alongside the First Warn forecast and National Weather Service warnings.</p>
+    <p class="lab-note">Model data: NOAA/NCEP HRRR through the NOAA Open Data Dissemination program. Maps and colors by First Warn Weather.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="fw-logo.png" alt="First Warn Weather">
+        <p>Your source for clear, timely, and reliable weather information across Missouri and Southern Illinois. First. Accurate. Trusted.</p>
+        <div style="margin-top:1rem"><img src="wrn-logo.jpg" alt="Weather-Ready Nation Ambassador" style="height:40px;object-fit:contain;background:#fff;padding:4px;border-radius:3px"></div>
+      </div>
+      <div class="footer-col">
+        <h4>Model Lab</h4>
+        <a href="models.html">HRRR model maps</a>
+        <a href="weather-desk.html">The Weather Desk</a>
+        <a href="forecast.html">First Warn Forecast</a>
+        <a href="https://www.weather.gov/lsx/" target="_blank">NWS St. Louis</a>
+      </div>
+      <div class="footer-col">
+        <h4>First Warn WX</h4>
+        <a href="index.html">Home</a>
+        <a href="index.html#radar">Live Radar</a>
+        <a href="index.html#forecast">Today's Forecast</a>
+        <a href="forecast.html">Full Forecast Page</a>
+        <a href="index.html#connect">Contact Dr. Nick</a>
+        <a href="mailto:nickpalischphd@gmail.com">📧 nickpalischphd@gmail.com</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© <span id="yr"></span> First Warn Weather · Nicholas G. Palisch · PhD · EJD · Meteorologist · NWS WRN Ambassador</p>
+      <span class="footer-tagline">First. Accurate. Trusted.</span>
+    </div>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/d3-array@3/dist/d3-array.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-geo@3/dist/d3-geo.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<script>
+function toggleMenu(){const m=document.getElementById('mobileMenu');m.style.display=m.style.display==='block'?'none':'block';}
+document.getElementById('yr').textContent=new Date().getFullYear();
+// ---------- First Warn Model Lab ----------
+const DATA = 'https://raw.githubusercontent.com/nickpalischphd/firstwarnwx/models/hrrr/';
+const REGIONS = {stl: [-91.7, 37.75, -88.95, 39.55], moil: [-96.2, 35.7, -87.2, 42.7], midwest: [-104.5, 33.5, -80.5, 49.5], conus: [-124.5, 23.5, -67, 49.8]};
+const ABOUT = {
+  refc: 'What radar could look like if the model is right. Greens are light rain or snow, yellows and oranges are heavier, reds and purples are intense storms.',
+  t2m: 'Air temperature about 6 feet above the ground, the same height as a backyard thermometer.',
+  dpt: 'Dew point is how much moisture is in the air. Below 30°F feels dry; above 60°F feels muggy and can feed storms.',
+  gust: 'The strongest gusts the model expects at the surface. 40 mph and up can bring down tree limbs.',
+  cape: 'CAPE measures the energy available for thunderstorms to grow. Higher numbers mean stronger updrafts if storms form, but it is only one ingredient.',
+  uh: 'Updraft helicity marks storms the model shows rotating. Streaks of color are tracks of possible supercells, not a tornado forecast.',
+  apcp: 'Rain and melted snow added up from the start of this model run to the hour shown.',
+  snow: 'Snow added up from the start of this model run. Real totals depend on temperatures and how fast snow falls, so treat this as a rough guide.'};
+const CITIES = [['St. Louis', -90.199, 38.627, 1], ['Kansas City', -94.578, 39.1, 1], ['Springfield', -93.292, 37.209, 1], ['Columbia', -92.334, 38.952, 1], ['Chicago', -87.63, 41.878, 1], ['Springfield IL', -89.65, 39.78, 1], ['Peoria', -89.589, 40.694, 2], ['Champaign', -88.243, 40.116, 2], ['Cape Girardeau', -89.518, 37.306, 2], ['Jefferson City', -92.173, 38.577, 2], ['Quincy', -91.41, 39.936, 2], ['Rolla', -91.771, 37.951, 2], ['Joplin', -94.513, 37.084, 2], ['Carbondale', -89.217, 37.727, 2], ['Effingham', -88.543, 39.12, 2], ['Hannibal', -91.358, 39.708, 2], ['Mount Vernon', -88.903, 38.317, 2], ['Poplar Bluff', -90.393, 36.757, 2], ['Kirksville', -92.583, 40.195, 2],
+  ['St. Charles', -90.497, 38.784, 3], ['Belleville', -89.984, 38.52, 3], ['Alton', -90.184, 38.891, 3], ['Edwardsville', -89.953, 38.811, 3], ['Festus', -90.395, 38.22, 3], ['Washington', -91.012, 38.558, 3], ['Farmington', -90.421, 37.781, 3], ['Litchfield', -89.654, 39.175, 3], ['Troy', -90.981, 38.979, 3], ['Sullivan', -91.16, 38.208, 3], ['Waterloo', -90.15, 38.335, 3], ['Jerseyville', -90.328, 39.12, 3], ['Ste. Genevieve', -90.044, 37.981, 3], ['Carlyle', -89.372, 38.61, 3], ['Centralia', -89.133, 38.525, 3],
+  ['Chicago', -87.63, 41.878, 0], ['Minneapolis', -93.265, 44.978, 0], ['Omaha', -95.934, 41.257, 0], ['Des Moines', -93.609, 41.587, 0], ['Indianapolis', -86.158, 39.768, 0], ['Louisville', -85.759, 38.253, 0], ['Memphis', -90.049, 35.149, 0], ['Nashville', -86.781, 36.163, 0], ['Tulsa', -95.993, 36.154, 0], ['Dallas', -96.797, 32.777, 0], ['Denver', -104.99, 39.74, 0], ['Detroit', -83.046, 42.331, 0], ['Milwaukee', -87.906, 43.039, 0], ['Little Rock', -92.289, 34.746, 0], ['Oklahoma City', -97.516, 35.468, 0], ['Wichita', -97.336, 37.687, 0],
+  ['Atlanta', -84.388, 33.749, -1], ['New York', -74.006, 40.713, -1], ['Washington DC', -77.037, 38.907, -1], ['Miami', -80.192, 25.762, -1], ['Houston', -95.37, 29.76, -1], ['Phoenix', -112.074, 33.448, -1], ['Los Angeles', -118.244, 34.052, -1], ['San Francisco', -122.419, 37.775, -1], ['Seattle', -122.332, 47.606, -1], ['Salt Lake City', -111.891, 40.761, -1], ['Boston', -71.059, 42.36, -1], ['Charlotte', -80.843, 35.227, -1], ['New Orleans', -90.071, 29.951, -1], ['Billings', -108.5, 45.783, -1], ['Albuquerque', -106.65, 35.084, -1]];
+CITIES.push(['St. Louis', -90.199, 38.627, -1], ['Kansas City', -94.578, 39.1, -1], ['Chicago', -87.63, 41.878, -1], ['Dallas', -96.797, 32.777, -1], ['Denver', -104.99, 39.74, -1], ['Minneapolis', -93.265, 44.978, -1]);
+const SHOW = {stl: [1, 2, 3], moil: [1, 2], midwest: [0, 1], conus: [-1]};
+const $ = id => document.getElementById(id), cv = $('map'), ctx = cv.getContext('2d');
+let meta = null, runI = 0, field = 'refc', region = 'moil', hour = 0, playing = null, geo = null, frames = {}, P = null, P0 = null, W = 0, H = 0;
+const tz = 'America/Chicago';
+const fmtT = d => d.toLocaleString('en-US', {timeZone: tz, weekday: 'short', hour: 'numeric'}) + ' ' + (d.toLocaleString('en-US', {timeZone: tz, timeZoneName: 'short'}).split(' ').pop());
+const RUN = () => meta.runs[runI];
+const validAt = fh => new Date(Date.parse(RUN().run) + fh * 3600e3);
+function hoursFor(f) { return meta && RUN().hours[f] ? RUN().hours[f] : []; }
+
+async function loadGeo() {
+  const [us, world] = await Promise.all([fetch('https://cdn.jsdelivr.net/npm/us-atlas@3/counties-10m.json').then(r => r.json()), fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json').then(r => r.json())]);
+  geo = {land: topojson.feature(world, world.objects.land), borders: topojson.mesh(world, world.objects.countries, (a, b) => a !== b), nation: topojson.feature(us, us.objects.nation), states: topojson.mesh(us, us.objects.states, (a, b) => a !== b), counties: topojson.mesh(us, us.objects.counties, (a, b) => a !== b && (a.id / 1000 | 0) === (b.id / 1000 | 0))};
+}
+function makeProj(w, h, reg) {
+  const g = meta.grid, b = REGIONS[reg], pts = [];
+  for (let i = 0; i <= 8; i++) { const x = b[0] + (b[2] - b[0]) * i / 8; pts.push([x, b[1]], [x, b[3]]); }
+  for (let i = 0; i <= 8; i++) { const y = b[1] + (b[3] - b[1]) * i / 8; pts.push([b[0], y], [b[2], y]); }
+  return d3.geoConicConformal().parallels([g.latin, g.latin]).rotate([-g.lov, 0]).fitExtent([[0, 0], [w, h]], {type: 'MultiPoint', coordinates: pts});
+}
+function size() { const w = cv.parentElement.clientWidth, h = Math.round(w * (w < 700 ? 1.05 : 0.6)), d = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(h * d); cv.style.height = h + 'px'; W = cv.width; H = cv.height; }
+function frameUrl(f, fh) { return DATA + 'runs/' + RUN().id + '/' + f + '/' + String(fh).padStart(2, '0') + '.png'; }
+function getFrame(f, fh) {
+  const k = RUN().id + f + fh; if (frames[k]) return frames[k];
+  const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async'; const p = new Promise(res => { im.onload = () => res(im); im.onerror = () => res(null); }); im.src = frameUrl(f, fh);
+  return frames[k] = {im, p};
+}
+// draw a whole map: base, model frame, borders, cities
+function drawMap(c, w, h, reg, scaleUI) {
+  const proj = makeProj(w, h, reg), path = d3.geoPath(proj, c), s = scaleUI;
+  c.fillStyle = '#0b2f5c'; c.fillRect(0, 0, w, h);
+  c.beginPath(); path(geo.land); c.fillStyle = '#1f4f8a'; c.fill();
+  c.beginPath(); path(geo.nation); c.fillStyle = '#2b5f9e'; c.fill();
+  const fr = getFrame(field, hour), g = meta.grid;
+  if (fr.im.complete && fr.im.naturalWidth) {
+    const k = proj.scale() / g.radius, sw = proj([g.lon0, g.lat0]), cell = g.dx * k;
+    c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.globalAlpha = field === 'refc' || meta.fields[field].clear ? 0.92 : 0.8;
+    c.drawImage(fr.im, sw[0] - cell / 2, sw[1] - (g.ny - 0.5) * cell, g.nx * cell, g.ny * cell); c.restore();
+  }
+  if (reg === 'stl' || reg === 'moil') { c.beginPath(); path(geo.counties); c.strokeStyle = 'rgba(255,255,255,0.22)'; c.lineWidth = 0.8 * s; c.stroke(); }
+  c.beginPath(); path(geo.states); c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 1.6 * s; c.stroke();
+  c.beginPath(); path(geo.borders); c.strokeStyle = 'rgba(255,255,255,0.6)'; c.lineWidth = 1.4 * s; c.stroke();
+  c.beginPath(); path(geo.nation); c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 1.8 * s; c.stroke();
+  const fs = Math.round((reg === 'stl' ? 13 : 12) * s);
+  c.font = `800 ${fs}px Archivo, Barlow, sans-serif`; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  const seen = new Set();
+  CITIES.forEach(([n, lon, lat, t]) => { if (!SHOW[reg].includes(t) || seen.has(n)) return; seen.add(n); const q = proj([lon, lat]); if (!q || q[0] < 0 || q[1] < 0 || q[0] > w || q[1] > h) return;
+    const label = n.replace(/ IL$/, '');
+    c.beginPath(); c.arc(q[0], q[1], 3.2 * s, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 1.5 * s; c.strokeStyle = '#0b2547'; c.stroke();
+    c.lineWidth = 4 * s; c.strokeStyle = 'rgba(11,37,71,0.9)'; c.strokeText(label, q[0] + 6 * s, q[1]); c.fillStyle = '#fff'; c.fillText(label, q[0] + 6 * s, q[1]); });
+  return proj;
+}
+function render() {
+  if (!meta || !geo) return; const d = W / cv.clientWidth;
+  P = drawMap(ctx, W, H, region, d);
+  const f = meta.fields[field];
+  $('bField').textContent = 'HRRR · ' + f.name; $('bValid').textContent = fmtT(validAt(hour)) + ' · hour ' + hour;
+  $('hLabel').textContent = fmtT(validAt(hour));
+}
+function legend() {
+  const f = meta.fields[field], n = f.colors.length, step = n > 30 ? 5 : n > 14 ? 2 : 1;
+  $('legend').innerHTML = f.colors.map((c, i) => `<div style="background:${c}">${i % step === 0 ? `<span>${f.edges[i]}</span>` : ''}</div>`).join('');
+  $('legend').insertAdjacentHTML('afterend', ''); let u = $('legendUnit'); if (!u) { u = document.createElement('p'); u.id = 'legendUnit'; u.className = 'legend-unit'; $('legend').after(u); }
+  u.textContent = f.name + ' (' + f.unit + ')' + (f.clear ? '. Clear areas are below ' + f.edges[0] + ' ' + f.unit + '.' : '');
+  $('aboutField').textContent = ABOUT[field] || '';
+}
+function setHourRange() { const hs = hoursFor(field); $('hour').min = hs[0] ?? 0; $('hour').max = hs[hs.length - 1] ?? 0; if (!hs.includes(hour)) hour = hs.includes(hour) ? hour : (hs.find(h => h >= hour) ?? hs[0] ?? 0); $('hour').value = hour; }
+function preload() { hoursFor(field).forEach(fh => getFrame(field, fh).p.then(() => { if (fh === hour) render(); })); }
+function chooseRun(i) { runI = i; frames = {}; pick = null; if (playing) play(); setHourRange(); preload(); render(); }
+function chooseField(f) { field = f; document.querySelectorAll('#fieldChips button').forEach(b => b.setAttribute('aria-selected', b.dataset.f === f)); setHourRange(); legend(); preload(); render(); try { localStorage.setItem('fw-lab', JSON.stringify({field, region})); } catch (e) {} }
+function chooseRegion(r) { region = r; document.querySelectorAll('.regions button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === r)); render(); try { localStorage.setItem('fw-lab', JSON.stringify({field, region})); } catch (e) {} }
+function step() { const hs = hoursFor(field), i = hs.indexOf(hour); hour = hs[(i + 1) % hs.length]; $('hour').value = hour; render(); }
+function play() { if (playing) { clearTimeout(playing); playing = null; $('play').textContent = '▶'; $('play').setAttribute('aria-label', 'Play'); return; }
+  $('play').textContent = '❚❚'; $('play').setAttribute('aria-label', 'Pause');
+  const tick = () => { step(); const hs = hoursFor(field); playing = setTimeout(tick, hour === hs[hs.length - 1] ? 1400 : +$('speed').value); }; playing = setTimeout(tick, 50); }
+// value under the cursor, read from the model image itself
+let pick = null;
+function pickData(fr) { if (pick && pick.k === RUN().id + field + hour) return pick; const g = meta.grid, c = document.createElement('canvas'); c.width = g.nx; c.height = g.ny; const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(fr.im, 0, 0); let d = null; try { d = x.getImageData(0, 0, g.nx, g.ny).data; } catch (e) {} return pick = {k: RUN().id + field + hour, d}; }
+const colIdx = {};
+function binOf(rgb) { const f = meta.fields[field]; if (!colIdx[field]) { colIdx[field] = new Map(f.colors.map((h, i) => [parseInt(h.slice(1), 16), i])); } return colIdx[field].get((rgb[0] << 16) | (rgb[1] << 8) | rgb[2]); }
+function binText(i) { const f = meta.fields[field], e = f.edges, u = f.unit === '°F' ? '°F' : ' ' + f.unit; return i === e.length - 1 ? e[i] + u + ' or more' : (field === 't2m' || field === 'dpt') ? e[i] + '–' + (e[i + 1] - 1) + '°F' : e[i] + '–' + e[i + 1] + u; }
+cv.addEventListener('mousemove', e => { if (!P) return; const r = cv.getBoundingClientRect(), d = W / r.width, x = (e.clientX - r.left) * d, y = (e.clientY - r.top) * d, ll = P.invert([x, y]), fr = getFrame(field, hour), g = meta.grid, ro = $('readout');
+  if (!ll || !fr.im.naturalWidth) { ro.hidden = true; return; }
+  const p = P0(ll), sw = P0([g.lon0, g.lat0]), i = Math.round((p[0] - sw[0]) / g.dx), j = Math.round((sw[1] - p[1]) / g.dx);
+  if (i < 0 || j < 0 || i >= g.nx || j >= g.ny) { ro.hidden = true; return; }
+  const pd = pickData(fr); if (!pd.d) { ro.hidden = true; return; } const o = ((g.ny - 1 - j) * g.nx + i) * 4; const f = meta.fields[field];
+  const txt = pd.d[o + 3] < 10 ? (f.clear ? 'Below ' + f.edges[0] + (f.unit === '°F' ? '°F' : ' ' + f.unit) : '—') : (() => { const b = binOf([pd.d[o], pd.d[o + 1], pd.d[o + 2]]); return b === undefined ? '—' : binText(b); })();
+  ro.textContent = txt; ro.hidden = false; ro.style.left = (e.clientX - r.left) + 'px'; ro.style.top = (e.clientY - r.top) + 'px'; });
+cv.addEventListener('mouseleave', () => { $('readout').hidden = true; });
+// a 1920x1080 picture for social and on-air use
+async function save() {
+  const w = 1920, h = 1080, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  x.save(); x.translate(0, 120); drawMap(x, w, h - 200, region, 2.1); x.restore();
+  x.fillStyle = '#fff'; x.fillRect(0, 0, w, 120); x.fillStyle = '#f39a1e'; x.fillRect(0, 114, w, 6);
+  const logo = new Image(); logo.src = 'fw-logo.png'; try { await logo.decode(); x.drawImage(logo, 30, 14, 92 * logo.naturalWidth / logo.naturalHeight, 92); } catch (e) {}
+  const f = meta.fields[field]; x.fillStyle = '#0b2547'; x.font = 'italic 900 52px Archivo, sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'center'; x.fillText(('HRRR ' + f.name).toUpperCase(), w / 2, 48);
+  x.font = '700 30px Archivo, sans-serif'; x.fillStyle = '#1565c8'; x.fillText(fmtT(validAt(hour)) + '  ·  FORECAST HOUR ' + hour + '  ·  ' + RUN().run.slice(11, 13) + 'Z RUN', w / 2, 92);
+  x.fillStyle = '#0b2547'; x.fillRect(0, h - 80, w, 80); const n = f.colors.length, lw = 1100, lx = 60, bw = lw / n;
+  f.colors.forEach((col, i) => { x.fillStyle = col; x.fillRect(lx + i * bw, h - 62, bw + 0.5, 26); });
+  x.font = '700 18px Archivo, sans-serif'; x.textAlign = 'center'; x.fillStyle = '#fff'; const stp = n > 30 ? 6 : n > 14 ? 2 : 1; f.edges.forEach((e, i) => { if (i % stp === 0) x.fillText(e, lx + i * bw, h - 20); });
+  x.textAlign = 'right'; x.font = 'italic 800 26px Archivo, sans-serif'; x.fillText('FIRSTWARNWX.COM', w - 40, h - 48); x.font = '600 16px Archivo, sans-serif'; x.fillStyle = '#9fd0ff'; x.fillText('Model data: NOAA HRRR · ' + f.unit, w - 40, h - 20);
+  const a = document.createElement('a'); a.download = 'first-warn-hrrr-' + field + '-hour' + hour + '.png'; a.href = c.toDataURL('image/png'); a.click();
+}
+async function start() {
+  try {
+    const [m] = await Promise.all([fetch(DATA + 'latest.json?t=' + Date.now()).then(r => { if (!r.ok) throw 0; return r.json(); }), loadGeo()]);
+    meta = m; const g = meta.grid; P0 = d3.geoConicConformal().parallels([g.latin, g.latin]).rotate([-g.lov, 0]).scale(g.radius).translate([0, 0]);
+  } catch (e) { $('loading').textContent = 'The model maps could not load right now. Please try again in a few minutes.'; return; }
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem('fw-lab') || '{}'); } catch (e) {}
+  $('fieldChips').innerHTML = Object.entries(meta.fields).filter(([k]) => meta.runs.some(r => (r.hours[k] || []).length)).map(([k, f]) => `<button type="button" role="tab" data-f="${k}" aria-selected="false">${f.name.replace(/ \(.*\)/, '')}</button>`).join('');
+  document.querySelectorAll('#fieldChips button').forEach(b => b.addEventListener('click', () => chooseField(b.dataset.f)));
+  document.querySelectorAll('.regions button').forEach(b => b.addEventListener('click', () => chooseRegion(b.dataset.r)));
+  $('hour').addEventListener('input', () => { hour = +$('hour').value; const hs = hoursFor(field); if (!hs.includes(hour)) hour = hs.find(h => h >= hour) ?? hs[hs.length - 1]; render(); });
+  $('play').addEventListener('click', play); $('save').addEventListener('click', save);
+  window.addEventListener('resize', () => { size(); render(); });
+  const runName = r => new Date(r.run).toLocaleString('en-US', {timeZone: tz, weekday: 'short', hour: 'numeric', timeZoneName: 'short'}) + ' (' + r.run.slice(11, 13) + 'Z) · ' + r.last + ' hours';
+  $('runSel').innerHTML = meta.runs.map((r, i) => `<option value="${i}">${runName(r)}</option>`).join('');
+  $('runSel').addEventListener('change', () => chooseRun(+$('runSel').value));
+  $('runNote').textContent = 'The newest runs go 18 hours ahead. The 00Z, 06Z, 12Z and 18Z runs go 48 hours ahead. Maps update automatically each hour.';
+  size(); if (REGIONS[saved.region]) region = saved.region; chooseRegion(region); chooseField(meta.fields[saved.field] && hoursFor(saved.field).length ? saved.field : 'refc');
+  $('loading').hidden = true;
+}
+start();
+</script>
+</body>
+</html>
