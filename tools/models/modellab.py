@@ -67,7 +67,7 @@ BASE = {
 def fld(k, **over): return dict(BASE[k], **over)
 PT = {'ptype': dict(refc=':REFC:entire atmosphere:', rain=':CRAIN:surface:', snow=':CSNOW:surface:', sleet=':CICEP:surface:', frz=':CFRZR:surface:')}
 
-def get(url, rng=None, tries=4, text=False):
+def get(url, rng=None, tries=6, text=False):
     for k in range(tries):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': 'FirstWarnWeather-ModelLab (firstwarnwx.com)'})
@@ -201,19 +201,46 @@ class HRRR(Model):
         if ext: out.append((ext, list(range(0, 49)), ext.strftime('%Y%m%d%H') + 'x'))
         return out
 
-class NAM(Model):
-    key, name, res, attrib, step = 'nam', 'NAM 3 km', '6 km shown · hourly to 60 h', 'NOAA/NCEP NAM CONUS Nest', 2
-    B = 'https://noaa-nam-pds.s3.amazonaws.com'
+class RRFS(Model):
+    """NOAA's Rapid Refresh Forecast System (replaced the NAM in November 2026). The file names are found by listing the bucket."""
+    key, name, res, attrib, step = 'rrfs', 'RRFS', '6 km shown · hourly', 'NOAA/NCEP RRFS', 2
+    B = 'https://noaa-rrfs-pds.s3.amazonaws.com'
     fields = {'ptype': fld('ptype'), 'refc': fld('refc', match=':REFC:entire atmosphere:'), 't2m': fld('t2m', match=':TMP:2 m above ground:'), 'dpt': fld('dpt', match=':DPT:2 m above ground:'),
-              'gust': fld('gust', match=':GUST:surface:'), 'cape': fld('cape', match=':CAPE:surface:'), 'apcp': fld('apcp', var='APCP', sum=True)}
-    ov = {'mslp': ':PRMSL:mean sea level:', 'u': ':UGRD:10 m above ground:', 'v': ':VGRD:10 m above ground:'}
+              'gust': fld('gust', match=':GUST:surface:'), 'cape': fld('cape', match=':CAPE:surface:'), 'uh': fld('uh', match=':MXUPHL:5000-2000 m above ground:'),
+              'apcp': fld('apcp', var='APCP', sum=True), 'snow': fld('snow', var='ASNOW', sum=True)}
+    ov = {'mslp': ':MSLMA:mean sea level:', 'u': ':UGRD:10 m above ground:', 'v': ':VGRD:10 m above ground:'}
+    tpl = {}
+    def keys(self, prefix):
+        x = get(self.B + '/?list-type=2&max-keys=1000&prefix=' + prefix, text=True) or ''
+        return re.findall(r'<Key>([^<]+)</Key>', x)
+    def find_tpl(self, run):
+        k = run.strftime('%Y%m%d%H')
+        if k in self.tpl: return self.tpl[k]
+        for pre in ('rrfs.%s/%s/' % (run.strftime('%Y%m%d'), run.strftime('%H')), 'rrfs_a/rrfs.%s/%s/' % (run.strftime('%Y%m%d'), run.strftime('%H')), 'prod/rrfs.%s/%s/' % (run.strftime('%Y%m%d'), run.strftime('%H'))):
+            ks = [x for x in self.keys(pre) if x.endswith('.grib2') and 'conus' in x.lower()]
+            if not ks: continue
+            best = sorted(ks, key=lambda x: (('prslev' not in x) * 2 + ('3km' not in x and '3p0' not in x)))
+            for x in best:
+                m = re.search(r'f(\d{2,3})', x.rsplit('/', 1)[-1])
+                if m: self.tpl[k] = (x[:m.start(1)] if False else x, m.group(1)); log('RRFS file pattern', x); return self.tpl[k]
+        self.tpl[k] = None; return None
     def url(self, run, fh, idx=False):
-        return '%s/nam.%s/nam.t%sz.conusnest.hiresf%02d.tm00.grib2%s' % (self.B, run.strftime('%Y%m%d'), run.strftime('%H'), fh, '.idx' if idx else '')
+        t = self.find_tpl(run)
+        if not t: return self.B + '/missing'
+        key, sample = t; name = key.rsplit('/', 1)[-1]; nm = re.sub(r'f\d{2,3}', 'f%0*d' % (len(sample), fh), name, count=1)
+        return self.B + '/' + key.rsplit('/', 1)[0] + '/' + nm + ('.idx' if idx else '')
     def wanted(self, now):
-        for back in range(2, 18):
+        root = get(self.B + '/?list-type=2&delimiter=/&max-keys=60', text=True) or ''
+        log('RRFS bucket folders:', re.findall(r'<Prefix>([^<]+)</Prefix>', root)[:20])
+        out = []
+        for back in range(1, 12):
             run = now - dt.timedelta(hours=back)
-            if run.hour % 6 == 0 and get(self.url(run, 60, True), text=True): return [(run, list(range(0, 61)), run.strftime('%Y%m%d%H'))]
-        return []
+            if self.find_tpl(run) and get(self.url(run, 18, True), text=True):
+                last = 60 if run.hour % 6 == 0 and get(self.url(run, 60, True), text=True) else 18
+                out.append((run, list(range(0, last + 1)), run.strftime('%Y%m%d%H') + ('x' if last > 18 else '')))
+            if len(out) >= 3: break
+        if not out: log('RRFS sample keys', self.keys('rrfs.%s/' % (now - dt.timedelta(hours=3)).strftime('%Y%m%d'))[:15])
+        return out
 
 class NBM(Model):
     key, name, res, attrib, step = 'nbm', 'NBM', '5 km shown · hourly to 48 h, then every 6 h', 'NOAA/NWS National Blend of Models', 2
@@ -239,7 +266,7 @@ class GFS(Model):
     B = 'https://noaa-gfs-bdp-pds.s3.amazonaws.com'
     fields = {'ptype': fld('ptype'), 'refc': fld('refc', match=':REFC:entire atmosphere:'), 't2m': fld('t2m', match=':TMP:2 m above ground:'), 'dpt': fld('dpt', match=':DPT:2 m above ground:'),
               'gust': fld('gust', match=':GUST:surface:'), 'tcdc': fld('tcdc', match=':TCDC:entire atmosphere:'), 'cape': fld('cape', match=':CAPE:surface:'),
-              'apcp': fld('apcp', var='APCP', sum=True), 'snow': fld('snow', var='ASNOW', sum=True)}
+              'apcp': fld('apcp', var='APCP', sum=True)}
     ov = {'mslp': ':PRMSL:mean sea level:', 'u': ':UGRD:10 m above ground:', 'v': ':VGRD:10 m above ground:'}
     HOURS = list(range(0, 121, 3)) + list(range(126, 169, 6))
     def url(self, run, fh, idx=False):
@@ -253,6 +280,7 @@ class GFS(Model):
         return out
 
 class ECMWF(Model):
+    threads = 4
     key, name, res, attrib, regrid = 'ecmwf', 'ECMWF', '25 km · every 3 h to 6 days, then 6 h', 'ECMWF open data (CC BY 4.0)', True
     B = 'https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com'
     fields = {'t2m': fld('t2m', param='2t'), 'dpt': fld('dpt', param='2d'), 'gust': fld('gust', param='10fg', first=3), 'tcdc': fld('tcdc', param='tcc'),
@@ -348,7 +376,10 @@ def make_run(M, run, hours, base):
             if rg[0] is None: rg[0] = Regrid(g)
             if not grid: grid.update(FW12)
             return rg[0](g.values), g
-        if not grid: grid.update(grid_of(g, M.step))
+        if not grid:
+            gt = str(g['gridType']) if g.valid_key('gridType') else 'lambert'
+            if gt != 'lambert': raise RuntimeError('grid type ' + gt + ' is not supported yet')
+            grid.update(grid_of(g, M.step))
         v = np.ma.filled(g.values.astype('float32'), np.nan)
         return (v[::M.step, ::M.step] if M.step > 1 else v), g
     def sample(k, fh, arr):
@@ -356,7 +387,7 @@ def make_run(M, run, hours, base):
         i, j, ok = pix[0]; vals = arr[j, i]
         rnd = {'apcp': 100, 'snow': 10}.get(k, 1)
         series[k][fh] = [None if (not o or not np.isfinite(x)) else int(round(float(x) * rnd)) for x, o in zip(vals, ok)]
-    with ThreadPoolExecutor(8) as ex:
+    with ThreadPoolExecutor(getattr(M, 'threads', 8)) as ex:
         for fh, res in ex.map(job, fetch_hours):  # in hour order, so running totals add up
             parts = {}
             for key, data in res.items():
@@ -425,7 +456,7 @@ def do_model(M, now):
     with open(os.path.join(root, 'latest.json'), 'w') as fp: json.dump(meta, fp, separators=(',', ':'))
     return True
 
-MODELS = {'hrrr': HRRR, 'nam': NAM, 'nbm': NBM, 'gfs': GFS, 'ecmwf': ECMWF}
+MODELS = {'hrrr': HRRR, 'rrfs': RRFS, 'nbm': NBM, 'gfs': GFS, 'ecmwf': ECMWF}
 def main():
     now = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0); changed = False
     only = os.environ.get('MODELS', '').split(',') if os.environ.get('MODELS') else list(MODELS)
