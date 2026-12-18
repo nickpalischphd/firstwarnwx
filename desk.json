@@ -1,0 +1,12 @@
+{
+ "stories": [
+  {
+   "id": "welcome",
+   "t": "2026-12-18T00:43:40.567162Z",
+   "head": "Welcome to the First Warn Weather Desk",
+   "sum": "This is where Dr. Nick's forecast stories and updates will live, along with the latest alerts, records and storm reports for Missouri and Illinois.",
+   "cat": "community",
+   "img": ""
+  }
+ ]
+}

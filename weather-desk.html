@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Weather Desk — First Warn Weather</title>
+  <meta name="description" content="Weather news for Missouri and Illinois from Dr. Nick and First Warn Weather: stories, active warnings, records and storm reports.">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#cc1a1a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FirstWarnWX">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Barlow:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+:root{
+  --red:#cc1a1a;--red-dark:#9e0e0e;--red-bright:#e82222;
+  --blue:#1a2a8f;--blue-mid:#1e3aab;--blue-light:#2a4fd4;
+  --gold:#f0b020;--gold-light:#f5c840;--silver:#c8d4e8;
+  --dark:#080c18;--dark-mid:#0e1428;--dark-blue:#0a1030;
+  --text:#e8eaf0;--text-mid:#a8b4cc;--border:rgba(255,255,255,0.12);
+  --shadow:0 4px 32px rgba(0,0,0,0.5);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Barlow',sans-serif;background:var(--dark);color:var(--text);overflow-x:hidden}
+a{color:var(--gold);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(8,12,24,0.97);backdrop-filter:blur(12px);border-bottom:2px solid var(--red);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{display:flex;align-items:center;gap:0.8rem;text-decoration:none}
+.nav-brand img{height:40px;object-fit:contain}
+.nav-brand-text{font-family:'Oswald',sans-serif;font-size:1.1rem;font-weight:700;color:#fff;letter-spacing:0.05em;line-height:1.2}
+.nav-brand-text span{color:var(--gold);display:block;font-size:0.6rem;font-weight:600;letter-spacing:0.2em;text-transform:uppercase}
+.nav-links{display:flex;gap:1.5rem;list-style:none;align-items:center}
+.nav-links a{font-family:'Barlow',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-mid);text-decoration:none;transition:color 0.2s}
+.nav-links a:hover,.nav-links a.active{color:var(--gold)}
+.nav-alert-btn{background:var(--red);color:#fff!important;padding:0.35rem 1rem;border-radius:2px;animation:navpulse 2s infinite}
+@keyframes navpulse{0%,100%{opacity:1}50%{opacity:0.8}}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;z-index:201}
+.hamburger span{display:block;width:24px;height:2px;background:white}
+.mobile-menu{display:none;position:fixed;top:64px;left:0;right:0;background:rgba(8,12,24,0.99);padding:1.5rem 2rem;z-index:199;border-bottom:1px solid var(--border)}
+.mobile-menu a{display:block;font-family:'Barlow',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-mid);text-decoration:none;padding:0.8rem 0;border-bottom:1px solid var(--border)}
+.mobile-menu a:hover{color:var(--gold)}
+
+/* STRIPE */
+.stripe{height:4px;background:linear-gradient(90deg,var(--red-dark),var(--red),var(--gold),var(--red),var(--blue),var(--red))}
+
+/* CONTAINERS */
+.container{max-width:1100px;margin:0 auto;padding:0 1.5rem}
+.sec-label{font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);margin-bottom:0.8rem;display:flex;align-items:center;gap:0.6rem}
+.sec-label::before{content:'';display:block;width:28px;height:2px;background:var(--red)}
+.sec-title{font-family:'Oswald',sans-serif;font-size:clamp(2rem,4vw,3rem);font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#fff;margin-bottom:1rem;line-height:1.1}
+.sec-title span{color:var(--gold)}
+.sec-title em{color:var(--red);font-style:normal}
+.sec-body{font-size:0.95rem;line-height:1.85;color:var(--text-mid);font-weight:300}
+.btn-red{background:var(--red);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:0.88rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;padding:0.9rem 2rem;border:none;border-radius:2px;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.2s;box-shadow:0 4px 20px rgba(204,26,26,0.4)}
+.btn-red:hover{background:var(--red-bright);transform:translateY(-2px);text-decoration:none}
+.btn-outline{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,0.35);font-family:'Barlow Condensed',sans-serif;font-size:0.88rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;padding:0.9rem 2rem;border-radius:2px;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.2s}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px);text-decoration:none}
+
+/* PAGE HERO */
+.page-hero{margin-top:64px;background:linear-gradient(135deg,#040810 0%,#0a1428 50%,#0e0a1e 100%);border-bottom:2px solid var(--red);padding:3.5rem 2rem;position:relative;overflow:hidden}
+.page-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='rgba(204,26,26,0.04)' stroke-width='1'%3E%3Crect x='0' y='0' width='80' height='80'/%3E%3C/g%3E%3C/svg%3E");background-size:80px}
+.page-hero-inner{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap}
+.page-hero-text .eyebrow{font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:0.8rem;display:flex;align-items:center;gap:0.6rem}
+.page-hero-text .eyebrow::before{content:'';display:block;width:28px;height:2px;background:var(--red)}
+.page-hero-text h1{font-family:'Oswald',sans-serif;font-size:clamp(2.5rem,6vw,4.5rem);font-weight:700;text-transform:uppercase;letter-spacing:0.02em;color:#fff;line-height:0.95;margin-bottom:0.8rem}
+.page-hero-text h1 span{color:var(--gold)}
+.page-hero-text h1 em{color:var(--red);font-style:normal}
+.page-hero-text p{font-size:1rem;color:var(--text-mid);line-height:1.7;max-width:560px;font-weight:300}
+.hero-stats{display:flex;gap:1.5rem;flex-wrap:wrap}
+.hero-stat{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-top:3px solid var(--red);border-radius:4px;padding:1rem 1.5rem;text-align:center;min-width:100px}
+.hero-stat-val{font-family:'Oswald',sans-serif;font-size:2.2rem;font-weight:700;color:var(--gold);line-height:1}
+.hero-stat-lbl{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-mid);margin-top:0.3rem}
+
+/* WATCHER GRID */
+.watchers-section{padding:3.5rem 2rem;background:var(--dark)}
+.watcher-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.8rem;margin-top:2rem}
+
+/* WATCHER CARD */
+.watcher-card{background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;overflow:hidden;transition:all 0.25s;position:relative}
+.watcher-card:hover{border-color:rgba(240,176,32,0.35);transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.4)}
+.watcher-card-photo{width:100%;height:220px;object-fit:cover;object-position:top;display:block;background:linear-gradient(180deg,#1a2a3a,#0d1520)}
+.watcher-card-photo-placeholder{width:100%;height:220px;background:linear-gradient(135deg,#0e1428,#1a2a4a);display:flex;align-items:center;justify-content:center;font-size:4.5rem}
+.watcher-card-body{padding:1.4rem}
+.watcher-badge-row{display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.8rem}
+.watcher-badge{font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:0.2rem 0.6rem;border-radius:2px}
+.badge-skywarn{background:rgba(26,95,204,0.25);border:1px solid rgba(26,95,204,0.5);color:#6aabff}
+.badge-spotter{background:rgba(204,26,26,0.2);border:1px solid rgba(204,26,26,0.45);color:#ff8a8a}
+.badge-ham{background:rgba(120,60,180,0.25);border:1px solid rgba(120,60,180,0.5);color:#b080ff}
+.badge-ems{background:rgba(240,176,32,0.15);border:1px solid rgba(240,176,32,0.35);color:#f0b020}
+.badge-lead{background:rgba(204,26,26,0.35);border:1px solid var(--red);color:#fff}
+.badge-fire{background:rgba(220,80,20,0.25);border:1px solid rgba(220,80,20,0.5);color:#ff7040}
+.badge-police{background:rgba(20,60,180,0.25);border:1px solid rgba(20,60,180,0.5);color:#6090ff}
+.badge-emgmt{background:rgba(120,60,180,0.25);border:1px solid rgba(120,60,180,0.5);color:#b080ff}
+.badge-met{background:rgba(0,160,180,0.25);border:1px solid rgba(0,160,180,0.5);color:#40d0e8}
+.badge-comms{background:rgba(20,140,80,0.25);border:1px solid rgba(20,140,80,0.5);color:#40d090}
+.badge-pilot{background:rgba(80,80,80,0.3);border:1px solid rgba(80,80,80,0.5);color:#c0c8d8}
+.badge-backyard{background:rgba(40,120,40,0.25);border:1px solid rgba(40,120,40,0.5);color:#80c860}
+.watcher-name{font-family:'Oswald',sans-serif;font-size:1.3rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#fff;margin-bottom:0.15rem}
+.watcher-location{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:0.9rem;display:flex;align-items:center;gap:0.4rem}
+.watcher-bio{font-size:0.86rem;color:var(--text-mid);line-height:1.7;font-weight:300;margin-bottom:1rem}
+.watcher-specialties{display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.specialty-tag{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--text-mid);padding:0.2rem 0.6rem;border-radius:2px}
+.watcher-since{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.25);border-top:1px solid var(--border);padding-top:0.8rem;margin-top:0.2rem}
+
+/* LEAD WATCHER CARD — featured/large */
+.watcher-card.featured{grid-column:1/-1;display:grid;grid-template-columns:280px 1fr;border-top:3px solid var(--red)}
+.watcher-card.featured .watcher-card-photo{width:280px;height:100%;min-height:280px;object-position:top center}
+.watcher-card.featured .watcher-card-photo-placeholder{width:280px;height:100%;min-height:280px}
+.watcher-card.featured .watcher-card-body{padding:2rem}
+.watcher-card.featured .watcher-name{font-size:1.8rem}
+@media(max-width:600px){.watcher-card.featured{grid-template-columns:1fr}.watcher-card.featured .watcher-card-photo,.watcher-card.featured .watcher-card-photo-placeholder{width:100%;height:220px}}
+
+/* NO WATCHERS YET */
+.no-watchers{background:rgba(255,255,255,0.03);border:1px dashed var(--border);border-radius:6px;padding:3rem;text-align:center;margin-top:2rem}
+.no-watchers .nw-icon{font-size:3.5rem;margin-bottom:1rem;display:block;opacity:0.5}
+.no-watchers p{font-size:0.9rem;color:var(--text-mid);line-height:1.8}
+
+/* STORM REPORT SECTION */
+.report-section{padding:3.5rem 2rem;background:var(--dark-mid)}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;margin-top:2rem}
+.report-form-wrap{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:6px;padding:2rem}
+.report-form-wrap h3{font-family:'Oswald',sans-serif;font-size:1.2rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#fff;margin-bottom:1.2rem;display:flex;align-items:center;gap:0.6rem}
+.fg{margin-bottom:1rem}
+.fg label{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-mid);display:block;margin-bottom:0.4rem}
+.fg input,.fg select,.fg textarea{width:100%;padding:0.75rem 1rem;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:2px;color:var(--text);font-family:'Barlow',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--gold)}
+.fg textarea{min-height:90px;resize:vertical}
+.fg input::placeholder,.fg textarea::placeholder{color:rgba(255,255,255,0.2)}
+.fg select option{background:var(--dark)}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.success-msg{background:rgba(45,138,78,0.15);border:1px solid rgba(45,138,78,0.35);color:#5ee080;padding:0.8rem 1rem;border-radius:2px;font-size:0.82rem;font-weight:600;margin-bottom:1rem;display:none}
+.report-tips h3{font-family:'Oswald',sans-serif;font-size:1.1rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#fff;margin-bottom:1rem}
+.tip-item{display:flex;gap:0.8rem;padding:0.9rem 0;border-bottom:1px solid var(--border)}
+.tip-item:last-child{border-bottom:none}
+.tip-icon{font-size:1.4rem;flex-shrink:0;margin-top:0.1rem}
+.tip-text strong{font-size:0.88rem;color:#fff;display:block;margin-bottom:0.2rem}
+.tip-text span{font-size:0.8rem;color:var(--text-mid)}
+
+/* APPLY SECTION */
+.apply-section{padding:3.5rem 2rem;background:var(--dark);scroll-margin-top:80px}
+.apply-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;margin-top:2rem}
+.apply-info{display:flex;flex-direction:column;gap:1.2rem}
+.apply-card{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-left:3px solid var(--red);border-radius:0 4px 4px 0;padding:1.2rem 1.4rem}
+.apply-card h4{font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:0.4rem}
+.apply-card p{font-size:0.82rem;color:var(--text-mid);line-height:1.65}
+.apply-form-wrap{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:6px;padding:2rem}
+.apply-form-wrap h3{font-family:'Oswald',sans-serif;font-size:1.2rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#fff;margin-bottom:1.2rem;display:flex;align-items:center;gap:0.6rem}
+.checkbox-group{display:flex;flex-direction:column;gap:0.6rem}
+.checkbox-item{display:flex;align-items:center;gap:0.6rem;font-size:0.85rem;color:var(--text-mid);cursor:pointer}
+.checkbox-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--red);cursor:pointer}
+
+/* LIVE FEED */
+.feed-section{padding:3rem 2rem;background:var(--dark-mid)}
+.feed-item{display:flex;align-items:flex-start;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--border)}
+.feed-item:last-child{border-bottom:none}
+.feed-icon{font-size:1.6rem;flex-shrink:0;margin-top:0.1rem}
+.feed-body strong{font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#fff;display:block}
+.feed-body span{font-size:0.78rem;color:var(--text-mid)}
+.feed-time{font-size:0.65rem;color:rgba(255,255,255,0.28);flex-shrink:0;white-space:nowrap;margin-top:0.2rem}
+
+/* FOOTER */
+footer{background:var(--dark-blue);border-top:3px solid var(--red);padding:2.5rem 2rem 1.5rem}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:3rem;margin-bottom:2rem}
+.footer-brand img{height:50px;margin-bottom:1rem;object-fit:contain}
+.footer-brand p{font-size:0.82rem;color:var(--text-mid);line-height:1.7;max-width:320px}
+.footer-col h4{font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem}
+.footer-col a{display:block;font-size:0.82rem;color:var(--text-mid);text-decoration:none;margin-bottom:0.5rem;transition:color 0.2s}
+.footer-col a:hover{color:#fff}
+.footer-bottom{border-top:1px solid var(--border);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.footer-bottom p{font-size:0.72rem;color:rgba(255,255,255,0.3)}
+.footer-tagline{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--red)}
+
+/* FADE UP */
+.fade-up{opacity:0;transform:translateY(24px);transition:opacity 0.7s ease,transform 0.7s ease}
+.fade-up.visible{opacity:1;transform:none}
+
+@media(max-width:900px){.report-grid,.apply-grid{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .nav-links{display:none}.hamburger{display:flex}
+  .footer-grid{grid-template-columns:1fr}
+  .hero-stats{justify-content:center}
+  .fg-row{grid-template-columns:1fr}
+}
+
+
+/* ===== Weather Desk ===== */
+.desk{max-width:1100px;margin:0 auto;padding:2.2rem 1.5rem 3rem}
+.desk-sec{margin-bottom:2.6rem;scroll-margin-top:84px}
+.desk-sec h2{font-size:clamp(1.5rem,3vw,2.1rem);color:#fff;margin:0 0 .3rem;text-transform:uppercase}
+.desk-sec h2 span{color:var(--gold)}
+.desk-sub{color:var(--silver);margin:0 0 1.1rem;font-size:.98rem}
+.lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.1rem}
+.story{background:#fff;color:#0b2547;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(4,20,50,.35);display:flex;flex-direction:column}
+.story img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#dfe9f5}
+.story .in{padding:1rem 1.1rem 1.2rem;display:flex;flex-direction:column;gap:.45rem;border-top:5px solid var(--gold)}
+.story h3{font-family:'Archivo',sans-serif;font-style:italic;font-weight:900;font-size:1.3rem;line-height:1.15;margin:0}
+.story p{margin:0;line-height:1.55;color:#2a3d5c}
+.story .meta{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-size:.8rem;font-weight:700;color:#4b6283;text-transform:uppercase;letter-spacing:.06em}
+.tag{display:inline-block;padding:.18rem .6rem;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#1565c8;color:#fff}
+.tag.severe{background:#d62828}.tag.winter{background:#4aa3f0;color:#062a5c}.tag.records{background:#7a3fd0}.tag.safety{background:#23963a}.tag.community{background:#f39a1e;color:#0b2547}
+.story.big{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
+.story.big img{flex:1 1 420px;width:auto;min-height:240px;aspect-ratio:auto}
+.story.big .in{flex:1 1 320px;border-top:0;border-left:6px solid var(--gold);justify-content:center}
+.story.big h3{font-size:1.8rem}
+.list{display:flex;flex-direction:column;gap:.6rem}
+.row{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-left:5px solid var(--gold);border-radius:10px;padding:.8rem 1rem;display:flex;gap:.9rem;align-items:flex-start}
+.row .ico{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:1.2rem;background:rgba(255,255,255,.12)}
+.row h4{margin:0 0 .15rem;color:#fff;font-size:1.02rem;font-weight:800}
+.row p{margin:0;color:var(--silver);font-size:.92rem;line-height:1.5}
+.row .when{color:var(--gold);font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.row.warn{border-left-color:#d62828}.row.adv{border-left-color:#f5c518}.row.watch{border-left-color:#ef8a10}
+.empty{color:var(--silver);font-style:italic;padding:.6rem 0}
+.jump{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.4rem}
+.jump a{background:rgba(255,255,255,.14);color:#fff;padding:.5rem .9rem;border-radius:999px;font-weight:700;font-size:.85rem}
+.jump a:hover{background:var(--gold);color:#0b2547;text-decoration:none}
+.desk-note{font-size:.8rem;color:var(--silver);margin-top:.7rem}
+  </style>
+<style>/* ===== First Warn Weather 2026 brand theme (navy, sky blue, orange) ===== */
+:root{--red:#e66a10;--red-dark:#b8520a;--red-bright:#f39a1e;--blue:#0b2f66;--blue-mid:#1565c8;--blue-light:#2a86e0;--blue-sky:#4aa3f0;--gold:#f39a1e;--gold-light:#ffb84d;--silver:#d6e4f5;--dark:#062a5c;--dark-mid:#0a3a78;--dark-blue:#041f47;--text:#f2f6fc;--text-mid:#c9d9ef;--border:rgba(255,255,255,0.18);--alert:#d62828;--alert-dark:#a51d1d}
+body{background:var(--dark)}
+.hero h1,.sec-title,h1,h2{font-family:'Archivo','Oswald',sans-serif;font-style:italic;font-weight:900;letter-spacing:0}
+nav{background:#ffffff;border-bottom:4px solid var(--gold);box-shadow:0 6px 20px rgba(4,30,80,.28)}
+.nav-brand img{height:40px;width:auto}
+.nav-brand-text{display:none}
+.nav-links a{color:#0b2f66}
+.nav-links a:hover{color:#c4560a}
+.nav-alert-btn{background:var(--alert)!important;color:#fff!important}
+.hamburger span{background:#0b2f66}
+.mobile-menu{background:rgba(6,42,92,.99)}
+.mobile-menu a:hover{color:var(--gold)}
+#alertsBanner{background:linear-gradient(90deg,var(--alert-dark),var(--alert),var(--alert-dark))}
+#nwsAlertsFeed{border-bottom-color:var(--alert)}
+.alerts-feed-title{color:#ff8a8a}.alerts-feed-title::before{background:var(--alert)}
+.alert-item{background:rgba(214,40,40,.16);border-color:rgba(214,40,40,.4);border-left-color:var(--alert)}
+.hero-bg{background:linear-gradient(115deg,transparent 0 56%,rgba(255,255,255,.10) 56% 63%,transparent 63% 71%,rgba(255,255,255,.07) 71% 75%,transparent 75%),linear-gradient(115deg,transparent 0 78%,rgba(243,154,30,.9) 78% 78.6%,transparent 78.6%),linear-gradient(170deg,#0a3a80 0%,#1565c8 42%,#3f95e6 78%,#8cc2f2 100%)!important;filter:none!important}
+.hero-overlay{background:linear-gradient(180deg,rgba(6,42,92,0) 0%,rgba(6,42,92,0) 62%,rgba(6,42,92,.8) 92%,var(--dark) 100%)}
+.hero h1{text-shadow:0 6px 24px rgba(4,30,80,.45)}
+.hero h1 span{color:var(--gold)}
+.hero h1 em{color:#bfe0ff}
+.hero-eyebrow{color:#ffffff}.hero-eyebrow::before,.hero-eyebrow::after{background:var(--gold)}
+.hero-tagline{color:#ffffff}.hero-tagline span{color:var(--gold)}
+.hero-desc{color:rgba(255,255,255,.92)}
+.btn-red{background:var(--gold);color:#0b2547}
+.btn-red:hover{background:var(--gold-light)}
+.btn-outline-w{border-color:rgba(255,255,255,.7)}
+.ticker{background:linear-gradient(90deg,#0b4a8f,#1565c8)}
+.ticker::before{background:var(--gold);color:#0b2547}
+.stripe{background:linear-gradient(90deg,#0b2f66,#1565c8,#f39a1e,#1565c8,#0b2f66)}
+.sec-label::before{background:var(--gold)}
+.sec-title em,.window-content h2 em{color:#9fd0ff}
+.about-photo-wrap::after{border-color:var(--gold)}
+.county-box{border-top-color:var(--gold)}
+.forecast-narrative{border-left-color:var(--gold)}
+footer{border-top-color:var(--gold)}
+.footer-tagline{color:var(--gold)}
+.shop-inner{background:linear-gradient(135deg,#0b4a8f,#1565c8);border-color:rgba(159,208,255,.4)}
+.page-hero{background:linear-gradient(115deg,transparent 0 60%,rgba(255,255,255,.08) 60% 67%,transparent 67%),linear-gradient(160deg,#0a3a80 0%,#1565c8 60%,#2f86e0 100%)!important;border-bottom-color:var(--gold)!important}
+.hero-stat{background:rgba(255,255,255,.1);border-top-color:var(--gold)}
+.nick-section{background:linear-gradient(135deg,rgba(21,101,200,.35),rgba(4,31,71,.85));border-color:rgba(159,208,255,.3)}
+.nav-links{gap:1.1rem}
+.nav-brand img{height:36px}
+
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,800;1,800;1,900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-brand">
+    <img src="fw-logo.png" alt="First Warn Weather">
+    <div class="nav-brand-text">First Warn Weather<span>First. Accurate. Trusted.</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html#radar">Radar</a></li>
+    <li><a href="index.html#forecast">Forecast</a></li>
+    <li><a href="forecast.html#alerts" class="nav-alert-btn">⚡ Alerts</a></li>
+    <li><a href="index.html#window">Dr. Nick's Window</a></li>
+    <li><a href="weather-desk.html" class="active">Weather Desk</a></li>
+    <li><a href="weather-watchers.html">🌩️ Watchers</a></li>
+    <li><a href="index.html#about">About</a></li>
+    <li><a href="index.html#pollen">Pollen</a></li>
+    <li><a href="index.html#connect">Contact</a></li>
+    <li><a href="https://inspirewithdrnick.com" target="_blank">Inspire</a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="toggleMenu()">🏠 Home</a>
+  <a href="index.html#radar" onclick="toggleMenu()">📡 Radar</a>
+  <a href="index.html#forecast" onclick="toggleMenu()">⛅ Forecast</a>
+  <a href="forecast.html" onclick="toggleMenu()">⚡ Full Forecast & Alerts</a>
+  <a href="index.html#about" onclick="toggleMenu()">👤 About Dr. Nick</a>
+  <a href="weather-desk.html" onclick="toggleMenu()">📰 Weather Desk</a>
+  <a href="weather-watchers.html" onclick="toggleMenu()">🌩️ Weather Watchers</a>
+  <a href="index.html#connect" onclick="toggleMenu()">📧 Contact</a>
+</div>
+
+<!-- PAGE HERO -->
+
+<!-- PAGE HERO -->
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="page-hero-text">
+      <p class="eyebrow">Missouri &amp; Illinois weather news</p>
+      <h1>The <span>Weather</span> <em>Desk</em></h1>
+      <p>Stories and updates from Dr. Nick, plus what is happening across Missouri and Illinois right now: active alerts, records and storm reports, updated automatically.</p>
+      <div class="jump"><a href="#stories">From Dr. Nick</a><a href="#now">Alerts now</a><a href="#records">Records</a><a href="#reports">Storm reports</a><a href="#watchers">Watcher reports</a></div>
+    </div>
+  </div>
+</div>
+<main class="desk">
+  <section class="desk-sec" id="stories">
+    <h2>From <span>Dr. Nick</span></h2>
+    <p class="desk-sub">Forecast stories and updates, newest first.</p>
+    <div class="lead" id="storyList"><p class="empty">Loading stories…</p></div>
+  </section>
+  <section class="desk-sec" id="now">
+    <h2>Alerts <span>right now</span></h2>
+    <p class="desk-sub">Active National Weather Service warnings, watches and advisories in Missouri and Illinois.</p>
+    <div class="list" id="alertList"><p class="empty">Checking the National Weather Service…</p></div>
+  </section>
+  <section class="desk-sec" id="records">
+    <h2>Records &amp; <span>milestones</span></h2>
+    <p class="desk-sub">Record temperatures and rainfall reported by the National Weather Service offices that cover our area.</p>
+    <div class="list" id="recordList"><p class="empty">Checking for record reports…</p></div>
+  </section>
+  <section class="desk-sec" id="reports">
+    <h2>Storm reports, <span>last 24 hours</span></h2>
+    <p class="desk-sub">Snow, ice, rain, hail, wind and damage reports gathered by the National Weather Service.</p>
+    <div class="list" id="lsrList"><p class="empty">Checking storm reports…</p></div>
+  </section>
+  <section class="desk-sec" id="watchers">
+    <h2>Weather <span>Watcher</span> reports</h2>
+    <p class="desk-sub">What our Weather Watchers are seeing. <a href="weather-watchers.html#report">Send your own report.</a></p>
+    <div class="list" id="watchList"><p class="empty">Loading reports…</p></div>
+  </section>
+  <p class="desk-note">Alerts, records and storm reports come straight from the National Weather Service and are updated each time you open this page. Stories are written by Dr. Nick.</p>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="fw-logo.png" alt="First Warn Weather">
+        <p>Your source for clear, timely, and reliable weather information across Missouri and Southern Illinois. First. Accurate. Trusted.</p>
+        <div style="margin-top:1rem"><img src="wrn-logo.jpg" alt="Weather-Ready Nation Ambassador" style="height:40px;object-fit:contain;background:#fff;padding:4px;border-radius:3px"></div>
+      </div>
+      <div class="footer-col">
+        <h4>The Weather Desk</h4>
+        <a href="#stories">From Dr. Nick</a>
+        <a href="#now">Active Alerts</a>
+        <a href="#records">Records &amp; Milestones</a>
+        <a href="#reports">Storm Reports</a>
+        <a href="weather-watchers.html#report">Send a Storm Report</a>
+        <a href="https://www.weather.gov/lsx/skywarn" target="_blank">NWS SKYWARN Training</a>
+      </div>
+      <div class="footer-col">
+        <h4>First Warn WX</h4>
+        <a href="index.html">Home</a>
+        <a href="index.html#radar">Live Radar</a>
+        <a href="index.html#forecast">Today's Forecast</a>
+        <a href="forecast.html">Full Forecast Page</a>
+        <a href="index.html#connect">Contact Dr. Nick</a>
+        <a href="mailto:nickpalischphd@gmail.com">📧 nickpalischphd@gmail.com</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© <span id="yr"></span> First Warn Weather · Nicholas G. Palisch · PhD · EJD · Meteorologist · NWS WRN Ambassador</p>
+      <span class="footer-tagline">First. Accurate. Trusted.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+function toggleMenu(){const m=document.getElementById('mobileMenu');m.style.display=m.style.display==='block'?'none':'block';}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+document.getElementById('yr').textContent=new Date().getFullYear();
+const $=id=>document.getElementById(id);
+const fmtWhen=t=>{const d=new Date(t);if(isNaN(d))return'';const now=new Date(),mins=(now-d)/60000;if(mins<0){const same=d.toDateString()===now.toDateString();return(same?'':d.toLocaleDateString('en-US',{weekday:'short'})+' ')+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});}if(mins<60)return Math.max(1,Math.round(mins))+' min ago';if(mins<1440&&d.getDate()===now.getDate())return'Today '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});return d.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});};
+const CATS={forecast:'Forecast',severe:'Severe weather',winter:'Winter weather',records:'Records',safety:'Safety',community:'Community'};
+// ---- Dr. Nick's stories (desk.json, posted from the Discussion Poster) ----
+(async()=>{const el=$('storyList');try{const r=await fetch('desk.json?v='+Date.now());if(!r.ok)throw 0;const j=await r.json(),s=(j.stories||[]).slice(0,24);
+ if(!s.length){el.innerHTML='<p class="empty">No stories yet. Check back soon.</p>';return;}
+ el.innerHTML=s.map((x,i)=>{const cat=CATS[x.cat]?x.cat:'forecast',img=/^graphics\/[\w.\-]+$/.test(x.img||'')?x.img:'';return`<article class="story${i===0?' big':''}" id="s-${esc(x.id)}">${img?`<img src="${esc(img)}" alt="${esc(x.head)}" loading="lazy">`:''}<div class="in"><div class="meta"><span class="tag ${cat}">${esc(CATS[cat])}</span><span>${esc(fmtWhen(x.t))}</span></div><h3>${esc(x.head)}</h3><p>${esc(x.sum)}</p></div></article>`;}).join('');
+}catch(e){el.innerHTML='<p class="empty">Stories could not load right now.</p>';}})();
+// ---- active NWS alerts ----
+(async()=>{const el=$('alertList');try{const r=await fetch('https://api.weather.gov/alerts/active?area=MO,IL',{headers:{Accept:'application/geo+json'}});if(!r.ok)throw 0;const j=await r.json(),g={};
+ (j.features||[]).forEach(f=>{const p=f.properties;if(!p||p.status!=='Actual')return;const k=p.event;(g[k]=g[k]||{ev:k,sev:p.severity,n:0,areas:new Set(),ends:p.ends||p.expires,head:p.headline});g[k].n++;String(p.areaDesc||'').split(';').forEach(a=>g[k].areas.add(a.trim()));});
+ const rank=e=>/Warning/.test(e)?0:/Watch/.test(e)?1:/Advisory/.test(e)?2:3,list=Object.values(g).sort((a,b)=>rank(a.ev)-rank(b.ev));
+ if(!list.length){el.innerHTML='<div class="row"><div class="ico">✅</div><div><h4>No active alerts</h4><p>There are no National Weather Service warnings, watches or advisories in Missouri or Illinois right now.</p></div></div>';return;}
+ el.innerHTML=list.slice(0,12).map(a=>{const cls=/Warning/.test(a.ev)?'warn':/Watch/.test(a.ev)?'watch':'adv',ico=/Tornado/.test(a.ev)?'🌪️':/Thunder/.test(a.ev)?'⛈️':/Flood/.test(a.ev)?'🌊':/Winter|Snow|Ice|Blizzard/.test(a.ev)?'❄️':/Heat/.test(a.ev)?'🌡️':/Cold|Chill|Freeze|Frost/.test(a.ev)?'🥶':/Wind/.test(a.ev)?'💨':/Fog/.test(a.ev)?'🌫️':'⚠️',ar=[...a.areas].filter(Boolean),txt=ar.slice(0,8).join(', ')+(ar.length>8?` and ${ar.length-8} more`:'');
+  return`<div class="row ${cls}"><div class="ico">${ico}</div><div><h4>${esc(a.ev)}</h4><p>${esc(txt)}</p>${a.ends?`<div class="when">Until ${esc(fmtWhen(a.ends))}</div>`:''}</div></div>`;}).join('')+'<p class="desk-note"><a href="forecast.html#alerts">See every alert with full details →</a></p>';
+}catch(e){el.innerHTML='<p class="empty">Alerts could not load right now. <a href="forecast.html#alerts">Open the alerts page.</a></p>';}})();
+// ---- record event reports (RER) ----
+(async()=>{const el=$('recordList'),offices=['LSX','SGF','EAX','PAH','ILX','LOT','DVN'],out=[];
+ await Promise.all(offices.map(async o=>{try{const r=await fetch(`https://api.weather.gov/products/types/RER/locations/${o}`,{headers:{Accept:'application/ld+json'}});if(!r.ok)return;const j=await r.json(),items=(j['@graph']||[]).filter(x=>Date.now()-new Date(x.issuanceTime)<3*86400000).slice(0,3);
+  for(const it of items){try{const p=await fetch(it['@id']).then(r=>r.json()),t=String(p.productText||'');const body=t.split(/\n\s*\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>/RECORD/i.test(x)&&!/^RER|^RECORD EVENT REPORT|^\$\$/i.test(x)&&x.length>30);if(body.length)out.push({t:it.issuanceTime,o,txt:body[0].replace(/^\.\.\.|\.\.\.$/g,'').slice(0,320)});}catch(e){}}}catch(e){}}));
+ out.sort((a,b)=>new Date(b.t)-new Date(a.t));
+ el.innerHTML=out.length?out.slice(0,8).map(x=>`<div class="row"><div class="ico">🏆</div><div><h4>${esc(x.txt.toLowerCase().replace(/(^|[\s(])([a-z])/g,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Of|At|The|A|In|On|For|Was|Set|And|To|By)\b/g,w=>w.toLowerCase()).replace(/^./,c=>c.toUpperCase()).replace(/\bNws\b/g,'NWS'))}</h4><div class="when">${esc(fmtWhen(x.t))} · NWS ${esc(x.o)}</div></div></div>`).join(''):'<p class="empty">No new records reported in the last three days.</p>';
+})();
+// ---- local storm reports (IEM, last 24 hours) ----
+(async()=>{const el=$('lsrList');try{const r=await fetch('https://mesonet.agron.iastate.edu/geojson/lsr.geojson?wfos=LSX,SGF,EAX,PAH,ILX,LOT,DVN&hours=24');if(!r.ok)throw 0;const j=await r.json();
+ const f=(j.features||[]).map(x=>x.properties).filter(p=>p&&['MO','IL'].includes(p.state)).sort((a,b)=>new Date(b.valid)-new Date(a.valid));
+ if(!f.length){el.innerHTML='<p class="empty">No storm reports in the last 24 hours.</p>';return;}
+ const ico=t=>/SNOW/i.test(t)?'❄️':/ICE|FREEZ|SLEET/i.test(t)?'🧊':/HAIL/i.test(t)?'🧊':/TORN|FUNNEL/i.test(t)?'🌪️':/WIND|TSTM WND/i.test(t)?'💨':/FLOOD/i.test(t)?'🌊':/RAIN/i.test(t)?'🌧️':'📍';
+ el.innerHTML=f.slice(0,15).map(p=>{const mag=p.magnitude?(' — '+p.magnitude+(/SNOW|RAIN|ICE|HAIL/i.test(p.typetext)?'"':/WIND/i.test(p.typetext)?' mph':'')):'';return`<div class="row"><div class="ico">${ico(p.typetext)}</div><div><h4>${esc((p.typetext||'Report').replace(/\b\w+/g,w=>w.charAt(0)+w.slice(1).toLowerCase()))}${esc(mag)} · ${esc((p.city||'').replace(/\b\w+/g,w=>w.charAt(0)+w.slice(1).toLowerCase()))}, ${esc(p.state)}</h4>${p.remark?`<p>${esc(p.remark)}</p>`:''}<div class="when">${esc(fmtWhen(p.valid+'Z'))} · ${esc(p.source||'')}</div></div></div>`;}).join('');
+}catch(e){el.innerHTML='<p class="empty">Storm reports could not load right now.</p>';}})();
+// ---- Weather Watcher reports (approved) ----
+(async()=>{const el=$('watchList');try{const r=await fetch('https://firstwarn-alerts.nickpalischphd.workers.dev/watch?hours=48');if(!r.ok)throw 0;const rs=((await r.json()).reports||[]).slice(0,10);
+ if(!rs.length){el.innerHTML='<p class="empty">No Weather Watcher reports in the last two days. <a href="weather-watchers.html#report">Be the first!</a></p>';return;}
+ const amt=x=>[x.snow>0?`${x.snow}" snow`:'',x.rain>0?`${x.rain}" rain`:'',x.ice>0?`${x.ice}" ice`:'',x.hail>0?`${x.hail}" hail`:'',x.gust>0?`${x.gust} mph gust`:''].filter(Boolean).join(' · ');
+ el.innerHTML=rs.map(x=>{const nm=String(x.name||'').trim().split(/\s+/),who=nm[0]?nm[0]+(nm[1]?' '+nm[1][0]+'.':''):'A Watcher';return`<div class="row"><div class="ico">🌩️</div><div><h4>${esc(x.town)}: ${esc(x.cond||x.event||'Report')}${x.temp?' · '+esc(x.temp)+'°':''}</h4>${amt(x)||x.note?`<p>${esc([amt(x),x.note].filter(Boolean).join(' — '))}</p>`:''}<div class="when">${esc(fmtWhen(+x.ot||+x.t))} · Weather Watcher ${esc(who)}</div></div></div>`;}).join('');
+}catch(e){el.innerHTML='<p class="empty">Watcher reports could not load right now.</p>';}})();
+</script>
+</body>
+</html>
