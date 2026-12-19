@@ -62,12 +62,36 @@ BASE = {
     'apcp': F(name='Total precipitation', unit='in', conv=lambda v: v / 25.4, clear=True, first=1,
               edges=[0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6],
               colors=['#cdeccd', '#8fd68f', '#3fae4f', '#1e7f3a', '#62b0f5', '#2f6fd0', '#2a3fa8', '#9b5fd1', '#d23ca8', '#e8502a', '#f6a53a', '#ffe27a']),
-    'snow': F(name='Total snowfall', unit='in', conv=lambda v: v * 39.3701, clear=True, first=1,
+    'snow': F(name='Snowfall (model)', unit='in', conv=lambda v: v * 39.3701, clear=True, first=1,
+              edges=[0.1, 0.5, 1, 2, 3, 4, 6, 8, 12, 18, 24],
+              colors=['#e3f1ff', '#bcdcff', '#8fc3f7', '#5aa0ec', '#2f6fd0', '#2a3fa8', '#6b3fb8', '#9b30c8', '#d23ca8', '#f29ad8', '#ffffff']),
+    # built here from the precipitation, the precipitation type and (Kuchera) the warmest temperature in the lowest half of the air
+    'snow10': F(name='Snowfall (10:1 ratio)', unit='in', clear=True, first=1, kind='snowacc', acc=True,
+              edges=[0.1, 0.5, 1, 2, 3, 4, 6, 8, 12, 18, 24],
+              colors=['#e3f1ff', '#bcdcff', '#8fc3f7', '#5aa0ec', '#2f6fd0', '#2a3fa8', '#6b3fb8', '#9b30c8', '#d23ca8', '#f29ad8', '#ffffff']),
+    'snowk': F(name='Snowfall (Kuchera ratio)', unit='in', clear=True, first=1, kind='snowacc', acc=True, kuchera=True,
               edges=[0.1, 0.5, 1, 2, 3, 4, 6, 8, 12, 18, 24],
               colors=['#e3f1ff', '#bcdcff', '#8fc3f7', '#5aa0ec', '#2f6fd0', '#2a3fa8', '#6b3fb8', '#9b30c8', '#d23ca8', '#f29ad8', '#ffffff']),
 }
 def fld(k, **over): return dict(BASE[k], **over)
 PT = {'ptype': dict(refc=':REFC:entire atmosphere', rain=':CRAIN:surface:', snow=':CSNOW:surface:', sleet=':CICEP:surface:', frz=':CFRZR:surface:')}
+KLEV = (1000, 925, 850, 700, 600, 500)  # pressure levels checked for the Kuchera ratio
+def kuchera_ratio(t2k, levs, psfc):
+    """Snow-to-liquid ratio from the warmest temperature between the ground and 500 mb (Kuchera): 12 at -2 C, higher when colder, lower when warmer."""
+    tmax = np.array(t2k, dtype='float32')
+    for p, t in levs.items():
+        t = np.array(t, dtype='float32')
+        if psfc is not None: t = np.where(np.asarray(psfc) >= p * 100.0, t, np.nan)  # skip levels under the ground
+        tmax = np.fmax(tmax, t)
+    r = np.where(tmax > 271.16, 12 + 2 * (271.16 - tmax), 12 + (271.16 - tmax))
+    return np.clip(np.nan_to_num(r, nan=10.0), 0, 40)
+def snow_frac(pt):
+    """Share of the precipitation falling as snow, from the model's rain/snow/sleet/freezing-rain flags."""
+    if pt.get('snow') is None: return None
+    sn = np.nan_to_num(pt['snow']); tot = sn.copy()
+    for k in ('rain', 'sleet', 'frz'):
+        if pt.get(k) is not None: tot = tot + np.nan_to_num(pt[k])
+    return np.where(tot > 0, sn / np.maximum(tot, 1e-6), 0.0)
 
 def get(url, rng=None, tries=6, text=False):
     for k in range(tries):
@@ -102,6 +126,16 @@ def grid_index(g, lat, lon):
     x, y = lcc_fwd(g, lat, lon); x0, y0 = lcc_fwd(g, g['lat0'], g['lon0'])
     return (x - x0) / g['dx'], (y - y0) / g['dx']
 FW12 = {'nx': 450, 'ny': 265, 'dx': 12000.0, 'lat0': 21.138123, 'lon0': -122.719528, 'lov': -97.5, 'latin': 38.5, 'radius': 6371229.0}
+def nc_values(data):
+    """One field from a Met Office NetCDF file: values plus 1-D latitudes and longitudes."""
+    import netCDF4
+    ds = netCDF4.Dataset('x.nc', memory=data)
+    la = next(n for n in ds.variables if n in ('latitude', 'lat', 'grid_latitude')); lo = next(n for n in ds.variables if n in ('longitude', 'lon', 'grid_longitude'))
+    vn = max((n for n, v in ds.variables.items() if v.ndim >= 2 and n not in (la, lo) and ds.variables[la].dimensions[0] in v.dimensions), key=lambda n: ds.variables[n].size)
+    v = np.ma.filled(ds.variables[vn][:].astype('float32'), np.nan)
+    while v.ndim > 2: v = v[0]
+    lat = np.asarray(ds.variables[la][:], 'float64'); lon = np.asarray(ds.variables[lo][:], 'float64'); ds.close()
+    return v, lat, lon
 
 def grid_of(g, step):
     la, lo = g.latlons()
@@ -114,19 +148,39 @@ def grid_of(g, step):
     return {'nx': int((nx + step - 1) // step), 'ny': int((ny + step - 1) // step), 'dx': key('DxInMetres', 3000.0) * step, 'lat0': float(la[0, 0]), 'lon0': float(((lo[0, 0] + 180) % 360) - 180),
             'lov': lov - 360 if lov > 180 else lov, 'latin': key('Latin1InDegrees', 38.5), 'radius': r}
 
+FW6 = dict(FW12, nx=900, ny=530, dx=6000.0)
+FW3 = dict(FW12, nx=1799, ny=1059, dx=3000.0)
 class Regrid:
-    """Bilinear sampling of a regular lat-lon grid onto FW12."""
-    def __init__(self, g):
-        la, lo = g.latlons(); self.lat1, self.lon1 = float(la[0, 0]), float(lo[0, 0]); self.dlat, self.dlon = float(la[1, 0] - la[0, 0]), float(lo[0, 1] - lo[0, 0]); self.ny, self.nx = la.shape
-        ii, jj = np.meshgrid(np.arange(FW12['nx']), np.arange(FW12['ny']))
-        x0, y0 = lcc_fwd(FW12, FW12['lat0'], FW12['lon0']); tlat, tlon = lcc_inv(FW12, x0 + ii * FW12['dx'], y0 + jj * FW12['dx'])
-        fy = (tlat - self.lat1) / self.dlat; fx = (((tlon - self.lon1) % 360) / self.dlon)
-        self.y0 = np.clip(np.floor(fy).astype(int), 0, self.ny - 2); self.x0 = np.floor(fx).astype(int) % self.nx; self.x1 = (self.x0 + 1) % self.nx
-        self.wy = np.clip(fy - self.y0, 0, 1); self.wx = fx - np.floor(fx)
-        n, _, _ = lcc_setup(FW12); self.gam = n * np.radians(((tlon - FW12['lov'] + 180) % 360) - 180)
+    """Samples a lat-lon grid (bilinear) or any other grid such as a rotated one (nearest point) onto a Lambert grid lined up with the HRRR."""
+    def __init__(self, la, lo, T=FW12):
+        self.T = T; la = np.asarray(la, dtype='float64'); lo = np.asarray(lo, dtype='float64')
+        ii, jj = np.meshgrid(np.arange(T['nx']), np.arange(T['ny']))
+        x0, y0 = lcc_fwd(T, T['lat0'], T['lon0']); tlat, tlon = lcc_inv(T, x0 + ii * T['dx'], y0 + jj * T['dx'])
+        n, _, _ = lcc_setup(T); self.gam = n * np.radians(((tlon - T['lov'] + 180) % 360) - 180); self.winds = True
+        if la.ndim == 2 and np.allclose(la[:, 0], la[:, -1]) and np.allclose(lo[0, :], lo[-1, :]): la, lo = la[:, 0], lo[0, :]
+        if la.ndim == 1:
+            self.mode = 'bil'; self.ny, self.nx = len(la), len(lo); lat1, lon1, dlat, dlon = la[0], lo[0], la[1] - la[0], lo[1] - lo[0]
+            fy = (tlat - lat1) / dlat; fx = ((tlon - lon1) % 360) / dlon; glob = abs(dlon * self.nx) > 359
+            self.out = (fy < -0.5) | (fy > self.ny - 0.5) | ((fx > self.nx - 0.5) & ~glob)
+            self.y0 = np.clip(np.floor(fy).astype(int), 0, self.ny - 2); self.x0 = np.clip(np.floor(fx).astype(int), 0, self.nx - 1); self.x1 = (self.x0 + 1) % self.nx if glob else np.minimum(self.x0 + 1, self.nx - 1)
+            self.wy = np.clip(fy - self.y0, 0, 1); self.wx = np.clip(fx - np.floor(fx), 0, 1)
+        else:
+            from scipy.spatial import cKDTree
+            self.mode = 'nn'; self.winds = False
+            def xyz(a, b): a = np.radians(a); b = np.radians(b); return np.stack([np.cos(a) * np.cos(b), np.cos(a) * np.sin(b), np.sin(a)], -1).reshape(-1, 3)
+            tree = cKDTree(xyz(la, lo)); d, self.idx = tree.query(xyz(tlat, tlon), workers=-1)
+            step = max(np.linalg.norm(xyz(la[0, 0], lo[0, 0]) - xyz(la[0, 1], lo[0, 1])), T['dx'] / 6371229.0)
+            self.out = (d > 2.5 * step).reshape(tlat.shape); self.idx = self.idx.reshape(tlat.shape)
     def __call__(self, v):
-        v = np.ma.filled(v.astype('float32'), np.nan); a = v[self.y0, self.x0]; b = v[self.y0, self.x1]; c = v[self.y0 + 1, self.x0]; d = v[self.y0 + 1, self.x1]
-        return (a * (1 - self.wx) + b * self.wx) * (1 - self.wy) + (c * (1 - self.wx) + d * self.wx) * self.wy
+        v = np.ma.filled(np.asarray(v).astype('float32'), np.nan)
+        if self.mode == 'nn': r = v.reshape(-1)[self.idx]
+        else:
+            a = v[self.y0, self.x0]; b = v[self.y0, self.x1]; c = v[self.y0 + 1, self.x0]; d = v[self.y0 + 1, self.x1]
+            r = (a * (1 - self.wx) + b * self.wx) * (1 - self.wy) + (c * (1 - self.wx) + d * self.wx) * self.wy
+        r[self.out] = np.nan; return r
+    def nearest(self, v):
+        if self.mode == 'nn': return self(v)
+        v = np.ma.filled(np.asarray(v).astype('float32'), np.nan); yy = np.where(self.wy < 0.5, self.y0, self.y0 + 1); xx = np.where(self.wx < 0.5, self.x0, self.x1); r = v[yy, xx]; r[self.out] = np.nan; return r
     def rotate(self, u, v):
         cg, sg = np.cos(self.gam), np.sin(self.gam); return u * cg - v * sg, u * sg + v * cg
 
@@ -134,10 +188,12 @@ class Regrid:
 def parse_idx(txt):
     lines = [l.split(':') for l in txt.strip().splitlines() if l.count(':') >= 5]
     starts = [int(l[1]) for l in lines]
-    return [(':' + ':'.join(l[3:]), starts[i], starts[i + 1] - 1 if i + 1 < len(lines) else None) for i, l in enumerate(lines)]
+    return [(re.sub(r'ens mean$', '', ':' + ':'.join(l[3:])), starts[i], starts[i + 1] - 1 if i + 1 < len(lines) else None) for i, l in enumerate(lines)]
 def plain(rest): return rest.endswith(' fcst:') or rest.endswith(':anl:')
 def find_plain(lines, match):
     return next(((a, b) for r, a, b in lines if r.startswith(match) and plain(r)), None)
+def find_any(lines, match):  # instantaneous, or an average over the last interval
+    return find_plain(lines, match) or next(((a, b) for r, a, b in lines if r.startswith(match) and r.endswith(' ave fcst:')), None)
 def find_incs(lines, var, fh):
     out = []
     for r, a, b in lines:
@@ -157,8 +213,20 @@ class Model:
         if not it: return None
         lines = parse_idx(it); got = {}
         for k, f in self.fields.items():
-            if (f.get('first') is not None and fh < f['first']) or (fh not in self.show and not f.get('sum')): continue
-            if f.get('kind') == 'ptype':
+            if (f.get('first') is not None and fh < f['first']) or (fh not in self.show and not f.get('sum') and not f.get('acc')): continue
+            if f.get('kind') == 'snowacc':
+                for p, m in PT['ptype'].items():
+                    if p == 'refc': continue
+                    hit = find_any(lines, m)
+                    if hit: got['ptype.' + p] = ('one', hit)
+                if f.get('kuchera'):
+                    for lev in KLEV:
+                        hit = find_plain(lines, ':TMP:%d mb:' % lev)
+                        if hit: got['lazy.t%d' % lev] = ('one', hit)
+                    hit = find_plain(lines, ':PRES:surface:'); t2 = find_plain(lines, ':TMP:2 m above ground:')
+                    if hit: got['lazy.psfc'] = ('one', hit)
+                    if t2: got['lazy.t2'] = ('one', t2)
+            elif f.get('kind') == 'ptype':
                 for p, m in PT['ptype'].items():
                     hit = find_plain(lines, m)
                     if hit: got[k + '.' + p] = ('one', hit)
@@ -166,7 +234,7 @@ class Model:
                 c = find_incs(lines, f['var'], fh)
                 if c: got[k] = ('inc', c)
             else:
-                hit = find_plain(lines, f['match'])
+                hit = (find_any if f.get('any') else find_plain)(lines, f['match'])
                 if hit: got[k] = ('one', hit)
         if self.ov and fh in self.show:
             for p, m in self.ov.items():
@@ -176,7 +244,11 @@ class Model:
     def fetch(self, run, fh, loc):
         out = {}
         for k, (kind, v) in loc.items():
-            if kind == 'one':
+            if k.startswith('lazy.'): continue
+            if kind == 'url':
+                d = get(v)
+                if d: out[k] = d
+            elif kind == 'one':
                 d = get(self.url(run, fh), v)
                 if d: out[k] = d
             else:
@@ -184,11 +256,12 @@ class Model:
         return out
 
 class HRRR(Model):
-    key, name, res, attrib = 'hrrr', 'HRRR', '3 km · hourly', 'NOAA/NCEP HRRR'
+    key, name, res, attrib, group = 'hrrr', 'HRRR', '3 km · hourly', 'NOAA/NCEP HRRR', 'hires'
     B = 'https://noaa-hrrr-bdp-pds.s3.amazonaws.com'
     fields = {'ptype': fld('ptype'), 'refc': fld('refc', match=':REFC:entire atmosphere'), 't2m': fld('t2m', match=':TMP:2 m above ground:'), 'dpt': fld('dpt', match=':DPT:2 m above ground:'),
               'gust': fld('gust', match=':GUST:surface:'), 'cape': fld('cape', match=':CAPE:surface:'), 'uh': fld('uh', match=':MXUPHL:5000-2000 m above ground:'),
-              'apcp': fld('apcp', var='APCP', sum=True), 'snow': fld('snow', var='ASNOW', sum=True)}
+              'apcp': fld('apcp', var='APCP', sum=True), 'snow': fld('snow', var='ASNOW', sum=True),
+              'snow10': fld('snow10'), 'snowk': fld('snowk')}
     ov = {'mslp': ':MSLMA:mean sea level:', 'u': ':UGRD:10 m above ground:', 'v': ':VGRD:10 m above ground:'}
     def url(self, run, fh, idx=False):
         return '%s/hrrr.%s/conus/hrrr.t%sz.wrfsfcf%02d.grib2%s' % (self.B, run.strftime('%Y%m%d'), run.strftime('%H'), fh, '.idx' if idx else '')
@@ -205,11 +278,12 @@ class HRRR(Model):
 
 class RRFS(Model):
     """NOAA's Rapid Refresh Forecast System (replaced the NAM in November 2026). The file names are found by listing the bucket."""
-    key, name, res, attrib, step = 'rrfs', 'RRFS', '6 km shown · hourly', 'NOAA/NCEP RRFS', 2
+    key, name, res, attrib, step, group = 'rrfs', 'RRFS', '6 km shown · hourly · replaced the NAM in November 2026', 'NOAA/NCEP RRFS', 2, 'hires'
     B = 'https://noaa-rrfs-ops-pds.s3.amazonaws.com'
     fields = {'ptype': fld('ptype'), 'refc': fld('refc', match=':REFC:entire atmosphere'), 't2m': fld('t2m', match=':TMP:2 m above ground:'), 'dpt': fld('dpt', match=':DPT:2 m above ground:'),
               'gust': fld('gust', match=':GUST:surface:'), 'cape': fld('cape', match=':CAPE:surface:'), 'uh': fld('uh', match=':MXUPHL:5000-2000 m above ground:'),
-              'apcp': fld('apcp', var='APCP', sum=True), 'snow': fld('snow', var='ASNOW', sum=True)}
+              'apcp': fld('apcp', var='APCP', sum=True), 'snow': fld('snow', var='ASNOW', sum=True),
+              'snow10': fld('snow10'), 'snowk': fld('snowk')}
     ov = {'mslp': ':MSLMA:mean sea level:', 'u': ':UGRD:10 m above ground:', 'v': ':VGRD:10 m above ground:'}
     tpl = {}
     def keys(self, prefix):
@@ -246,7 +320,7 @@ class RTMA(Model):
     """Real-Time Mesoscale Analysis: NOAA's hour-by-hour best picture of current weather, blending
     surface observations with a short model forecast. One 'run' holds the last 24 hourly analyses;
     hours are counted back from the newest one (0 = newest, -23 = a day ago)."""
-    key, name, res, attrib, step, analysis = 'rtma', 'RTMA', '2.5 km analysis · hourly, last 24 hours', 'NOAA/NCEP RTMA', 2, True
+    key, name, res, attrib, step, analysis, group = 'rtma', 'RTMA', '2.5 km analysis · hourly, last 24 hours', 'NOAA/NCEP RTMA', 2, True, 'analysis'
     B = 'https://noaa-rtma-pds.s3.amazonaws.com'
     fields = {'t2m': fld('t2m', match=':TMP:2 m above ground:'), 'dpt': fld('dpt', match=':DPT:2 m above ground:'), 'wind': fld('wind', match=':WIND:10 m above ground:'),
               'gust': fld('gust', match=':GUST:10 m above ground:'), 'tcdc': fld('tcdc', match=':TCDC:entire atmosphere')}
@@ -274,7 +348,7 @@ class RTMA(Model):
         return []
 
 class NBM(Model):
-    key, name, res, attrib, step = 'nbm', 'NBM', '5 km shown · hourly to 48 h, then every 6 h', 'NOAA/NWS National Blend of Models', 2
+    key, name, res, attrib, step, group = 'nbm', 'NBM', '5 km shown · hourly to 48 h, then every 6 h', 'NOAA/NWS National Blend of Models', 2, 'regional'
     B = 'https://noaa-nbm-grib2-pds.s3.amazonaws.com'
     fields = {'t2m': fld('t2m', match=':TMP:2 m above ground:'), 'dpt': fld('dpt', match=':DPT:2 m above ground:'), 'gust': fld('gust', match=':GUST:10 m above ground:'),
               'tcdc': fld('tcdc', match=':TCDC:surface:'), 'cape': fld('cape', match=':CAPE:surface:'),
@@ -293,39 +367,77 @@ class NBM(Model):
     def all_hours(self, hours): return list(range(1, max(hours) + 1))
 
 class GFS(Model):
-    key, name, res, attrib, regrid = 'gfs', 'GFS', '25 km · every 3 h to 5 days, then 6 h', 'NOAA/NCEP GFS', True
+    key, name, res, attrib, regrid, group = 'gfs', 'GFS', '25 km · every 3 h to 5 days, then 6 h to 16 days', 'NOAA/NCEP GFS', True, 'global'
     B = 'https://noaa-gfs-bdp-pds.s3.amazonaws.com'
     fields = {'ptype': fld('ptype'), 'refc': fld('refc', match=':REFC:entire atmosphere'), 't2m': fld('t2m', match=':TMP:2 m above ground:'), 'dpt': fld('dpt', match=':DPT:2 m above ground:'),
               'gust': fld('gust', match=':GUST:surface:'), 'tcdc': fld('tcdc', match=':TCDC:entire atmosphere:'), 'cape': fld('cape', match=':CAPE:surface:'),
-              'apcp': fld('apcp', var='APCP', sum=True)}
+              'apcp': fld('apcp', var='APCP', sum=True), 'snow10': fld('snow10'), 'snowk': fld('snowk')}
     ov = {'mslp': ':PRMSL:mean sea level:', 'u': ':UGRD:10 m above ground:', 'v': ':VGRD:10 m above ground:'}
-    HOURS = list(range(0, 121, 3)) + list(range(126, 169, 6))
+    HOURS = list(range(0, 121, 3)) + list(range(126, 385, 6))
     def url(self, run, fh, idx=False):
         return '%s/gfs.%s/%s/atmos/gfs.t%sz.pgrb2.0p25.f%03d%s' % (self.B, run.strftime('%Y%m%d'), run.strftime('%H'), run.strftime('%H'), fh, '.idx' if idx else '')
     def wanted(self, now):
         out = []
         for back in range(3, 30):
             run = now - dt.timedelta(hours=back)
-            if run.hour % 6 == 0 and get(self.url(run, 168, True), text=True): out.append((run, self.HOURS, run.strftime('%Y%m%d%H')))
+            if run.hour % 6 == 0 and get(self.url(run, 384, True), text=True): out.append((run, self.HOURS, run.strftime('%Y%m%d%H')))
             if len(out) >= 2: break
         return out
 
+
+class RAP(Model):
+    key, name, res, attrib, group = 'rap', 'RAP', '13 km · hourly', 'NOAA/NCEP Rapid Refresh', 'regional'
+    B = 'https://noaa-rap-pds.s3.amazonaws.com'
+    fields = {'ptype': fld('ptype'), 'refc': fld('refc', match=':REFC:entire atmosphere'), 't2m': fld('t2m', match=':TMP:2 m above ground:'), 'dpt': fld('dpt', match=':DPT:2 m above ground:'),
+              'gust': fld('gust', match=':GUST:surface:'), 'cape': fld('cape', match=':CAPE:surface:'), 'apcp': fld('apcp', var='APCP', sum=True), 'snow': fld('snow', var='ASNOW', sum=True),
+              'snow10': fld('snow10'), 'snowk': fld('snowk')}
+    ov = {'mslp': ':MSLMA:mean sea level:', 'u': ':UGRD:10 m above ground:', 'v': ':VGRD:10 m above ground:'}
+    def url(self, run, fh, idx=False):
+        return '%s/rap.%s/rap.t%sz.awp130pgrbf%02d.grib2%s' % (self.B, run.strftime('%Y%m%d'), run.strftime('%H'), fh, '.idx' if idx else '')
+    def wanted(self, now):
+        hourly, ext = [], None
+        for back in range(1, 12):
+            run = now - dt.timedelta(hours=back)
+            if len(hourly) < 2 and get(self.url(run, 21, True), text=True): hourly.append(run)
+            if ext is None and run.hour % 6 == 3 and get(self.url(run, 51, True), text=True): ext = run
+            if len(hourly) >= 2 and ext: break
+        out = [(r, list(range(0, 22)), r.strftime('%Y%m%d%H')) for r in hourly if r != ext]
+        if ext: out.append((ext, list(range(0, 52)), ext.strftime('%Y%m%d%H') + 'x'))
+        return out
+
+class GEFS(Model):
+    key, name, res, attrib, regrid, group = 'gefs', 'GEFS mean', '50 km · average of 31 GFS runs · to 16 days', 'NOAA/NCEP Global Ensemble Forecast System', True, 'ens'
+    B = 'https://noaa-gefs-pds.s3.amazonaws.com'
+    fields = {'t2m': fld('t2m', match=':TMP:2 m above ground:'), 'tcdc': fld('tcdc', match=':TCDC:entire atmosphere:', any=True), 'apcp': fld('apcp', var='APCP', sum=True),
+              'snow10': fld('snow10'), 'snowk': fld('snowk')}
+    ov = {'mslp': ':PRMSL:mean sea level:', 'u': ':UGRD:10 m above ground:', 'v': ':VGRD:10 m above ground:'}
+    HOURS = list(range(0, 241, 3)) + list(range(246, 385, 6))
+    def url(self, run, fh, idx=False):
+        h = run.strftime('%H'); return '%s/gefs.%s/%s/atmos/pgrb2ap5/geavg.t%sz.pgrb2a.0p50.f%03d%s' % (self.B, run.strftime('%Y%m%d'), h, h, fh, '.idx' if idx else '')
+    def wanted(self, now):
+        for back in range(4, 36):
+            run = now - dt.timedelta(hours=back)
+            if run.hour % 6 == 0 and get(self.url(run, 384, True), text=True): return [(run, self.HOURS, run.strftime('%Y%m%d%H'))]
+        return []
+
 class ECMWF(Model):
     threads = 4
-    key, name, res, attrib, regrid = 'ecmwf', 'ECMWF', '25 km · every 3 h to 6 days, then 6 h', 'ECMWF open data (CC BY 4.0)', True
+    key, name, res, attrib, regrid, group = 'ecmwf', 'ECMWF', '25 km · every 3 h to 6 days, then 6 h to 15 days', 'ECMWF open data (CC BY 4.0)', True, 'global'
+    path = 'ifs'
     B = 'https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com'
-    fields = {'t2m': fld('t2m', param='2t'), 'dpt': fld('dpt', param='2d'), 'gust': fld('gust', param='10fg', first=3), 'tcdc': fld('tcdc', param='tcc'),
-              'cape': fld('cape', name='Instability (most unstable CAPE)', param='mucape'), 'apcp': fld('apcp', param='tp', conv=lambda v: v * 39.3701, first=3)}
+    fields = {'ptype': fld('ptype', ec=True), 't2m': fld('t2m', param='2t'), 'dpt': fld('dpt', param='2d'), 'gust': fld('gust', param='10fg', first=3), 'tcdc': fld('tcdc', param='tcc'),
+              'cape': fld('cape', name='Instability (most unstable CAPE)', param='mucape'), 'apcp': fld('apcp', param='tp', conv=lambda v: v * 39.3701, first=3, acc=True),
+              'snow10': fld('snow10', first=3), 'snowk': fld('snowk', first=3)}
     ov = {'mslp': 'msl', 'u': '10u', 'v': '10v'}
-    HOURS = list(range(0, 145, 3)) + list(range(150, 169, 6))
+    HOURS = list(range(0, 145, 3)) + list(range(150, 361, 6))
     def url(self, run, fh, idx=False):
         d, h = run.strftime('%Y%m%d'), run.strftime('%H')
-        return '%s/%s/%sz/ifs/0p25/oper/%s%s0000-%dh-oper-fc.%s' % (self.B, d, h, d, h, fh, 'index' if idx else 'grib2')
+        return '%s/%s/%sz/%s/0p25/oper/%s%s0000-%dh-oper-fc.%s' % (self.B, d, h, self.path, d, h, fh, 'index' if idx else 'grib2')
     def wanted(self, now):
         out = []
         for back in range(5, 40):
             run = now - dt.timedelta(hours=back)
-            if run.hour % 12 == 0 and get(self.url(run, 168, True), text=True): out.append((run, self.HOURS, run.strftime('%Y%m%d%H')))
+            if run.hour % 12 == 0 and get(self.url(run, self.HOURS[-1], True), text=True): out.append((run, self.HOURS, run.strftime('%Y%m%d%H')))
             if len(out) >= 2: break
         return out
     def locate(self, run, fh):
@@ -336,12 +448,128 @@ class ECMWF(Model):
             try: j = json.loads(line)
             except Exception: continue
             if j.get('levtype') == 'sfc' and j.get('param') not in rows: rows[j['param']] = (j['_offset'], j['_offset'] + j['_length'] - 1)
+            if j.get('levtype') == 'pl' and j.get('param') == 't' and str(j.get('levelist')) in {str(p) for p in KLEV}: rows['pl.t%s' % j['levelist']] = (j['_offset'], j['_offset'] + j['_length'] - 1)
         got = {}
+        if fh >= 3 or fh in self.show:
+            if 'ptype' in rows: got['ecptype'] = ('one', rows['ptype'])
+            if 'tprate' in rows and fh in self.show: got['ecrate'] = ('one', rows['tprate'])
+            if '2t' in rows: got['lazy.t2'] = ('one', rows['2t'])
+            if 'sp' in rows: got['lazy.psfc'] = ('one', rows['sp'])
+            for p in KLEV:
+                if 'pl.t%d' % p in rows: got['lazy.t%d' % p] = ('one', rows['pl.t%d' % p])
         for k, f in self.fields.items():
             if (f.get('first') is not None and fh < f['first']) or fh not in self.show: continue
-            if f['param'] in rows: got[k] = ('one', rows[f['param']])
+            if f.get('param') in rows: got[k] = ('one', rows[f['param']])
         for p, m in self.ov.items():
             if m in rows: got['ov.' + p] = ('one', rows[m])
+        return got
+
+
+class AIFS(ECMWF):
+    key, name, res, attrib, group, path = 'aifs', 'ECMWF-AIFS', '25 km · AI model · every 6 h to 15 days', 'ECMWF AIFS open data (CC BY 4.0)', 'global', 'aifs-single'
+    fields = {'t2m': fld('t2m', param='2t'), 'dpt': fld('dpt', param='2d'), 'tcdc': fld('tcdc', param='tcc'), 'apcp': fld('apcp', param='tp', conv=lambda v: v * 39.3701, first=6, acc=True),
+              'snow': fld('snow', name='Snowfall (model, 10:1)', param='sf', conv=lambda v: v * 393.701, first=6, swe10=True), 'snow10': fld('snow10', first=6), 'snowk': fld('snowk', first=6)}
+    HOURS = list(range(0, 361, 6))
+
+class MSC(Model):
+    """Environment and Climate Change Canada models from the MSC Datamart: one GRIB2 file per field and hour."""
+    regrid, threads, group = True, 8, 'regional'
+    DD = 'https://dd.weather.gc.ca'
+    base = {}
+    def fname(self, run, fh, var):
+        prod = self.prod
+        if var.startswith('WEonG:'): prod, var = self.prod + '-WEonG', var[6:]
+        return '%sT%sZ_MSC_%s_%s_%s_PT%03dH.grib2' % (run.strftime('%Y%m%d'), run.strftime('%H'), prod, var, self.gridname, fh)
+    def url_of(self, run, fh, var):
+        b = self.base.get(run, '%s/today/%s' % (self.DD, self.path))
+        return '%s/%s/%03d/%s' % (b, run.strftime('%H'), fh, self.fname(run, fh, var))
+    def find_base(self, run):
+        for b in ('%s/today/%s' % (self.DD, self.path), '%s/%s/WXO-DD/%s' % (self.DD, run.strftime('%Y%m%d'), self.path)):
+            self.base[run] = b
+            if get(self.url_of(run, self.last, self.v['t2m']), rng=(0, 100)): return True
+        return False
+    def wanted(self, now):
+        for back in range(3, 30):
+            run = now - dt.timedelta(hours=back)
+            if run.hour % self.every == 0 and self.find_base(run): return [(run, self.HOURS, run.strftime('%Y%m%d%H'))]
+        log(self.name, 'nothing found, tried', self.url_of(now - dt.timedelta(hours=12 - (now.hour % 12)), self.last, self.v['t2m']))
+        return []
+    def locate(self, run, fh):
+        got = {}
+        for k, f in self.fields.items():
+            if (f.get('first') is not None and fh < f['first']): continue
+            if k in self.v: got[k] = ('url', self.url_of(run, fh, self.v[k]))
+        if fh >= 1 or fh in self.show:
+            for k, var in self.acc.items(): got['acc.' + k] = ('url', self.url_of(run, fh, var))
+            for lev in KLEV:
+                if self.tlev: got['lazy.t%d' % lev] = ('url', self.url_of(run, fh, self.tlev % lev))
+            if self.v.get('psfc'): got['lazy.psfc'] = ('url', self.url_of(run, fh, self.v['psfc']))
+            got['lazy.t2'] = ('url', self.url_of(run, fh, self.v['t2m']))
+        if fh in self.show:
+            for p, var in self.ovv.items(): got['ov.' + p] = ('url', self.url_of(run, fh, var))
+        return got
+
+GEM_FIELDS = {'ptype': fld('ptype'), 't2m': fld('t2m'), 'dpt': fld('dpt'), 'gust': fld('gust'), 'tcdc': fld('tcdc'), 'cape': fld('cape'), 'apcp': fld('apcp', first=1),
+              'snow10': fld('snow10'), 'snowk': fld('snowk')}
+class GDPS(MSC):
+    key, name, res, attrib, group = 'gdps', 'GDPS', '15 km · Canadian global · every 3 h to 10 days', 'Environment and Climate Change Canada (GDPS)', 'global'
+    path, prod, gridname, every, last = 'model_gdps/15km', 'GDPS', 'LatLon0.15', 12, 240
+    HOURS = list(range(0, 241, 3)); fields = dict(GEM_FIELDS, apcp=fld('apcp', first=3))
+    v = {'t2m': 'AirTemp_AGL-2m', 'dpt': 'DewPoint_AGL-2m', 'gust': 'WindGust_AGL-10m', 'tcdc': 'TotalCloudCover_Sfc', 'cape': 'CAPE_Sfc', 'apcp': 'Precip-Accum_Sfc', 'psfc': 'Pressure_Sfc'}
+    acc = {'snow': 'Snow-Accum_Sfc', 'rain': 'Rain-Accum_Sfc', 'frz': 'FreezingRain-Accum_Sfc', 'sleet': 'IcePellets-Accum_Sfc'}
+    tlev = 'AirTemp_IsbL-%04d'; ovv = {'mslp': 'Pressure_MSL', 'u': 'WindU_AGL-10m', 'v': 'WindV_AGL-10m'}
+class RDPS(MSC):
+    key, name, res, attrib = 'rdps', 'RDPS', '10 km · Canadian regional · to 3½ days', 'Environment and Climate Change Canada (RDPS)'
+    path, prod, gridname, every, last, target = 'model_rdps/10km', 'RDPS', 'RLatLon0.09', 6, 84, FW6
+    HOURS = list(range(0, 49)) + list(range(51, 85, 3)); fields = GEM_FIELDS
+    v = GDPS.v; acc = GDPS.acc; tlev = GDPS.tlev; ovv = {'mslp': 'Pressure_MSL'}
+class HRDPS(MSC):
+    key, name, res, attrib, group = 'hrdps', 'HRDPS', '2.5 km · Canadian high resolution · to 48 h (southern Canada and the northern and central US)', 'Environment and Climate Change Canada (HRDPS)', 'hires'
+    path, prod, gridname, every, last, target = 'model_hrdps/continental/2.5km', 'HRDPS', 'RLatLon0.0225', 6, 48, FW3
+    HOURS = list(range(0, 49)); fields = GEM_FIELDS
+    v = {'t2m': 'TMP_AGL-2m', 'dpt': 'DPT_AGL-2m', 'gust': 'GUST_AGL-10m', 'tcdc': 'TCDC_Sfc', 'cape': 'CAPE_Sfc', 'apcp': 'APCP_Sfc', 'psfc': 'PRES_Sfc'}
+    acc = {'snow': 'WEonG:WEASN_Sfc', 'rain': 'WEonG:WEARN_Sfc', 'frz': 'WEonG:WEAFR_Sfc', 'sleet': 'WEonG:WEAPE_Sfc'}
+    tlev = 'TMP_ISBL_%04d'; ovv = {'mslp': 'PRMSL_MSL'}
+
+class UKMET(Model):
+    """Met Office global model (NetCDF, one file per field and step) from its AWS open data."""
+    key, name, res, attrib, regrid, nc, threads, group = 'ukmet', 'UKMET', '10 km · Met Office global · every 3 h to 3 days, then 6 h to 7 days', 'Met Office global model (open data)', True, True, 6, 'global'
+    B = 'https://met-office-atmospheric-model-data.s3.eu-west-2.amazonaws.com'
+    fields = {'ptype': fld('ptype'), 't2m': fld('t2m'), 'dpt': fld('dpt'), 'gust': fld('gust'), 'tcdc': fld('tcdc'), 'cape': fld('cape'), 'apcp': fld('apcp', conv=lambda v: v / 25.4, first=1, stepacc=True), 'snow10': fld('snow10')}
+    v = {'t2m': 'temperature_at_screen_level', 'dpt': 'temperature_of_dew_point_at_screen_level', 'gust': 'wind_gust_at_10m', 'tcdc': 'cloud_amount_of_total_cloud', 'cape': 'CAPE_surface'}
+    files = {}
+    def run_id(self, run): return run.strftime('%Y%m%dT%H%MZ')
+    def listing(self, run):
+        rid = self.run_id(run)
+        if rid in self.files: return self.files[rid]
+        keys, tok = [], None
+        for _ in range(40):
+            u = self.B + '/?list-type=2&max-keys=1000&prefix=global-deterministic-10km/%s/' % rid + ('&continuation-token=' + urllib.request.quote(tok, safe='') if tok else '')
+            x = get(u, text=True) or ''; keys += re.findall(r'<Key>([^<]+)</Key>', x); m = re.search(r'<NextContinuationToken>([^<]+)</NextContinuationToken>', x)
+            if not m: break
+            tok = m.group(1)
+        self.files[rid] = {k.rsplit('/', 1)[-1] for k in keys}; return self.files[rid]
+    def fn(self, run, fh, var): rid = self.run_id(run); return '%s-PT%04dH00M-%s.nc' % (rid, fh, var)
+    def url_of(self, run, fh, var): return '%s/global-deterministic-10km/%s/%s' % (self.B, self.run_id(run), self.fn(run, fh, var))
+    def wanted(self, now):
+        for back in range(4, 40):
+            run = now - dt.timedelta(hours=back)
+            if run.hour % 12: continue
+            have = self.listing(run)
+            steps = sorted({int(m) for m in (re.search(r'-PT(\d{4})H00M-', f).group(1) for f in have if re.search(r'-PT(\d{4})H00M-', f))})
+            if steps and steps[-1] >= 144:
+                hrs = [h for h in steps if (h <= 72 and h % 3 == 0) or (h > 72 and h % 6 == 0)]
+                self.gap = {h: h - p for p, h in zip(hrs, hrs[1:])}; return [(run, hrs, run.strftime('%Y%m%d%H'))]
+        return []
+    def locate(self, run, fh):
+        have = self.listing(run); got = {}
+        def add(k, var):
+            if self.fn(run, fh, var) in have: got[k] = ('url', self.url_of(run, fh, var))
+        for k, var in self.v.items(): add(k, var)
+        g = self.gap.get(fh)
+        if g: add('apcp', 'precipitation_accumulation-PT%02dH' % g)
+        add('rate.snow', 'snowfall_rate'); add('rate.all', 'precipitation_rate')
+        if fh in self.show: add('ov.mslp', 'pressure_at_mean_sea_level')
         return got
 
 # ---------------------------------------------------------------- drawing helpers
@@ -368,14 +596,23 @@ def box(a, k):
 def overlay(mslp, u, v, dx):
     out = {}
     if mslp is not None and contourpy is not None:
-        s = max(1, int(round(12000 / dx))); p = box(np.nan_to_num(mslp[::s, ::s] / 100.0, nan=1013.0), 3)
+        s = max(1, int(round(12000 / dx))); raw = mslp[::s, ::s] / 100.0; bad = ~np.isfinite(raw)
+        p = box(np.where(bad, np.nanmean(raw) if np.isfinite(raw).any() else 1013.0, raw), 3)
+        if bad.any(): bad = box(bad.astype('float32'), 5) > 0  # stay away from the edge of a model that does not cover the whole map
         gen = contourpy.contour_generator(z=p); lines = []
         lo, hi = int(np.nanmin(p) // 4 * 4), int(np.nanmax(p) // 4 * 4 + 4)
         for lev in range(lo, hi + 1, 4):
-            for seg in gen.lines(lev):
-                if len(seg) < 6: continue
-                seg = seg[::2] if len(seg) > 40 else seg
-                lines.append([lev, [round(float(c) * s, 1) for xy in seg for c in xy]])
+            for seg0 in gen.lines(lev):
+                pieces, cur = [], []
+                for xy in seg0:
+                    if bad.any() and bad[min(bad.shape[0] - 1, int(round(xy[1]))), min(bad.shape[1] - 1, int(round(xy[0])))]:
+                        if cur: pieces.append(cur); cur = []
+                    else: cur.append(xy)
+                if cur: pieces.append(cur)
+                for seg in pieces:
+                    if len(seg) < 6: continue
+                    seg = seg[::2] if len(seg) > 40 else seg
+                    lines.append([lev, [round(float(c) * s, 1) for xy in seg for c in xy]])
         out['p'] = lines
     if u is not None and v is not None:
         s = max(1, int(round(50000 / dx))); uu = np.nan_to_num(u[::s, ::s] * 1.94384); vv = np.nan_to_num(v[::s, ::s] * 1.94384)
@@ -383,7 +620,7 @@ def overlay(mslp, u, v, dx):
     return out
 
 POINTS = json.load(open(os.path.join(HERE, 'points.json')))
-PT_KEYS = ['t2m', 'dpt', 'gust', 'apcp', 'snow', 'tcdc', 'cape', 'ptype', 'wind']
+PT_KEYS = ['t2m', 'dpt', 'gust', 'apcp', 'snow', 'snow10', 'snowk', 'tcdc', 'cape', 'ptype', 'wind']
 def point_ix(grid):
     lat = np.array([p[1] for p in POINTS]); lon = np.array([p[2] for p in POINTS])
     i, j = grid_index(grid, lat, lon); i = np.round(i).astype(int); j = np.round(j).astype(int)
@@ -399,14 +636,18 @@ def make_run(M, run, hours, base):
     series = {k: {} for k in PT_KEYS}
     def job(fh):
         loc = M.locate(run, fh)
-        if loc is None: log(M.name, 'no index for hour', fh); return fh, {}
-        return fh, M.fetch(run, fh, loc)
-    def decode(data):
-        g = pygrib.fromstring(data)
+        if loc is None: log(M.name, 'no index for hour', fh); return fh, {}, {}
+        return fh, M.fetch(run, fh, loc), loc
+    snowf = [k for k, f in M.fields.items() if f.get('kind') == 'snowacc']; snow_tot = {}; ap_prev = [None]; acc_prev = {}; step_tot = [0.0]; sw_prev = [None]; prev_fh = [None]
+    def decode(data, near=False):
+        if getattr(M, 'nc', False): vals, la, lo = nc_values(data); g = None
+        else: g = pygrib.fromstring(data); vals = g.values; la = lo = None
         if M.regrid:
-            if rg[0] is None: rg[0] = Regrid(g)
-            if not grid: grid.update(FW12)
-            return rg[0](g.values), g
+            if rg[0] is None:
+                if la is None: la, lo = g.latlons()
+                rg[0] = Regrid(la, lo, getattr(M, 'target', FW12))
+            if not grid: grid.update(rg[0].T)
+            return (rg[0].nearest(vals) if near else rg[0](vals)), g
         if not grid:
             gt = str(g['gridType']) if g.valid_key('gridType') else 'lambert'
             if gt != 'lambert': raise RuntimeError('grid type ' + gt + ' is not supported yet')
@@ -416,13 +657,18 @@ def make_run(M, run, hours, base):
     def sample(k, fh, arr):
         if pix[0] is None: pix[0] = point_ix(grid)
         i, j, ok = pix[0]; vals = arr[j, i]
-        rnd = {'apcp': 100, 'snow': 10}.get(k, 1)
+        rnd = {'apcp': 100, 'snow': 10, 'snow10': 10, 'snowk': 10}.get(k, 1)
         series[k][fh] = [None if (not o or not np.isfinite(x)) else int(round(float(x) * rnd)) for x, o in zip(vals, ok)]
     with ThreadPoolExecutor(getattr(M, 'threads', 8)) as ex:
-        for fh, res in ex.map(job, fetch_hours):  # in hour order, so running totals add up
-            parts = {}
+        for fh, res, loc in ex.map(job, fetch_hours):  # in hour order, so running totals add up
+            parts = {}; ap_now = None; t2_now = None; sw_now = None; gap = fh - prev_fh[0] if prev_fh[0] is not None else None; prev_fh[0] = fh
             for key, data in res.items():
-                if key.startswith('ov.') or '.' in key: parts[key] = data; continue
+                if key.startswith('ov.') or '.' in key or key in ('ecptype', 'ecrate'): parts[key] = data; continue
+                if key == 'apcp' and M.fields['apcp'].get('stepacc'):  # an amount for the last step: add it to the running total
+                    v, _ = decode(data); step_tot[0] = step_tot[0] + np.nan_to_num(v, nan=0.0); arr = M.fields['apcp']['conv'](step_tot[0]); ap_now = arr
+                    if fh in M.show: save_idx(to_idx(arr, M.fields['apcp']), M.fields['apcp']['colors'], os.path.join(base, 'apcp', '%02d.png' % fh)); made['apcp'].append(fh); sample('apcp', fh, arr)
+                    continue
+                if key not in M.fields: continue
                 f = M.fields[key]
                 if isinstance(data, list):
                     cum = sums.setdefault(key, {0: None})
@@ -434,14 +680,71 @@ def make_run(M, run, hours, base):
                 else:
                     v, _ = decode(data); arr = f['conv'](v)
                     if key == 'tcdc' and np.nanmax(arr) <= 1.01: arr = arr * 100
+                if key == 'apcp': ap_now = arr
+                if key == 'snow' and f.get('swe10'): sw_now = arr / 10.0
                 if fh not in M.show: continue
                 save_idx(to_idx(arr, f), f['colors'], os.path.join(base, key, '%02d.png' % fh)); made[key].append(fh)
                 if key in PT_KEYS: sample(key, fh, arr)
-            if fh not in M.show: continue
             pt = {}
             for key, data in parts.items():
                 if key.startswith('ptype.'):
                     v, _ = decode(data); pt[key[6:]] = v
+            if 'ecptype' in parts:  # ECMWF gives one type code: 1 rain, 3 freezing rain, 5 snow, 6 wet snow, 7 rain and snow, 8 ice pellets, 12 freezing drizzle
+                code, _ = decode(parts['ecptype'], near=True); code = np.nan_to_num(code)
+                pt['snow'] = np.isin(code, (5, 6)) + 0.5 * (code == 7); pt['rain'] = np.isin(code, (1, 2)) + 0.5 * (code == 7); pt['sleet'] = (code == 8) * 1.0; pt['frz'] = np.isin(code, (3, 4, 12)) * 1.0
+                if 'ecrate' in parts:
+                    rate, _ = decode(parts['ecrate']); mmh = np.nan_to_num(rate) * 3600.0
+                    b = np.digitize(mmh, [0.1, 1.0, 2.5, 5.0, 10.0]); t = np.zeros(code.shape, 'uint8')
+                    t[pt['snow'] >= 0.5] = 1; t[pt['sleet'] > 0] = 2; t[pt['frz'] > 0] = 3
+                    pt['_ecidx'] = np.where((b > 0) & (code > 0), 1 + t * 5 + (b - 1), 0)
+            if any(k.startswith('acc.') for k in parts):  # Canadian models: running totals of rain, snow, freezing rain and ice pellets
+                incs = {}
+                for k2 in ('rain', 'snow', 'sleet', 'frz'):
+                    if 'acc.' + k2 not in parts: continue
+                    v, _ = decode(parts['acc.' + k2]); v = np.nan_to_num(v, nan=0.0); incs[k2] = np.clip(v - acc_prev.get(k2, 0), 0, None); acc_prev[k2] = v
+                if incs:
+                    tot = sum(incs.values()); pos = tot > 0.01
+                    for k2, v in incs.items(): pt[k2] = np.where(pos, v / np.maximum(tot, 1e-6), 0.0)
+                    if 'snow' in incs: pt['_swe'] = incs['snow'] / 25.4
+                    if gap:
+                        b = np.digitize(tot / gap, [0.1, 1.0, 2.5, 5.0, 10.0]); t = np.zeros(tot.shape, 'uint8')
+                        for code, k2 in ((1, 'snow'), (2, 'sleet'), (3, 'frz')):
+                            if k2 in pt: t[pt[k2] >= 0.5] = code
+                        pt['_ecidx'] = np.where(b > 0, 1 + t * 5 + (b - 1), 0)
+            if 'rate.all' in parts:  # Met Office: share of the precipitation rate that is snow
+                ra, _ = decode(parts['rate.all']); ra = np.nan_to_num(ra) * 3600.0
+                rs = decode(parts['rate.snow'])[0] * 3600.0 if 'rate.snow' in parts else np.zeros_like(ra); rs = np.nan_to_num(rs)
+                pt['snow'] = np.where(ra > 0.01, np.clip(rs / np.maximum(ra, 1e-6), 0, 1), 0.0); pt['rain'] = np.where(ra > 0.01, 1 - pt['snow'], 0.0)
+                b = np.digitize(ra, [0.1, 1.0, 2.5, 5.0, 10.0]); pt['_ecidx'] = np.where(b > 0, 1 + (pt['snow'] >= 0.5) * 5 + (b - 1), 0)
+            # snowfall built from each hour's new precipitation
+            if snowf and ap_now is not None:
+                inc = np.clip(ap_now - (ap_prev[0] if ap_prev[0] is not None else 0), 0, None); ap_prev[0] = ap_now
+                frac = snow_frac(pt)
+                if sw_now is not None: swi = np.clip(sw_now - (sw_prev[0] if sw_prev[0] is not None else 0), 0, None); sw_prev[0] = sw_now
+                else: swi = pt.get('_swe')
+                if frac is not None or swi is not None:
+                    sw = swi if swi is not None else inc * frac; ratio = None
+                    if np.any(sw > 0.001) and any(M.fields[k].get('kuchera') for k in snowf):
+                        lz = {k: v for k, v in loc.items() if k.startswith('lazy.')}; got = {}
+                        if lz:  # the column temperatures, fetched side by side
+                            with ThreadPoolExecutor(8) as lex: got = {k: d for k, d in lex.map(lambda kv: (kv[0][5:], M.fetch(run, fh, {kv[0][5:]: kv[1]}).get(kv[0][5:])), lz.items()) if d}
+                        levs = {}; psfc = None; t2k = None
+                        for k2, d2 in got.items():
+                            v2, _ = decode(d2)
+                            if k2 == 'psfc': psfc = v2
+                            elif k2 == 't2': t2k = v2
+                            else: levs[int(k2[1:])] = v2
+                        if t2k is not None or levs: ratio = kuchera_ratio(t2k if t2k is not None else np.full(sw.shape, np.nan, 'float32'), levs, psfc)
+                    for k in snowf:
+                        r = (ratio if ratio is not None else 10.0) if M.fields[k].get('kuchera') else 10.0
+                        snow_tot[k] = snow_tot.get(k, 0) + sw * r
+                        if fh in M.show and (M.fields[k].get('first') is None or fh >= M.fields[k]['first']):
+                            arr = np.asarray(snow_tot[k], dtype='float32') + np.zeros(inc.shape, 'float32')
+                            save_idx(to_idx(arr, M.fields[k]), M.fields[k]['colors'], os.path.join(base, k, '%02d.png' % fh)); made[k].append(fh); sample(k, fh, arr)
+            if fh not in M.show: continue
+            if pt.get('_ecidx') is not None and 'ptype' in M.fields:
+                idx = pt['_ecidx']; save_idx(idx, M.fields['ptype']['colors'], os.path.join(base, 'ptype', '%02d.png' % fh)); made['ptype'].append(fh)
+                sample('ptype', fh, np.where(idx > 0, (idx - 1) // 5 + 1, 0).astype('float32'))
             if pt.get('refc') is not None and 'ptype' in M.fields:
                 idx = ptype_idx(pt); save_idx(idx, M.fields['ptype']['colors'], os.path.join(base, 'ptype', '%02d.png' % fh)); made['ptype'].append(fh)
                 sample('ptype', fh, np.where(idx > 0, (idx - 1) // 5 + 1, 0).astype('float32'))
@@ -463,7 +766,7 @@ def do_model(M, now):
     try: old = json.load(open(os.path.join(root, 'latest.json')))
     except Exception: old = {}
     have = {r['id']: r for r in old.get('runs', [])} if old.get('v') == 2 else {}
-    want = M.wanted(now)
+    want = M.wanted(now)[:int(os.environ.get('MAXRUNS', '99'))]
     if not want: log(M.name, 'no complete run found'); return False
     runs, grid, changed = [], old.get('grid'), False
     for run, hours, rid in want:
@@ -482,12 +785,15 @@ def do_model(M, now):
         if d in M.fields: shutil.rmtree(os.path.join(root, d)); changed = True
     if not changed: return False
     runs.sort(key=lambda r: (r['run'], r['last']), reverse=True)
-    meta = {'v': 2, 'model': M.name, 'res': M.res, 'attrib': M.attrib, 'analysis': bool(getattr(M, 'analysis', False)), 'made': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'grid': grid, 'runs': runs,
+    meta = {'v': 2, 'model': M.name, 'group': getattr(M, 'group', 'global'), 'res': M.res, 'attrib': M.attrib, 'analysis': bool(getattr(M, 'analysis', False)), 'made': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'grid': grid, 'runs': runs,
             'fields': {k: {kk: f[kk] for kk in ('name', 'unit', 'edges', 'colors', 'clear', 'labels', 'groups') if kk in f} for k, f in M.fields.items()}}
     with open(os.path.join(root, 'latest.json'), 'w') as fp: json.dump(meta, fp, separators=(',', ':'))
     return True
 
-MODELS = {'rtma': RTMA, 'hrrr': HRRR, 'rrfs': RRFS, 'nbm': NBM, 'gfs': GFS, 'ecmwf': ECMWF}
+def write_index(out):
+    """models.json: every model that has maps, in display order, with its group."""
+    with open(os.path.join(out, 'models.json'), 'w') as fp: json.dump([{'key': k, 'name': MODELS[k].name, 'res': MODELS[k].res, 'analysis': bool(getattr(MODELS[k], 'analysis', False)), 'group': getattr(MODELS[k], 'group', 'global')} for k in MODELS if os.path.exists(os.path.join(out, k, 'latest.json'))], fp)
+MODELS = {'rtma': RTMA, 'hrrr': HRRR, 'rrfs': RRFS, 'hrdps': HRDPS, 'rap': RAP, 'nbm': NBM, 'rdps': RDPS, 'gfs': GFS, 'ecmwf': ECMWF, 'aifs': AIFS, 'gdps': GDPS, 'ukmet': UKMET, 'gefs': GEFS}
 def main():
     now = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0); changed = False
     only = os.environ.get('MODELS', '').split(',') if os.environ.get('MODELS') else list(MODELS)
@@ -496,7 +802,7 @@ def main():
         except Exception as e:
             import traceback; log(key, 'failed:', repr(e)); log(traceback.format_exc()[-1500:])
     with open(os.path.join(OUT, 'points.json'), 'w') as fp: json.dump(POINTS, fp, separators=(',', ':'))
-    with open(os.path.join(OUT, 'models.json'), 'w') as fp: json.dump([{'key': k, 'name': MODELS[k].name, 'res': MODELS[k].res, 'analysis': bool(getattr(MODELS[k], 'analysis', False))} for k in MODELS if os.path.exists(os.path.join(OUT, k, 'latest.json'))], fp)
+    write_index(OUT)
     if not changed: open(os.path.join(OUT, 'SKIP'), 'w').close(); log('Nothing new')
     return 0
 

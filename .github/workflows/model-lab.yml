@@ -18,7 +18,7 @@ concurrency:
 jobs:
   hrrr:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,9 +31,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install tools
-        run: pip install --quiet pygrib numpy pillow contourpy
+        run: pip install --quiet pygrib numpy pillow contourpy scipy netCDF4
       - name: Make HRRR and NBM maps
-        run: python3 src/tools/models/probe.py; exit 1
+        run: python3 src/tools/models/probe.py || true; rm -rf out/*; MODELS=rap,gefs,aifs,gdps,rdps,hrdps,ukmet MAXRUNS=1 timeout 50m python3 src/tools/models/modellab.py out; tail -60 out/log.txt; du -sh out/* | sort -h
       - name: Publish to the models branch
         run: |
           cd out
