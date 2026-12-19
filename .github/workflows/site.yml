@@ -1,8 +1,9 @@
 name: Publish website and Model Lab maps
 
-# Publishes firstwarnwx.com from the main branch, together with fresh HRRR and NBM
-# map frames. The frames are kept in the Actions cache, never committed, so the
-# repository does not grow. Runs on every push to main, twice an hour, and on demand.
+# Publishes firstwarnwx.com from the main branch together with fresh model maps.
+# Each model is made in its own job, side by side, with its own time limit, so one slow
+# or stuck model can't hold up the others or the website. Maps are kept in the Actions
+# cache, never committed. Runs on every push to main, twice an hour, and on demand.
 on:
   push:
     branches: [main]
@@ -21,47 +22,84 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  maps:
+    name: Maps (${{ matrix.model }})
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [rtma, hrrr, rrfs, hrdps, rap, nbm, rdps, gfs, ecmwf, aifs, gdps, icon, ukmet, gefs]
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/models
       - name: Bring back the maps made last time
         uses: actions/cache/restore@v4
         with:
-          path: models-data
-          key: models-${{ github.run_id }}
-          restore-keys: models-
+          path: out
+          key: maps-${{ matrix.model }}-${{ github.run_id }}
+          restore-keys: maps-${{ matrix.model }}-
       - name: Decide whether to make new maps
         id: need
         run: |
-          if [ "${{ github.event_name }}" != "push" ] || [ ! -f models-data/hrrr/latest.json ]; then echo "make=yes" >> "$GITHUB_OUTPUT"; else echo "make=no" >> "$GITHUB_OUTPUT"; fi
+          if [ "${{ github.event_name }}" != "push" ] || [ ! -f "out/${{ matrix.model }}/latest.json" ]; then echo "make=yes" >> "$GITHUB_OUTPUT"; else echo "make=no" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v5
         if: steps.need.outputs.make == 'yes'
         with:
           python-version: '3.12'
-      - name: Make HRRR and NBM maps
+      - name: Make the maps
         if: steps.need.outputs.make == 'yes'
         run: |
-          pip install --quiet pygrib numpy pillow contourpy
-          mkdir -p models-data && rm -f models-data/SKIP
-          python3 tools/models/modellab.py models-data || true
-          if [ -f models-data/SKIP ]; then echo "changed=no" >> "$GITHUB_ENV"; else echo "changed=yes" >> "$GITHUB_ENV"; fi
+          pip install --quiet pygrib numpy pillow contourpy scipy netCDF4
+          mkdir -p out && rm -f out/SKIP
+          MODELS=${{ matrix.model }} timeout 45m python3 tools/models/modellab.py out || true
+          tail -5 out/log.txt || true
+          if [ -f out/SKIP ]; then echo "changed=no" >> "$GITHUB_ENV"; else echo "changed=yes" >> "$GITHUB_ENV"; fi
+          du -sh "out/${{ matrix.model }}" || true
       - name: Keep the new maps for next time
-        if: env.changed == 'yes'
+        if: env.changed == 'yes' && hashFiles(format('out/{0}/latest.json', matrix.model)) != ''
         uses: actions/cache/save@v4
         with:
-          path: models-data
-          key: models-${{ github.run_id }}
-      - name: List the newest satellite pictures
-        run: python3 tools/models/satlist.py models-data || true
+          path: out
+          key: maps-${{ matrix.model }}-${{ github.run_id }}
+      - name: Pack the maps
+        id: pack
+        run: if [ -f "out/${{ matrix.model }}/latest.json" ]; then tar -cf maps.tar -C out "${{ matrix.model }}" && echo "ok=yes" >> "$GITHUB_OUTPUT"; fi
+      - name: Hand the maps to the website job
+        if: steps.pack.outputs.ok == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: maps-${{ matrix.model }}
+          path: maps.tar
+          retention-days: 1
+          compression-level: 0
+  build:
+    needs: maps
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect the maps
+        uses: actions/download-artifact@v4
+        with:
+          pattern: maps-*
+          path: packs
+      - name: List the models and the newest satellite pictures
+        run: |
+          mkdir -p models-data
+          for t in packs/maps-*/maps.tar; do [ -f "$t" ] && tar -xf "$t" -C models-data; done
+          ls models-data
+          python3 tools/models/mkindex.py models-data
+          python3 tools/models/satlist.py models-data || true
       - name: Put the site together
         run: |
           mkdir -p _site
           rsync -a --exclude '.git' --exclude '.github' --exclude 'tools' --exclude 'models-data' --exclude '_site' ./ _site/
-          if [ -d models-data ]; then mkdir -p _site/models-data && rsync -a --exclude SKIP models-data/ _site/models-data/; fi
+          mkdir -p _site/models-data && rsync -a --exclude SKIP models-data/ _site/models-data/
           touch _site/.nojekyll
-          du -sh _site
+          du -sh _site _site/models-data/* | sort -h | tail -20
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

@@ -343,6 +343,9 @@ footer{border-top-color:var(--gold)}
 #cityChart,#cmpChart{display:block;width:100%;margin-top:.6rem;background:#0b2547;border-radius:8px}
 .ctitle{font-family:'Archivo',sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;margin-top:1rem;font-size:1.1rem}
 .lgroups{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.35rem;font-size:.78rem;font-weight:700}
+
+#modelTabs .mgrp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 14px 6px 0;padding:4px 6px 4px 4px;border-radius:10px;background:rgba(255,255,255,.04)}
+#modelTabs .mgrp>b{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9fd0ff;padding:0 4px 0 6px}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,800;1,800;1,900&display=swap" rel="stylesheet">
 </head>
@@ -563,7 +566,8 @@ const mlF = fh => fh < 0 ? (-fh) + 'h ago' : 'F' + String(fh).padStart(2, '0');
 // ---------- First Warn Model Lab page ----------
 const $ = id => document.getElementById(id), cv = $('map'), ctx = cv.getContext('2d'), cv2 = $('map2'), ctx2 = cv2.getContext('2d');
 const S = {model: 'hrrr', field: 'ptype', region: 'moil', runI: 0, hour: 0, speed: 520, ovP: false, ovW: false, cmp: false, model2: 'gfs'};
-const MCOL = {rtma: '#ffffff', hrrr: '#f39a1e', rrfs: '#ff6b5e', nbm: '#9fd0ff', gfs: '#5fcf8a', ecmwf: '#e58ccf'};
+const MCOL = {rtma: '#ffffff', hrrr: '#f39a1e', rrfs: '#ff6b5e', hrdps: '#ffb347', rap: '#ffd23a', nbm: '#9fd0ff', rdps: '#c9a0ff', gfs: '#5fcf8a', ecmwf: '#e58ccf', aifs: '#ff9fd6', gdps: '#b48cff', icon: '#ffe08a', ukmet: '#7fe0d0', gefs: '#a8f0a0'};
+const MGROUPS = [['analysis', 'Right now'], ['hires', 'High resolution'], ['regional', 'Regional'], ['global', 'Global'], ['ens', 'Ensemble average']];
 const metas = {}, imgs = {}, ovs = {}, ptsCache = {}; let MODELS = [], meta = null, playing = null, P = null, W = 0, H = 0, pick = null, POINTS = null;
 const RUN = () => meta.runs[S.runI];
 const hoursFor = (f, m = meta, r = RUN()) => (m && r && r.hours[f]) || [];
@@ -653,9 +657,10 @@ function chips() {
   document.querySelectorAll('#fieldChips button').forEach(b => b.addEventListener('click', () => { S.field = b.dataset.f; pick = null; update(); }));
 }
 function tabs() {
-  $('modelTabs').innerHTML = MODELS.map(m => `<button type="button" role="tab" data-m="${m.key}" aria-selected="${m.key === S.model}">${esc(m.name)} <small>${esc(m.res.split(' · ')[0])}</small></button>`).join('');
+  const tab = m => `<button type="button" role="tab" data-m="${m.key}" aria-selected="${m.key === S.model}">${esc(m.name)} <small>${esc(m.res.split(' · ')[0])}</small></button>`;
+  $('modelTabs').innerHTML = MGROUPS.map(([g, label]) => { const ms = MODELS.filter(m => (m.group || (m.analysis ? 'analysis' : 'global')) === g); return ms.length ? `<span class="mgrp"><b>${esc(label)}</b>${ms.map(tab).join('')}</span>` : ''; }).join('') + MODELS.filter(m => m.group && !MGROUPS.some(g => g[0] === m.group)).map(tab).join('');
   document.querySelectorAll('#modelTabs button').forEach(b => b.addEventListener('click', () => { if (b.dataset.m !== S.model) { S.runI = 0; setModel(b.dataset.m); } }));
-  $('cmpModel').innerHTML = MODELS.map(m => `<option value="${m.key}">${esc(m.name)}</option>`).join(''); $('cmpModel').value = S.model2;
+  $('cmpModel').innerHTML = MGROUPS.map(([g, label]) => { const ms = MODELS.filter(m => (m.group || (m.analysis ? 'analysis' : 'global')) === g); return ms.length ? `<optgroup label="${esc(label)}">${ms.map(m => `<option value="${m.key}">${esc(m.name)}</option>`).join('')}</optgroup>` : ''; }).join(''); $('cmpModel').value = S.model2;
 }
 function update(full) {
   if (!meta.fields[S.field] || !meta.runs.some(r => (r.hours[S.field] || []).length)) S.field = Object.keys(meta.fields).find(k => meta.runs.some(r => (r.hours[k] || []).length));
