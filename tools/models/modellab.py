@@ -571,7 +571,11 @@ class UKMET(Model):
             if self.fn(run, fh, var) in have: got[k] = ('url', self.url_of(run, fh, var))
         for k, var in self.v.items(): add(k, var)
         g = self.gap.get(fh)
-        if g: add('apcp', 'precipitation_accumulation-PT%02dH' % g)
+        if g:
+            add('apcp', 'precipitation_accumulation-PT%02dH' % g)
+            if 'apcp' not in got:  # early hours only have 1-hour amounts: add them up
+                fs = [(h, self.fn(run, h, 'precipitation_accumulation-PT01H')) for h in range(fh - g + 1, fh + 1)]
+                if all(f in have for _, f in fs): got['apcp'] = ('urls', [self.url_of(run, h, 'precipitation_accumulation-PT01H') for h, _ in fs])
         add('rate.snow', 'snowfall_rate'); add('rate.all', 'precipitation_rate')
         if fh in self.show: add('ov.mslp', 'pressure_at_mean_sea_level')
         return got
@@ -705,7 +709,7 @@ def make_run(M, run, hours, base):
             for key, data in res.items():
                 if key.startswith('ov.') or '.' in key or key in ('ecptype', 'ecrate'): parts[key] = data; continue
                 if key == 'apcp' and M.fields['apcp'].get('stepacc'):  # an amount for the last step: add it to the running total
-                    v, _ = decode(data); step_tot[0] = step_tot[0] + np.nan_to_num(v, nan=0.0); arr = M.fields['apcp']['conv'](step_tot[0]); ap_now = arr
+                    v = sum(np.nan_to_num(decode(x)[0], nan=0.0) for x in data) if isinstance(data, list) else np.nan_to_num(decode(data)[0], nan=0.0); step_tot[0] = step_tot[0] + v; arr = M.fields['apcp']['conv'](step_tot[0]); ap_now = arr
                     if fh in M.show: save_idx(to_idx(arr, M.fields['apcp']), M.fields['apcp']['colors'], os.path.join(base, 'apcp', '%02d.png' % fh)); made['apcp'].append(fh); sample('apcp', fh, arr)
                     continue
                 if key not in M.fields: continue
