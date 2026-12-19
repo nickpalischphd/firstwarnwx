@@ -34,7 +34,7 @@ header.hero:after{content:"";position:absolute;right:-60px;top:-40px;width:420px
 .kick{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-light);font-size:.85rem}
 h1{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1;text-transform:uppercase;margin:.2rem 0 .4rem}
 .lede{color:#e6efff;max-width:760px;font-size:1.05rem}
-.tabs{display:flex;gap:.35rem;overflow-x:auto;margin-top:1.4rem;padding-bottom:0;scrollbar-width:thin}
+.tabs{display:flex;flex-wrap:wrap;gap:.35rem;overflow-x:auto;margin-top:1.4rem;padding-bottom:0;scrollbar-width:thin}
 .tabs button{flex:0 0 auto;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-style:italic;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;background:rgba(4,31,71,.55);color:#fff;border:0;border-radius:8px 8px 0 0;padding:.75rem 1rem;min-height:48px;cursor:pointer;white-space:nowrap}
 .tabs button:hover{background:rgba(4,31,71,.8)}
 .tabs button[aria-selected=true]{background:var(--dark-blue);color:var(--gold-light);box-shadow:inset 0 3px 0 var(--gold)}
@@ -161,12 +161,19 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
     <div class="tabs" role="tablist" aria-label="Forecast Center sections">
       <button role="tab" id="t-days" aria-controls="days" aria-selected="true">10 Day</button>
       <button role="tab" id="t-maps" aria-controls="maps" aria-selected="false" tabindex="-1">Weather Maps</button>
+      <button role="tab" id="t-alerts" aria-controls="alerts" aria-selected="false" tabindex="-1">Alerts</button>
+      <button role="tab" id="t-severe" aria-controls="severe" aria-selected="false" tabindex="-1">Severe Weather</button>
+      <button role="tab" id="t-rainsnow" aria-controls="rainsnow" aria-selected="false" tabindex="-1">Rain &amp; Snow</button>
       <button role="tab" id="t-snowday" aria-controls="snowday" aria-selected="false" tabindex="-1">Snow Day</button>
       <button role="tab" id="t-allergy" aria-controls="allergy" aria-selected="false" tabindex="-1">Allergy &amp; Air</button>
+      <button role="tab" id="t-uv" aria-controls="uv" aria-selected="false" tabindex="-1">UV Index</button>
       <button role="tab" id="t-lakes" aria-controls="lakes" aria-selected="false" tabindex="-1">Lakes &amp; Rivers</button>
       <button role="tab" id="t-activities" aria-controls="activities" aria-selected="false" tabindex="-1">Activities</button>
       <button role="tab" id="t-balloon" aria-controls="balloon" aria-selected="false" tabindex="-1">Hot Air Balloons</button>
-      <button role="tab" id="t-aviation" aria-controls="aviation" aria-selected="false" tabindex="-1">Aviation</button>
+      <button role="tab" id="t-aviation" aria-controls="aviation" aria-selected="false" tabindex="-1">Aviation &amp; Travel</button>
+      <button role="tab" id="t-almanac" aria-controls="almanac" aria-selected="false" tabindex="-1">Almanac</button>
+      <button role="tab" id="t-climate" aria-controls="climate" aria-selected="false" tabindex="-1">Climate</button>
+      <button role="tab" id="t-sky" aria-controls="sky" aria-selected="false" tabindex="-1">Night Sky</button>
       <button role="tab" id="t-space" aria-controls="space" aria-selected="false" tabindex="-1">Space Weather</button>
     </div>
   </div>
@@ -177,6 +184,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
   <h2>Your <span>10 Day</span> Forecast</h2>
   <p class="sub">Dr. Nick's forecast for today, tonight, tomorrow and the days ahead.</p>
   <div class="posted" id="p-days" hidden></div>
+  <div class="posted" id="p-days2" hidden></div>
   <div class="card" id="narrBox" hidden style="margin-bottom:1.2rem"><h3>Dr. Nick's Forecast</h3><p class="narr" id="narr"></p></div>
   <div id="dOut" aria-live="polite"></div>
 </section>
@@ -185,6 +193,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
   <h2>Weather <span>Maps</span></h2>
   <p class="sub">Dr. Nick's maps of the highs, lows and fronts for the days ahead. Tap a map to make it bigger.</p>
   <div class="posted" id="p-map" hidden></div>
+  <div class="posted" id="p-map2" hidden></div>
   <p class="status" id="mapNone" hidden>Dr. Nick's weather maps will show here when he posts them.</p>
   <div class="legend" aria-label="Map key">
     <span><svg width="46" height="16" aria-hidden="true"><path d="M2 12H44" stroke="#1d4ed8" stroke-width="3"/><path d="M8 12l5-8 5 8zM24 12l5-8 5 8z" fill="#1d4ed8"/></svg>Cold front</span>
@@ -205,7 +214,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
   <form class="row" id="sdAddF" role="search"><label class="pick" for="sdFind">Your town</label><input type="search" id="sdFind" placeholder="Any town in Missouri or Illinois" aria-describedby="sdMsg" autocomplete="off" style="min-width:16rem"><button type="submit" class="chip" style="background:var(--gold);color:#062a5c">Add town</button><span id="sdMsg" class="note" role="status" style="margin:0"></span></form>
   <div class="row"><span id="sdArea" role="group" aria-label="Pick an area" style="display:flex;flex-wrap:wrap;gap:.4rem"><button type="button" class="chip" data-sda="all" aria-pressed="true">All</button><button type="button" class="chip" data-sda="metro" aria-pressed="false">St. Louis metro</button><button type="button" class="chip" data-sda="MO" aria-pressed="false">Missouri</button><button type="button" class="chip" data-sda="IL" aria-pressed="false">Illinois</button></span><label class="pick" for="sdSort">Sort <select id="sdSort"><option value="chance">Highest chance first</option><option value="name">A to Z</option></select></label><button type="button" class="chip" id="sdMore" aria-pressed="false">Show all towns</button></div>
   <div class="grid g3" id="sdOut" aria-live="polite"><p class="status">Checking the snow, ice and wind chill forecast…</p></div>
-  <p class="note">Built from the National Weather Service snow, ice and wind chill forecasts for the night before and the morning of the next school day. This is a forecast, not a school decision: your district makes the call, so check its website and texts.</p>
+  <p class="note">Built from the latest snow, ice and wind chill forecasts for the night before and the morning of the next school day. This is a forecast, not a school decision: your district makes the call, so check its website and texts.</p>
 </section>
 
 <section class="tab" id="allergy" role="tabpanel" aria-labelledby="t-allergy" hidden>
@@ -229,16 +238,17 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
   <h3 style="margin:1.6rem 0 .6rem">Rivers</h3>
   <div class="row" role="group" aria-label="Show rivers"><button type="button" class="chip" data-rf="all" aria-pressed="true">All gauges</button><button type="button" class="chip" data-rf="flood" aria-pressed="false">Near or in flood</button></div>
   <div class="tbl"><table><thead><tr><th scope="col">River</th><th scope="col">Gauge</th><th scope="col">Now</th><th scope="col">Trend</th><th scope="col">Flood stage</th><th scope="col">Forecast crest</th><th scope="col">Status</th></tr></thead><tbody id="rvOut"><tr><td colspan="7" class="status">Getting river gauges…</td></tr></tbody></table></div>
-  <p class="note">Gauges, flood stages and forecasts: NWS National Water Prediction Service. Lake weather: National Weather Service. Levels are feet above sea level for lakes and feet on the gauge for rivers.</p>
+  <p class="note">Levels are feet above sea level for lakes and feet on the gauge for rivers.</p>
 </section>
 
 <section class="tab" id="activities" role="tabpanel" aria-labelledby="t-activities" hidden>
   <h2>Activities <span>Forecast</span></h2>
   <p class="sub">The best days and times for the things you love to do outside, rated from the hour-by-hour forecast.</p>
   <div class="posted" id="p-activities" hidden></div>
+  <div class="posted" id="p-event" hidden></div>
   <div class="row"><label class="pick" for="aTown">Forecast for <select id="aTown"></select></label></div>
   <div class="tbl"><table class="act"><thead id="aHead"></thead><tbody id="aOut"><tr><td class="status">Rating the week…</td></tr></tbody></table></div>
-  <p class="note">Ratings look at temperature, humidity, wind, rain and storm chances, and sky cover hour by hour from the National Weather Service. The time under each rating is the best window that day.</p>
+  <p class="note">Ratings look at temperature, humidity, wind, rain and storm chances, and sky cover hour by hour. The time under each rating is the best window that day.</p>
 </section>
 
 <section class="tab" id="balloon" role="tabpanel" aria-labelledby="t-balloon" hidden>
@@ -251,12 +261,73 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
 </section>
 
 <section class="tab" id="aviation" role="tabpanel" aria-labelledby="t-aviation" hidden>
-  <h2>Aviation <span>Forecast</span></h2>
+  <h2>Aviation &amp; <span>Travel</span></h2>
   <p class="sub">Current flight conditions at airports across the area, with the latest observation and terminal forecast where one is issued.</p>
   <div class="posted" id="p-aviation" hidden></div>
+  <div class="posted" id="p-travel" hidden></div>
   <div class="legend" style="margin:0 0 1rem"><span><span class="lvl" style="background:#2f9e44">VFR</span> Ceiling over 3,000 ft and visibility over 5 mi</span><span><span class="lvl" style="background:#1565c8">MVFR</span> 1,000–3,000 ft or 3–5 mi</span><span><span class="lvl" style="background:#d62828">IFR</span> 500–999 ft or 1–3 mi</span><span><span class="lvl" style="background:#c026d3">LIFR</span> Under 500 ft or under 1 mi</span></div>
   <div class="grid g3" id="avOut" aria-live="polite"><p class="status">Getting airport conditions…</p></div>
-  <p class="note">Observations (METAR) and terminal forecasts (TAF): National Weather Service. For planning only: always get an official preflight briefing.</p>
+  <p class="note">Observations (METAR) and terminal forecasts (TAF) are the official airport reports. For planning only: always get an official preflight briefing.</p>
+</section>
+
+<section class="tab" id="alerts" role="tabpanel" aria-labelledby="t-alerts" hidden>
+  <h2>Active <span>Alerts</span></h2>
+  <p class="sub" id="alCount" aria-live="polite">Checking for alerts…</p>
+  <div class="row"><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/email-alerts.html">📧 Get alerts by email</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/app.html">📱 Get alerts on your phone</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/fw-alerts.html">🗺️ Alerts map</a></div>
+  <div class="grid g2" id="alOut"></div>
+</section>
+
+<section class="tab" id="severe" role="tabpanel" aria-labelledby="t-severe" hidden>
+  <h2>Severe <span>Weather</span></h2>
+  <p class="sub">Dr. Nick's severe weather outlook, storm potential and safety tips, plus any severe weather alerts in effect.</p>
+  <div class="card" id="svNarrBox" hidden style="margin-bottom:1.2rem"><h3>Dr. Nick's Severe Weather Discussion</h3><p class="narr" id="svNarr"></p></div>
+  <div class="posted" id="p-severe" hidden></div>
+  <p class="status" id="svNone" hidden>No severe weather outlook is posted right now.</p>
+  <h3 style="margin:1rem 0 .6rem">Severe weather alerts now</h3>
+  <div class="grid g2" id="svAlerts"><p class="status">Checking…</p></div>
+</section>
+
+<section class="tab" id="rainsnow" role="tabpanel" aria-labelledby="t-rainsnow" hidden>
+  <h2>Rain &amp; <span>Snow</span></h2>
+  <p class="sub">Dr. Nick's rain and snow maps and storm totals, plus how much is expected in the next 3 days by town.</p>
+  <div class="posted" id="p-rain" hidden></div>
+  <h3 style="margin-bottom:.6rem">Next 3 days</h3>
+  <div class="tbl"><table><thead><tr><th scope="col">Town</th><th scope="col">Rain</th><th scope="col">Snow</th><th scope="col">Ice</th></tr></thead><tbody id="rsOut"><tr><td colspan="4" class="status">Checking…</td></tr></tbody></table></div>
+  <p class="note">Rain includes melted snow. Amounts are forecasts and can change as a storm gets closer.</p>
+</section>
+
+<section class="tab" id="uv" role="tabpanel" aria-labelledby="t-uv" hidden>
+  <h2>UV Index <span>Forecast</span></h2>
+  <p class="sub">How strong the sun is today and the next 3 days, and when to protect your skin.</p>
+  <div class="posted" id="p-uv" hidden></div>
+  <div class="grid g4" id="uvOut"><p class="status">Getting the UV forecast…</p></div>
+  <p class="note">UV forecast from Open-Meteo. 0–2 low, 3–5 moderate, 6–7 high, 8–10 very high, 11+ extreme.</p>
+</section>
+
+<section class="tab" id="almanac" role="tabpanel" aria-labelledby="t-almanac" hidden>
+  <h2>Daily <span>Almanac</span></h2>
+  <p class="sub">Sunrise, sunset, the moon and yesterday's weather, plus Dr. Nick's daily almanac.</p>
+  <div class="posted" id="p-almanac" hidden></div>
+  <div class="grid g2" id="amSun" aria-live="polite"><p class="status">Working out the sun and moon…</p></div>
+  <div class="grid g2" id="amYest" style="margin-top:1rem"></div>
+</section>
+
+<section class="tab" id="climate" role="tabpanel" aria-labelledby="t-climate" hidden>
+  <h2>Climate <span>Outlook</span></h2>
+  <p class="sub">Dr. Nick's look at the weeks and months ahead, and drought across Missouri and Illinois.</p>
+  <div class="posted" id="p-climate" hidden></div>
+  <p class="status" id="clNone" hidden>Dr. Nick's climate outlook will show here when he posts it.</p>
+</section>
+
+<section class="tab" id="sky" role="tabpanel" aria-labelledby="t-sky" hidden>
+  <h2>Night <span>Sky</span></h2>
+  <p class="sub">Which planets you can see tonight, the moon, and the sky events coming up: meteor showers, eclipses, full moons and more.</p>
+  <div class="posted" id="p-sky" hidden></div>
+  <h3 style="margin-bottom:.6rem">Tonight from St. Louis</h3>
+  <div id="skyTonight" aria-live="polite"><p class="status">Working out tonight's sky…</p></div>
+  <h3 style="margin:1.4rem 0 .6rem">Coming up</h3>
+  <div class="tbl"><table><thead><tr><th scope="col">Date</th><th scope="col">Event</th></tr></thead><tbody id="skyEvents"></tbody></table></div>
+  <p class="note">Calculated for St. Louis with the Astronomy Engine library. Meteor shower peaks can shift by a day.</p>
 </section>
 
 <section class="tab" id="space" role="tabpanel" aria-labelledby="t-space" hidden>
@@ -275,6 +346,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
 </div></main>
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Enlarged graphic"><button type="button" id="lbX">Close ✕</button><img id="lbImg" alt=""></div>
 <footer>© First Warn Weather · Dr. Nick Palisch · NWS Weather-Ready Nation Ambassador · <a href="/">firstwarnwx.com</a></footer>
+<script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
 <script>
 (() => {
 'use strict';
@@ -335,7 +407,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lb').h
 document.addEventListener('click', e => { const b = e.target.closest('button[data-src]'); if (b) openLB(b.dataset.src, (b.querySelector('img') || {}).alt); });
 
 // ---------- tabs ----------
-const TABS = ['days', 'maps', 'snowday', 'allergy', 'lakes', 'activities', 'balloon', 'aviation', 'space'];
+const TABS = ['days', 'maps', 'alerts', 'severe', 'rainsnow', 'snowday', 'allergy', 'uv', 'lakes', 'activities', 'balloon', 'aviation', 'almanac', 'climate', 'sky', 'space'];
 const loaded = {};
 function showTab(id, focus) {
   if (!TABS.includes(id)) id = 'days';
@@ -353,6 +425,7 @@ async function loadDays() {
   const fc = await forecastJSON();
   if (fc.narrative && String(fc.narrative).trim()) { $('narr').textContent = String(fc.narrative).replace(/<[^>]*>/g, '').trim(); $('narrBox').hidden = false; }
   await posted('p-days', [['img_24', 'Today\'s forecast'], ['img_10', 'Extended outlook']], 'Dr. Nick\'s latest forecast');
+  posted('p-days2', [['img_headlines', 'Weather headlines'], ['img_hourly', 'Hour by hour'], ['img_timeline', 'Weather timeline'], ['img_story', 'Weather story']], 'More from Dr. Nick');
   // Dr. Nick's day-by-day graphics, labeled with the day they are for
   const now = new Date(), day = n => dayFmt(new Date(now.getTime() + n * 864e5), {weekday: 'long', month: 'short', day: 'numeric'});
   const labels = {img_today: 'Today · ' + day(0), img_tonight: 'Tonight', img_tomorrow: 'Tomorrow · ' + day(1), img_tomnight: 'Tomorrow night', img_day3: 'Day 3 · ' + day(2), img_day4: 'Day 4 · ' + day(3), img_day5: 'Day 5 · ' + day(4), img_day6: 'Day 6 · ' + day(5), img_day7: 'Day 7 · ' + day(6), img_day8: 'Day 8 · ' + day(7), img_day9: 'Day 9 · ' + day(8), img_day10: 'Day 10 · ' + day(9)};
@@ -367,7 +440,8 @@ async function loadMaps() {
   const now = new Date(), day = n => dayFmt(new Date(now.getTime() + n * 864e5), {weekday: 'long', month: 'short', day: 'numeric'});
   const items = [1, 2, 3, 4, 5, 6, 7].map(n => ['img_map' + n, (n === 1 ? 'Today' : n === 2 ? 'Tomorrow' : 'Day ' + n) + ' · ' + day(n - 1)]);
   const have = await posted('p-map', items, 'Dr. Nick\'s weather maps');
-  if (!have.length) $('mapNone').hidden = false;
+  const h2 = await posted('p-map2', [['img_temps', 'Temperature map'], ['img_modelmap', 'Model map']], 'Temperature and model maps');
+  if (!have.length && !h2.length) $('mapNone').hidden = false;
 }
 
 // ================= SNOW DAY =================
@@ -587,6 +661,7 @@ function hourScore(h, o) {
 }
 async function loadActivities() {
   posted('p-activities', [['img_activities', 'Activities Forecast']], 'Dr. Nick\'s Lifestyle Forecast');
+  posted('p-event', [['img_event', 'Special event forecast']], 'Special event forecast');
   townSelect($('aTown'), drawAct); drawAct(savedTown);
 }
 async function drawAct(town) {
@@ -657,6 +732,7 @@ function flightCat(o) {
 }
 async function loadAviation() {
   posted('p-aviation', [['img_aviation', 'Aviation Forecast']], 'Dr. Nick\'s Aviation Forecast');
+  posted('p-travel', [['img_travel', 'Airport delays and travel'], ['img_roads', 'Road conditions']], 'Dr. Nick\'s travel forecast');
   const out = $('avOut'), R = {};
   const paint = () => { out.innerHTML = AIRPORTS.map(([id, nm]) => { const r = R[id];
     if (!r) return `<article class="card"><h3>${esc(nm)}</h3><p class="dt">${id}</p><p class="status">Checking…</p></article>`;
@@ -669,7 +745,7 @@ async function loadAviation() {
   paint();
   await pool(AIRPORTS, 4, async ([id]) => {
     try { const o = (await nws('/stations/' + id + '/observations/latest')).properties; R[id] = {o};
-      try { const l = await nws('/products/types/TAF/locations/' + id.slice(1)); const g = l && l['@graph'] && l['@graph'][0]; if (g && Date.now() - Date.parse(g.issuanceTime) < 9 * 36e5) { const p = await nws('/products/' + g.id); R[id].taf = String(p.productText || '').replace(/\r/g, '').split('\n').filter(x => x.trim()).filter(x => !/^\d{3}\s*$|^FT|^TAF\w*$|^\$\$/.test(x.trim())).join('\n').trim(); } } catch (e) {}
+      try { const l = await getJSON('https://api.weather.gov/products/types/TAF/locations/' + id.slice(1), 2); const g = l && l['@graph'] && l['@graph'][0]; if (g && Date.now() - Date.parse(g.issuanceTime) < 9 * 36e5) { const p = await getJSON('https://api.weather.gov/products/' + g.id, 2); R[id].taf = String(p.productText || '').replace(/\r/g, '').split('\n').filter(x => x.trim()).filter(x => !/^\d{3}\s*$|^FT|^TAF\w*$|^\$\$/.test(x.trim())).join('\n').trim(); } } catch (e) {}
     } catch (e) { R[id] = {err: true}; }
     paint(); });
 }
@@ -708,14 +784,148 @@ async function drawBalloon(town) {
     const d = new Date(Date.now() + n * 864e5), [sr, ss] = sunTimes(la, lo, new Date(Date.UTC(+dayFmt(d, {year: 'numeric'}), +dayFmt(d, {month: 'numeric'}) - 1, +dayFmt(d, {day: 'numeric'}))));
     const win = (a, b) => H.filter(h => { const t = Date.parse(h.startTime); return t + 36e5 > a && t < b; });
     const am = sr > Date.now() - 36e5 ? balloonRate(win(sr, sr + 2.5 * 36e5)) : null, pm = ss > Date.now() ? balloonRate(win(ss - 2.5 * 36e5, ss)) : null;
-    const slot = (lab, t0, r) => !r ? '' : `<div style="margin-top:.6rem"><div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem"><b>${lab} · ${esc(dayFmt(t0, {hour: 'numeric', minute: '2-digit'}))}</b><span class="rt ${BRATE[r.r][1]}">${BRATE[r.r][0]}</span></div><div style="color:var(--text-mid);font-size:.88rem">${esc(r.why.join(', '))}</div></div>`;
+    const slot = (lab, t0, r) => !r ? '' : `<div style="margin-top:.6rem"><div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem"><b>${lab}<br><span style="font-weight:500;color:var(--text-mid);font-size:.85rem">${esc(dayFmt(t0, {hour: 'numeric', minute: '2-digit'}))}–${esc(dayFmt(t0 + 2.5 * 36e5, {hour: 'numeric', minute: '2-digit'}))}</span></b><span class="rt ${BRATE[r.r][1]}">${BRATE[r.r][0]}</span></div><div style="color:var(--text-mid);font-size:.88rem">${esc(r.why.join(', '))}</div></div>`;
     const body = slot('Morning flight (sunrise)', sr, am) + slot('Evening flight (before sunset)', ss - 2.5 * 36e5, pm);
     if (body) cards.push(`<article class="card"><h3>${n === 0 ? 'Today' : esc(dayFmt(d, {weekday: 'long'}))}</h3><div class="dt">${esc(dayFmt(d, {month: 'short', day: 'numeric'}))} · sunrise ${esc(dayFmt(sr, {hour: 'numeric', minute: '2-digit'}))}, sunset ${esc(dayFmt(ss, {hour: 'numeric', minute: '2-digit'}))}</div>${body}</article>`);
   }
   out.innerHTML = cards.join('') || '<p class="status">No flight windows left to rate.</p>';
 }
 
-const LOAD = {days: loadDays, maps: loadMaps, snowday: loadSnowday, allergy: loadAllergy, lakes: loadLakes, activities: loadActivities, balloon: loadBalloon, aviation: loadAviation, space: loadSpace};
+// ================= shared: coverage counties for alerts =================
+const COVER = new Set('29007 29017 29019 29023 29027 29035 29051 29055 29065 29069 29071 29073 29093 29099 29113 29123 29125 29131 29133 29135 29137 29139 29143 29151 29155 29157 29161 29163 29173 29179 29181 29183 29186 29187 29189 29201 29207 29219 29221 29223 29510 17001 17003 17005 17013 17027 17051 17055 17061 17077 17081 17083 17087 17117 17119 17121 17133 17135 17145 17149 17153 17157 17163 17171 17181 17189 29109'.split(' '));
+const SEVRANK = {Extreme: 0, Severe: 1, Moderate: 2, Minor: 3, Unknown: 4};
+let ALERTS = null;
+async function coverageAlerts() {
+  if (ALERTS) return ALERTS;
+  const d = await getJSON('https://api.weather.gov/alerts/active?area=MO,IL', 3, {headers: {Accept: 'application/geo+json'}});
+  ALERTS = ((d && d.features) || []).map(f => f.properties).filter(p => p && p.status === 'Actual' && ((p.geocode && p.geocode.SAME) || []).some(s => COVER.has(String(s).slice(-5))));
+  ALERTS.sort((a, b) => (SEVRANK[a.severity] ?? 4) - (SEVRANK[b.severity] ?? 4) || Date.parse(b.sent) - Date.parse(a.sent));
+  return ALERTS;
+}
+const alertCol = p => /tornado/i.test(p.event) ? '#d62828' : /severe thunderstorm/i.test(p.event) ? '#f08c00' : /flash flood|flood warning/i.test(p.event) ? '#2f9e44' : /winter storm|blizzard|ice storm/i.test(p.event) ? '#8e3bbf' : /heat/i.test(p.event) ? '#c2410c' : /watch/i.test(p.event) ? '#e6b800' : '#1565c8';
+function alertCards(list, more) {
+  return list.map(p => { const ends = p.ends || p.expires;
+    return `<article class="card" style="border-left:6px solid ${alertCol(p)}"><div class="town"><h3>${esc(p.event)}</h3>${ends ? `<span class="dt">Until ${esc(dayFmt(ends, {weekday: 'short', hour: 'numeric', minute: '2-digit'}))}</span>` : ''}</div><p style="margin:.3rem 0;font-size:.92rem;color:var(--text-mid)">${esc(String(p.areaDesc || '').split(';').map(s => s.trim()).slice(0, 12).join(', '))}${String(p.areaDesc || '').split(';').length > 12 ? ' and more' : ''}</p>${p.headline ? `<p style="font-weight:700">${esc(p.headline)}</p>` : ''}${more ? `<details class="more"><summary>Full details</summary><pre class="msg" style="max-height:none">${esc(p.description || '')}${p.instruction ? '\n\nWHAT TO DO:\n' + esc(p.instruction) : ''}</pre></details>` : ''}</article>`; }).join('');
+}
+
+// ================= ALERTS =================
+async function loadAlerts() {
+  const out = $('alOut');
+  try { const a = await coverageAlerts(); $('alCount').textContent = a.length ? a.length + ' active alert' + (a.length > 1 ? 's' : '') + ' in the First Warn area' : 'No active alerts in the First Warn area right now. 👍'; out.innerHTML = alertCards(a, true); }
+  catch (e) { out.innerHTML = '<p class="status err">Alerts are not loading right now. Try again in a minute.</p>'; }
+}
+
+// ================= SEVERE WEATHER =================
+async function loadSevere() {
+  const have = await posted('p-severe', [['img_severe1', 'Severe weather outlook'], ['img_severe2', 'Severe outlook 2'], ['img_severe3', 'Severe outlook 3'], ['img_severe4', 'Severe outlook 4'], ['img_stormpot', 'Storm potential'], ['img_alertsmap', 'Alerts map'], ['img_hazard', 'Hazard briefing'], ['img_safety', 'Safety rules']], 'Dr. Nick\'s severe weather outlook');
+  const fc = await forecastJSON();
+  if (fc.severeActive && fc.severeNarrative) { $('svNarr').textContent = String(fc.severeNarrative).replace(/<[^>]*>/g, '').trim(); $('svNarrBox').hidden = false; }
+  if (!have.length && $('svNarrBox').hidden) $('svNone').hidden = false;
+  try { const a = (await coverageAlerts()).filter(p => /tornado|severe|thunderstorm|flood|wind|hail/i.test(p.event)); $('svAlerts').innerHTML = a.length ? alertCards(a, false) : '<p class="status">No severe weather alerts in the First Warn area right now.</p>'; }
+  catch (e) { $('svAlerts').innerHTML = '<p class="status err">Alerts are not loading right now.</p>'; }
+}
+
+// ================= RAIN & SNOW =================
+const RS_TOWNS = ['St. Louis', 'St. Charles', 'Wentzville', 'Arnold', 'Columbia', 'Jefferson City', 'Rolla', 'Farmington', 'Perryville', 'Cape Girardeau', 'Poplar Bluff', 'Hannibal', 'Quincy', 'Alton', 'Edwardsville', 'Belleville', 'Centralia', 'Carbondale', 'Mount Vernon IL'];
+async function loadRainSnow() {
+  posted('p-rain', [['img_rain', 'Rainfall potential'], ['img_snow', 'Snowfall forecast'], ['img_totals', 'Storm totals'], ['img_watchers', 'Weather Watcher reports']], 'Dr. Nick\'s rain and snow forecast');
+  const out = $('rsOut'), now = Date.now(), t1 = now + 72 * 36e5, R = {};
+  const paint = () => { out.innerHTML = RS_TOWNS.map(t => { const r = R[t]; if (!r) return `<tr><th scope="row">${esc(t)}</th><td colspan="3" class="status">Checking…</td></tr>`; if (r.err) return `<tr><th scope="row">${esc(t)}</th><td colspan="3" class="status">Not available right now</td></tr>`;
+    const f = v => v < 0.01 ? '—' : v < 0.1 ? 'Trace' : v.toFixed(2) + '"'; return `<tr><th scope="row">${esc(t)}</th><td class="num">${f(r.rain)}</td><td class="num">${r.snow < 0.1 ? '—' : r.snow < 1 ? '<1"' : r.snow.toFixed(1) + '"'}</td><td class="num">${r.ice < 0.01 ? '—' : r.ice.toFixed(2) + '"'}</td></tr>`; }).join(''); };
+  paint();
+  await pool(RS_TOWNS, 4, async t => { try { const p = SDRAW[t] && !SDRAW[t].err ? SDRAW[t] : (SDRAW[t] = (await nws(await gridURL(t, ''))).properties);
+    R[t] = {rain: sumWindow(p.quantitativePrecipitation && p.quantitativePrecipitation.values, now, t1) / 25.4, snow: sumWindow(p.snowfallAmount && p.snowfallAmount.values, now, t1) / 25.4, ice: sumWindow(p.iceAccumulation && p.iceAccumulation.values, now, t1) / 25.4}; } catch (e) { R[t] = {err: true}; } paint(); });
+}
+
+// ================= UV INDEX =================
+const UV_TOWNS = [['St. Louis', 38.627, -90.199], ['St. Charles', 38.788, -90.497], ['Columbia', 38.951, -92.334], ['Jefferson City', 38.577, -92.173], ['Rolla', 37.951, -91.771], ['Perryville', 37.724, -89.861], ['Cape Girardeau', 37.306, -89.518], ['Poplar Bluff', 36.757, -90.393], ['Hannibal', 39.708, -91.358], ['Alton', 38.891, -90.184], ['Belleville', 38.520, -89.984], ['Carbondale', 37.727, -89.217]];
+const uvCat = v => v < 3 ? ['Low', 'l1', 'No protection needed for most people.'] : v < 6 ? ['Moderate', 'l2', 'Sunscreen and sunglasses if you are out long.'] : v < 8 ? ['High', 'l3', 'Sunscreen SPF 30+, hat and shade at midday.'] : v < 11 ? ['Very high', 'l4', 'Avoid the midday sun. Burns can happen in 15 minutes.'] : ['Extreme', 'l5', 'Stay in the shade at midday. Unprotected skin burns fast.'];
+async function loadUV() {
+  posted('p-uv', [['img_uv', 'UV Index Forecast']], 'Dr. Nick\'s UV Index Forecast');
+  const out = $('uvOut');
+  try {
+    let d = await getJSON('https://api.open-meteo.com/v1/forecast?latitude=' + UV_TOWNS.map(t => t[1]).join(',') + '&longitude=' + UV_TOWNS.map(t => t[2]).join(',') + '&daily=uv_index_max&hourly=uv_index&forecast_days=4&timezone=America%2FChicago');
+    if (!Array.isArray(d)) d = [d];
+    out.innerHTML = d.map((r, i) => { const D = r.daily, today = D.uv_index_max[0], [c, cl, tip] = uvCat(today || 0);
+      const hrs = r.hourly.time.map((t, k) => [t, r.hourly.uv_index[k]]).filter(([t, v]) => t.startsWith(D.time[0]) && v >= 3), peak = r.hourly.time.reduce((b, t, k) => t.startsWith(D.time[0]) && r.hourly.uv_index[k] > b[1] ? [t, r.hourly.uv_index[k]] : b, ['', -1]);
+      const win = hrs.length ? hrLabel(+hrs[0][0].slice(11, 13)) + '–' + hrLabel((+hrs[hrs.length - 1][0].slice(11, 13) + 1) % 24) : '';
+      return `<article class="card"><div class="town"><div><h3>${esc(UV_TOWNS[i][0])}</h3><span class="lvl ${cl}">${c}</span></div><div style="text-align:right"><div class="pct">${today == null ? '—' : Math.round(today)}</div><small style="color:var(--text-mid)">Peak UV today</small></div></div><p style="font-size:.9rem;margin:.4rem 0">${esc(tip)}${win ? ` Protect your skin <b>${win}</b>.` : ''}${peak[0] ? ` Highest around <b>${hrLabel(+peak[0].slice(11, 13))}</b>.` : ''}</p><div class="facts" style="grid-template-columns:repeat(3,1fr)">${D.time.slice(1, 4).map((t, k) => { const v = D.uv_index_max[k + 1], [c2, cl2] = uvCat(v || 0); return `<div>${esc(dayFmt(t + 'T12:00:00', {weekday: 'short'}))}<b><span class="lvl ${cl2}" style="font-size:.85rem;padding:0 .35rem">${v == null ? '—' : Math.round(v)}</span></b></div>`; }).join('')}</div></article>`; }).join('');
+  } catch (e) { out.innerHTML = '<p class="status err">The UV forecast is not answering right now. Try again in a minute.</p>'; }
+}
+
+// ================= ALMANAC =================
+const ASTRO = () => window.Astronomy;
+const PHASE = a => a < 11.25 || a >= 348.75 ? ['New Moon', '🌑'] : a < 78.75 ? ['Waxing Crescent', '🌒'] : a < 101.25 ? ['First Quarter', '🌓'] : a < 168.75 ? ['Waxing Gibbous', '🌔'] : a < 191.25 ? ['Full Moon', '🌕'] : a < 258.75 ? ['Waning Gibbous', '🌖'] : a < 281.25 ? ['Last Quarter', '🌗'] : ['Waning Crescent', '🌘'];
+const tm = d => d ? dayFmt(d, {hour: 'numeric', minute: '2-digit'}) : '—';
+function sunMoon(lat, lon, day) {
+  const A = ASTRO(), o = new A.Observer(lat, lon, 150), start = new Date(localTime(day, 0));
+  const rs = (b, dir, lim = -0.833) => { try { const r = dir ? A.SearchRiseSet(b, o, dir, start, 1.2) : null; return r ? r.date : null; } catch (e) { return null; } };
+  const tw = dir => { try { const r = A.SearchAltitude('Sun', o, dir, start, 1.2, -6); return r ? r.date : null; } catch (e) { return null; } };
+  const sr = rs('Sun', +1), ss = rs('Sun', -1), mr = rs('Moon', +1), ms = rs('Moon', -1);
+  const ph = A.MoonPhase(day), il = A.Illumination('Moon', day).phase_fraction;
+  return {sr, ss, dawn: tw(+1), dusk: tw(-1), len: sr && ss ? (ss - sr) / 6e4 : null, mr, ms, ph, il};
+}
+const hm = m => Math.floor(m / 60) + ' hr ' + Math.round(m % 60) + ' min';
+async function loadAlmanac() {
+  posted('p-almanac', [['img_almanac', 'Daily Almanac']], 'Dr. Nick\'s Daily Almanac');
+  try {
+    const now = new Date(), t = sunMoon(38.627, -90.199, now), y = sunMoon(38.627, -90.199, new Date(now - 864e5)), [pn, pe] = PHASE(t.ph);
+    const diff = t.len != null && y.len != null ? t.len - y.len : null;
+    $('amSun').innerHTML = `<article class="card"><h3>☀️ The sun today</h3><div class="facts" style="grid-template-columns:1fr 1fr"><div>Sunrise<b>${tm(t.sr)}</b></div><div>Sunset<b>${tm(t.ss)}</b></div><div>First light<b>${tm(t.dawn)}</b></div><div>Last light<b>${tm(t.dusk)}</b></div></div><p style="margin-top:.6rem">Daylight: <b>${t.len ? hm(t.len) : '—'}</b>${diff != null ? ` (${diff >= 0 ? Math.round(diff * 60) + ' seconds more' : Math.round(-diff * 60) + ' seconds less'} than yesterday)` : ''}</p></article>
+      <article class="card"><h3>${pe} The moon tonight</h3><p style="font-size:1.4rem;font-weight:800;margin:.3rem 0">${pn}</p><div class="facts" style="grid-template-columns:repeat(3,1fr)"><div>Lit<b>${Math.round(t.il * 100)}%</b></div><div>Moonrise<b>${tm(t.mr)}</b></div><div>Moonset<b>${tm(t.ms)}</b></div></div></article>`;
+  } catch (e) { $('amSun').innerHTML = '<p class="status err">Sun and moon times are not available right now.</p>'; }
+  // yesterday at St. Louis Lambert
+  try {
+    const y0 = localTime(new Date(Date.now() - 864e5), 0), y1 = localTime(new Date(), 0);
+    const d = await nws('/stations/KSTL/observations?start=' + new Date(y0).toISOString() + '&end=' + new Date(y1).toISOString() + '&limit=200');
+    const obs = ((d && d.features) || []).map(f => f.properties), T = obs.map(o => o.temperature && o.temperature.value).filter(v => v != null);
+    const hi = T.length ? Math.round(C2F(Math.max(...T))) : null, lo = T.length ? Math.round(C2F(Math.min(...T))) : null;
+    const pr = obs.reduce((s, o) => s + (o.precipitationLastHour && o.precipitationLastHour.value != null && /:5\d:/.test(o.timestamp) ? o.precipitationLastHour.value : 0), 0) / 25.4;
+    $('amYest').innerHTML = `<article class="card"><h3>📊 Yesterday at St. Louis Lambert</h3><div class="facts"><div>High<b>${hi ?? '—'}°</b></div><div>Low<b>${lo ?? '—'}°</b></div><div>Rain/melted snow<b>${pr < 0.005 ? '0.00"' : pr.toFixed(2) + '"'}</b></div></div><p class="note" style="margin-top:.4rem">From the hourly readings at the airport. Official daily numbers can differ slightly.</p></article>`;
+  } catch (e) { $('amYest').innerHTML = ''; }
+}
+
+// ================= CLIMATE =================
+async function loadClimate() {
+  const have = await posted('p-climate', [['img_climate', 'Climate outlook'], ['img_drought', 'Drought monitor']], 'Dr. Nick\'s climate outlook');
+  if (!have.length) $('clNone').hidden = false;
+}
+
+// ================= NIGHT SKY =================
+const PLANETS = [['Mercury', '☿'], ['Venus', '♀'], ['Mars', '♂'], ['Jupiter', '♃'], ['Saturn', '♄']];
+const COMPASS = a => ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'][Math.round(a / 45) % 8];
+const SHOWERS = [['Quadrantids', 1, 3, 'up to 80 an hour, best before dawn'], ['Lyrids', 4, 22, 'about 15–20 an hour'], ['Eta Aquariids', 5, 6, 'about 20 an hour from here, before dawn'], ['Perseids', 8, 12, 'up to 60–100 an hour, the summer favorite'], ['Orionids', 10, 21, 'about 20 an hour'], ['Leonids', 11, 17, 'about 15 an hour'], ['Geminids', 12, 14, 'up to 100+ an hour, the best of the year'], ['Ursids', 12, 22, 'about 10 an hour']];
+async function loadSky() {
+  posted('p-sky', [['img_sky', 'Night sky'], ['img_events', 'Events and facts']], 'Dr. Nick\'s sky watch');
+  const A = ASTRO(); if (!A) { $('skyTonight').innerHTML = '<p class="status err">Sky data could not load. Try again.</p>'; return; }
+  const lat = 38.627, lon = -90.199, o = new A.Observer(lat, lon, 150), now = new Date(), t = sunMoon(lat, lon, now);
+  // tonight's planets: sample from dusk to dawn, find each planet's best moment when the sky is dark
+  const dusk = t.dusk || new Date(localTime(now, 18)), dawn = (() => { try { return A.SearchAltitude('Sun', o, +1, dusk, 1, -6).date; } catch (e) { return new Date(dusk.getTime() + 11 * 36e5); } })();
+  const rows = PLANETS.map(([b, sym]) => { let best = null;
+    for (let ts = dusk.getTime(); ts <= dawn.getTime(); ts += 20 * 6e4) { const d = new Date(ts), eq = A.Equator(b, d, o, true, true), h = A.Horizon(d, o, eq.ra, eq.dec, 'normal'); if (!best || h.altitude > best.alt) best = {alt: h.altitude, az: h.azimuth, d}; }
+    const mag = A.Illumination(b, now).mag; return {b, sym, ...best, mag}; });
+  const [pn, pe] = PHASE(t.ph);
+  $('skyTonight').innerHTML = `<div class="grid g3">${rows.map(r => { const vis = r.alt >= 15 ? ['Easy to see', 'great'] : r.alt >= 5 ? ['Low in the sky', 'fair'] : ['Not visible tonight', 'poor'];
+    return `<article class="card"><div class="town"><h3>${r.sym} ${r.b}</h3><span class="rt ${vis[1]}">${vis[0]}</span></div>${r.alt >= 5 ? `<p style="margin:.4rem 0">Look <b>${COMPASS(r.az)}</b>, about <b>${Math.round(r.alt)}°</b> up, around <b>${esc(tm(r.d))}</b>.</p><p class="dt">Brightness ${r.mag.toFixed(1)} (${r.mag < -1 ? 'very bright' : r.mag < 1 ? 'bright' : 'fainter, find a dark spot'})</p>` : '<p class="dt" style="margin-top:.4rem">Too close to the sun or below the horizon at night.</p>'}</article>`; }).join('')}
+    <article class="card"><div class="town"><h3>${pe} Moon</h3><span class="dt">${Math.round(t.il * 100)}% lit</span></div><p style="margin:.4rem 0"><b>${pn}</b>. Rises ${esc(tm(t.mr))}, sets ${esc(tm(t.ms))}.</p><p class="dt">${t.il > 0.6 ? 'A bright moon washes out faint stars and meteors.' : 'A dim moon: good for stargazing.'}</p></article></div>
+    <p class="note">Times are for St. Louis. Dark sky tonight from about ${esc(tm(dusk))} to ${esc(tm(dawn))}.</p>`;
+  // coming up
+  const ev = [];
+  try { let q = A.SearchMoonQuarter(now); for (let i = 0; i < 4; i++) { ev.push([q.time.date, ['🌑 New Moon', '🌓 First Quarter Moon', '🌕 Full Moon', '🌗 Last Quarter Moon'][q.quarter], '']); q = A.NextMoonQuarter(q); } } catch (e) {}
+  try { const le = A.SearchLunarEclipse(now); if (le.peak.date - now < 400 * 864e5) { const eq = A.Equator('Moon', le.peak.date, o, true, true), h = A.Horizon(le.peak.date, o, eq.ra, eq.dec, 'normal'); ev.push([le.peak.date, '🌘 ' + le.kind[0].toUpperCase() + le.kind.slice(1) + ' lunar eclipse', h.altitude > 0 ? 'Visible from St. Louis if skies are clear.' : 'Not visible from St. Louis (the moon is down).']); } } catch (e) {}
+  try { const se = A.SearchLocalSolarEclipse(now, o); if (se.peak.time.date - now < 800 * 864e5) ev.push([se.peak.time.date, '🌒 ' + se.kind[0].toUpperCase() + se.kind.slice(1) + ' solar eclipse seen from St. Louis', 'About ' + Math.round(se.obscuration * 100) + '% of the sun covered. Never look at the sun without eclipse glasses.']); } catch (e) {}
+  try { const y = now.getFullYear(); for (const yy of [y, y + 1]) { const s = A.Seasons(yy); [[s.mar_equinox, '🌷 First day of spring'], [s.jun_solstice, '☀️ First day of summer (longest day)'], [s.sep_equinox, '🍂 First day of fall'], [s.dec_solstice, '❄️ First day of winter (shortest day)']].forEach(([x, n]) => ev.push([x.date, n, ''])); } } catch (e) {}
+  for (const yy of [now.getFullYear(), now.getFullYear() + 1]) SHOWERS.forEach(([n, m, d, note]) => ev.push([new Date(yy, m - 1, d, 22), '☄️ ' + n + ' meteor shower peak', note.charAt(0).toUpperCase() + note.slice(1) + ' under dark skies.']));
+  try { for (const b of ['Mercury', 'Venus']) { const e = A.SearchMaxElongation(b, now); ev.push([e.time.date, '✨ ' + b + ' at its best (' + (e.visibility === 'evening' ? 'evening' : 'morning') + ' sky)', 'Farthest from the sun, about ' + Math.round(e.elongation) + '°. Look ' + (e.visibility === 'evening' ? 'west after sunset.' : 'east before sunrise.')]); } } catch (e) {}
+  try { for (const b of ['Mars', 'Jupiter', 'Saturn']) { const e = A.SearchRelativeLongitude(b, 0, now); ev.push([e.date, '🪐 ' + b + ' at opposition', 'Closest and brightest of the year, up all night.']); } } catch (e) {}
+  // close meetings of the moon and bright planets in the next 30 days (checked each evening at 8 PM)
+  try { for (let k = 0; k < 30; k++) { const d = new Date(localTime(new Date(now.getTime() + k * 864e5), 20)), mv = A.GeoVector('Moon', d, true);
+      for (const [b] of PLANETS.slice(1)) { const pv = A.GeoVector(b, d, true), ang = A.AngleBetween(mv, pv); if (ang < 4) { const eq = A.Equator(b, d, o, true, true), h = A.Horizon(d, o, eq.ra, eq.dec, 'normal'); if (h.altitude > 5 && !ev.some(x => x[1].includes('Moon and ' + b) && Math.abs(x[0] - d) < 3 * 864e5)) ev.push([d, '🌙 Moon and ' + b + ' together', 'About ' + Math.round(ang) + '° apart in the ' + COMPASS(h.azimuth) + ' sky at 8 PM.']); } } } } catch (e) {}
+  const soon = ev.filter(x => x[0] > now - 864e5 && x[0] - now < 365 * 864e5).sort((a, b) => a[0] - b[0]).slice(0, 18);
+  $('skyEvents').innerHTML = soon.map(([d, n, note]) => `<tr><td class="num" style="white-space:nowrap">${esc(dayFmt(d, {weekday: 'short', month: 'short', day: 'numeric'}))}</td><td><b>${esc(n)}</b>${note ? `<br><span style="color:var(--text-mid);font-size:.9rem">${esc(note)}</span>` : ''}</td></tr>`).join('');
+}
+
+const LOAD = {days: loadDays, maps: loadMaps, snowday: loadSnowday, allergy: loadAllergy, lakes: loadLakes, activities: loadActivities, balloon: loadBalloon, aviation: loadAviation, space: loadSpace, alerts: loadAlerts, severe: loadSevere, rainsnow: loadRainSnow, uv: loadUV, almanac: loadAlmanac, climate: loadClimate, sky: loadSky};
 showTab(location.hash.slice(1) || 'days');
 
 })();
