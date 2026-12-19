@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Forecast Center — First Warn Weather</title>
-<meta name="description" content="First Warn Weather Forecast Center for St. Louis, Missouri and Southern Illinois: 7 day forecast, weather maps with highs, lows and fronts, snow day chances, allergy and air quality, lakes and rivers, activities, space weather and road cameras.">
+<meta name="description" content="First Warn Weather Forecast Center for St. Louis, Missouri and Southern Illinois: 7 day forecast, weather maps with highs, lows and fronts, snow day chances, allergy and air quality, lakes and rivers, activities, space weather.">
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#062a5c">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
@@ -157,7 +157,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
   <div class="wrap">
     <p class="kick">St. Louis · Missouri · Southern Illinois</p>
     <h1>Forecast Center</h1>
-    <p class="lede">Dr. Nick's forecast graphics plus live forecasts from the National Weather Service, river and lake gauges, road cameras, air quality and space weather, all in one place.</p>
+    <p class="lede">Dr. Nick's forecast graphics plus live forecasts from the National Weather Service, river and lake gauges, air quality and space weather, all in one place.</p>
     <div class="tabs" role="tablist" aria-label="Forecast Center sections">
       <button role="tab" id="t-days" aria-controls="days" aria-selected="true">7 Day</button>
       <button role="tab" id="t-maps" aria-controls="maps" aria-selected="false" tabindex="-1">Weather Maps</button>
@@ -166,7 +166,6 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
       <button role="tab" id="t-lakes" aria-controls="lakes" aria-selected="false" tabindex="-1">Lakes &amp; Rivers</button>
       <button role="tab" id="t-activities" aria-controls="activities" aria-selected="false" tabindex="-1">Activities</button>
       <button role="tab" id="t-space" aria-controls="space" aria-selected="false" tabindex="-1">Space Weather</button>
-      <button role="tab" id="t-cams" aria-controls="cams" aria-selected="false" tabindex="-1">Weather Cameras</button>
     </div>
   </div>
 </header>
@@ -255,19 +254,6 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
   <p class="note">Data: NOAA Space Weather Prediction Center. Sun images: NOAA GOES SUVI and NASA/ESA SOHO.</p>
 </section>
 
-<section class="tab" id="cams" role="tabpanel" aria-labelledby="t-cams" hidden>
-  <h2>Weather <span>Cameras</span></h2>
-  <p class="sub">Live road cameras across the area, great for checking snow, ice, fog and heavy rain on the roads. Tap a direction to open that camera's live picture.</p>
-  <div class="row" id="camGroups" role="group" aria-label="Pick an area"></div>
-  <div class="row"><input type="search" id="camFind" placeholder="Search a road or town" aria-label="Search cameras"></div>
-  <div class="cams" id="camOut" aria-live="polite"><p class="status">Loading cameras…</p></div>
-  <div class="grid g3" style="margin-top:1.4rem">
-    <a class="card" style="text-decoration:none;color:inherit" href="https://traveler.modot.org/map/" target="_blank" rel="noopener"><h3>Missouri road cameras</h3><p class="sub" style="margin:.3rem 0 0">MoDOT shows its cameras on the Traveler Information Map, with road conditions and closures. Opens MoDOT's site.</p></a>
-    <a class="card" style="text-decoration:none;color:inherit" href="/weather-watchers.html"><h3>First Warn Weather Watchers</h3><p class="sub" style="margin:.3rem 0 0">Photos and reports from viewers across the area. Send yours too.</p></a>
-  </div>
-  <p class="note">Illinois cameras: Illinois Department of Transportation through Travel Midwest (opens their site). Cameras whose picture is more than 30 minutes old are left off.</p>
-</section>
-
 </div></main>
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Enlarged graphic"><button type="button" id="lbX">Close ✕</button><img id="lbImg" alt=""></div>
 <footer>© First Warn Weather · Dr. Nick Palisch · NWS Weather-Ready Nation Ambassador · <a href="/">firstwarnwx.com</a></footer>
@@ -327,7 +313,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lb').h
 document.addEventListener('click', e => { const b = e.target.closest('button[data-src]'); if (b) openLB(b.dataset.src, (b.querySelector('img') || {}).alt); });
 
 // ---------- tabs ----------
-const TABS = ['days', 'maps', 'snowday', 'allergy', 'lakes', 'activities', 'space', 'cams'];
+const TABS = ['days', 'maps', 'snowday', 'allergy', 'lakes', 'activities', 'space'];
 const loaded = {};
 function showTab(id, focus) {
   if (!TABS.includes(id)) id = 'days';
@@ -611,31 +597,7 @@ async function loadSpace() {
   try { const a = await getJSON(SW + 'products/alerts.json'); const m = (Array.isArray(a) ? a : []).slice(0, 3).map(x => String(x.message || '').replace(/\r/g, '').split('\n').filter(l => l.trim() && !/^(Space Weather Message Code|Serial Number|NOAA Space Weather Scale descriptions)/i.test(l)).slice(0, 8).join('\n')); $('spMsg').textContent = m.length ? m.join('\n\n— — —\n\n') : 'No recent alerts.'; } catch (e) { $('spMsg').textContent = 'Alerts are not available right now.'; }
 }
 
-// ================= CAMERAS =================
-const CAM_GROUPS = [['metro', 'Metro East', [-90.3, 38.35, -89.75, 39.0]], ['i64', 'I-64 / I-57 / I-70', [-89.75, 38.2, -88.4, 39.2]], ['south', 'Southern Illinois', [-89.9, 36.95, -88.4, 38.2]], ['west', 'West-central Illinois', [-91.6, 39.0, -89.6, 40.1]]];
-let CAMS = [], camGroup = 'metro';
-async function loadCams() {
-  $('camGroups').innerHTML = CAM_GROUPS.map(([id, lab]) => `<button type="button" class="chip" data-cg="${id}" aria-pressed="${id === camGroup}">${esc(lab)}</button>`).join('');
-  $('camGroups').addEventListener('click', e => { const b = e.target.closest('[data-cg]'); if (!b) return; camGroup = b.dataset.cg; $('camGroups').querySelectorAll('[data-cg]').forEach(x => x.setAttribute('aria-pressed', x === b)); paintCams(); });
-  $('camFind').addEventListener('input', paintCams);
-  try {
-    const u = 'https://services2.arcgis.com/aIrBD8yn1TDTEXoz/arcgis/rest/services/TrafficCamerasTM_Public/FeatureServer/0/query?where=1%3D1&geometry=-91.6%2C36.95%2C-88.4%2C40.1&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=CameraLocation%2CCameraDirection%2Cy%2Cx%2CImgPath%2CTooOld%2CAgeInMinutes&returnGeometry=false&resultRecordCount=2000&f=json';
-    const d = await getJSON(u);
-    CAMS = ((d && d.features) || []).map(f => f.attributes).filter(a => a && a.ImgPath && /^https:\/\/(www\.)?travelmidwest\.com\//.test(a.ImgPath) && String(a.TooOld) !== 'true');
-    paintCams();
-  } catch (e) { $('camOut').innerHTML = '<p class="status err">The Illinois camera list is not answering right now. Try again in a few minutes.</p>'; }
-}
-const DIRS = {N: 'north', S: 'south', E: 'east', W: 'west', NE: 'northeast', NW: 'northwest', SE: 'southeast', SW: 'southwest'};
-function paintCams() {
-  const q = $('camFind').value.trim().toLowerCase(), g = CAM_GROUPS.find(x => x[0] === camGroup), [x0, y0, x1, y1] = g[2];
-  // one card per camera spot, with a link for each direction it can look
-  const spots = new Map();
-  CAMS.filter(c => q ? String(c.CameraLocation).toLowerCase().includes(q) : (c.x >= x0 && c.x < x1 && c.y >= y0 && c.y < y1)).forEach(c => { const k = String(c.CameraLocation); if (!spots.has(k)) spots.set(k, []); spots.get(k).push(c); });
-  const list = [...spots.entries()].slice(0, 150);
-  $('camOut').innerHTML = list.length ? list.map(([loc, cs]) => `<article class="cam"><div><b>${esc(loc)}</b><br><small>${cs.length} view${cs.length > 1 ? 's' : ''} · picture ${esc(cs[0].AgeInMinutes)} min old</small><div class="row" style="margin:.5rem 0 0;gap:.4rem">${cs.map(c => `<a class="chip" style="text-decoration:none;display:inline-flex;align-items:center;font-size:.9rem" href="${esc(c.ImgPath)}" target="_blank" rel="noopener" aria-label="${esc(loc)} looking ${esc(DIRS[c.CameraDirection] || 'ahead')} (opens Travel Midwest)">${DIRS[c.CameraDirection] ? 'Look ' + esc(DIRS[c.CameraDirection]) : 'View'} ↗</a>`).join('')}</div></div></article>`).join('') : '<p class="status">No cameras found there. Try another area or search.</p>';
-}
-
-const LOAD = {days: loadDays, maps: loadMaps, snowday: loadSnowday, allergy: loadAllergy, lakes: loadLakes, activities: loadActivities, space: loadSpace, cams: loadCams};
+const LOAD = {days: loadDays, maps: loadMaps, snowday: loadSnowday, allergy: loadAllergy, lakes: loadLakes, activities: loadActivities, space: loadSpace};
 showTab(location.hash.slice(1) || 'days');
 
 })();
