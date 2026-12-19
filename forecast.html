@@ -165,8 +165,8 @@ footer{border-top-color:var(--gold)}
   <ul class="nav-links">
     <li><a href="index.html">Home</a></li>
     <li><a href="forecast.html" class="active">Forecast</a></li>
-    <li><a href="index.html#alerts">Alerts</a></li>
-    <li><a href="index.html#about">About</a></li>
+    <li><a href="alerts.html">Alerts</a></li>
+    <li><a href="about.html">About</a></li>
     <li><a href="index.html#connect">Contact</a></li>
   </ul>
 </nav>
@@ -272,53 +272,15 @@ footer{border-top-color:var(--gold)}
       <div class="sec-header-line"></div>
     </div>
     <div style="background:var(--dark);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:1rem">
-      <iframe src="https://radar.weather.gov/station/KLSX/standard" width="100%" height="550" frameborder="0" style="display:block;border:none" title="NWS Radar St. Louis"></iframe>
+      <iframe src="https://radar.weather.gov/station/KLSX/standard" width="100%" height="550" frameborder="0" style="display:block;border:none" title="St. Louis Radar"></iframe>
     </div>
     <p style="font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--text-mid);text-align:center">
-      NWS St. Louis (KLSX) Radar · <a href="https://radar.weather.gov/station/KLSX/standard" target="_blank" style="color:var(--gold)">Open Full Screen ↗</a>
+      St. Louis (KLSX) Radar · <a href="https://radar.weather.gov/station/KLSX/standard" target="_blank" style="color:var(--gold)">Open Full Screen ↗</a>
     </p>
   </div>
 </div>
 
 <div class="stripe"></div>
-
-<!-- POLLEN SECTION -->
-<div style="background:var(--dark);padding:3rem 2rem" id="pollen">
-  <div class="container">
-    <div class="sec-header">
-      <span class="sec-label">Pollen &amp; Air Quality</span>
-      <div class="sec-header-line"></div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem">
-      <div style="background:var(--dark-mid);border:1px solid var(--border);border-radius:4px;overflow:hidden">
-        <div style="background:linear-gradient(135deg,rgba(45,138,78,0.2),rgba(45,100,45,0.1));padding:0.8rem 1.2rem;border-bottom:1px solid var(--border)">
-          <span style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:#5ee080">🌿 Pollen Forecast — St. Louis</span>
-        </div>
-        <iframe src="https://www.pollen.com/forecast/current/pollen/63101" width="100%" height="300" frameborder="0" style="display:block;border:none;background:#fff" title="Pollen Forecast St. Louis"></iframe>
-        <div style="padding:0.6rem 1rem;text-align:center">
-          <a href="https://www.pollen.com/forecast/current/pollen/63101" target="_blank" style="font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);text-decoration:none">View Full Pollen Forecast ↗</a>
-        </div>
-      </div>
-      <div style="background:var(--dark-mid);border:1px solid var(--border);border-radius:4px;overflow:hidden">
-        <div style="background:linear-gradient(135deg,rgba(30,74,114,0.3),rgba(26,42,143,0.1));padding:0.8rem 1.2rem;border-bottom:1px solid var(--border)">
-          <span style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold)">💨 Air Quality — St. Louis</span>
-        </div>
-        <iframe src="https://www.airnow.gov/index.cfm?action=airnow.local_city&cityid=326" width="100%" height="300" frameborder="0" style="display:block;border:none;background:#fff" title="Air Quality St. Louis"></iframe>
-        <div style="padding:0.6rem 1rem;text-align:center">
-          <a href="https://www.airnow.gov/index.cfm?action=airnow.local_city&cityid=326" target="_blank" style="font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);text-decoration:none">View Full Air Quality ↗</a>
-        </div>
-      </div>
-    </div>
-    <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center">
-      <a href="https://www.pollen.com/forecast/current/pollen/63101" target="_blank" style="font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;background:rgba(45,138,78,0.15);border:1px solid rgba(45,138,78,0.35);color:#5ee080;text-decoration:none;padding:0.6rem 1.2rem;border-radius:2px">🌿 St. Louis Pollen</a>
-      <a href="https://www.pollen.com/forecast/current/pollen/65201" target="_blank" style="font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;background:rgba(45,138,78,0.15);border:1px solid rgba(45,138,78,0.35);color:#5ee080;text-decoration:none;padding:0.6rem 1.2rem;border-radius:2px">🌿 Columbia MO Pollen</a>
-      <a href="https://www.pollen.com/forecast/current/pollen/63701" target="_blank" style="font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;background:rgba(45,138,78,0.15);border:1px solid rgba(45,138,78,0.35);color:#5ee080;text-decoration:none;padding:0.6rem 1.2rem;border-radius:2px">🌿 Cape Girardeau Pollen</a>
-      <a href="https://www.pollen.com/forecast/current/pollen/62901" target="_blank" style="font-family:'Barlow Condensed',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;background:rgba(45,138,78,0.15);border:1px solid rgba(45,138,78,0.35);color:#5ee080;text-decoration:none;padding:0.6rem 1.2rem;border-radius:2px">🌿 Carbondale IL Pollen</a>
-    </div>
-  </div>
-</div>
-
-<div class="stripe" style="margin-top:2rem"></div>
 
 <!-- FOLLOW BAR -->
 <div class="follow-bar">

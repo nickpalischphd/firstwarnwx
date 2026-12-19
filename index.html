@@ -356,33 +356,30 @@ footer{border-top-color:var(--gold)}
     <div class="nav-brand-text">First Warn Weather<span>First. Accurate. Trusted.</span></div>
   </a>
   <ul class="nav-links">
-    <li><a href="radar.html">Radar</a></li>
     <li><a href="#forecast">Forecast</a></li>
-    <li><a href="forecast-center.html">Forecast Center</a></li>
-    <li><a href="forecast.html#alerts" class="nav-alert-btn">⚡ Alerts</a></li>
-    <li><a href="about.html">About</a></li>
-    <li><a href="#pollen">Pollen</a></li>
-    <li><a href="#connect">Contact</a></li>
-    <li><a href="weather-desk.html">Weather Desk</a></li>
-    <li><a href="models.html">Model Lab</a></li>
+    <li><a href="radar.html">Radar</a></li>
     <li><a href="satellite.html">Satellite</a></li>
+    <li><a href="alerts.html" class="nav-alert-btn">⚡ Alerts</a></li>
+    <li><a href="forecast-center.html">Forecast Center</a></li>
+    <li><a href="models.html">Model Lab</a></li>
+    <li><a href="weather-desk.html">Weather Desk</a></li>
     <li><a href="weather-watchers.html">Weather Watchers</a></li>
-    <li><a href="https://inspirewithdrnick.com" target="_blank">Inspire</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="#connect">Contact</a></li>
   </ul>
   <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
 </nav>
 <div class="mobile-menu" id="mobileMenu">
-  <a href="#radar" onclick="toggleMenu()">📡 Radar</a>
-  <a href="#forecast" onclick="toggleMenu()">⛅ Forecast</a>
+  <a href="#forecast" onclick="toggleMenu()">⛅ Today's Forecast</a>
+  <a href="radar.html">📡 Radar</a>
+  <a href="satellite.html">🌎 Satellite</a>
+  <a href="alerts.html">⚡ Alerts &amp; Sign-up</a>
   <a href="forecast-center.html">🗂️ Forecast Center</a>
-  <a href="forecast.html" onclick="toggleMenu()">⚡ Full Forecast & Alerts</a>
-  <a href="email-alerts.html">📧 Email Weather Alerts</a>
+  <a href="forecast.html">📋 Full Daily Forecast</a>
+  <a href="models.html">🛰️ Model Lab</a>
+  <a href="weather-desk.html">📰 Weather Desk</a>
+  <a href="weather-watchers.html">🌩️ Weather Watchers</a>
   <a href="about.html">👤 About Dr. Nick</a>
-  <a href="#pollen" onclick="toggleMenu()">🌿 Pollen & Air Quality</a>
-  <a href="weather-desk.html" onclick="toggleMenu()">📰 Weather Desk</a>
-  <a href="models.html" onclick="toggleMenu()">🛰️ Model Lab</a>
-  <a href="satellite.html" onclick="toggleMenu()">🌎 Satellite</a>
-  <a href="weather-watchers.html" onclick="toggleMenu()">🌩️ Weather Watchers</a>
   <a href="#connect" onclick="toggleMenu()">📧 Contact</a>
 </div>
 
@@ -402,7 +399,7 @@ footer{border-top-color:var(--gold)}
 <!-- NWS ALERTS FEED -->
 <div id="nwsAlertsFeed" style="margin-top:64px">
   <div class="container">
-    <div class="alerts-feed-title">⚠️ Active NWS Alerts — First Warn Coverage Area</div>
+    <div class="alerts-feed-title">⚠️ Active Weather Alerts — First Warn Coverage Area</div>
     <div id="alertsList"></div>
   </div>
 </div>
@@ -446,6 +443,43 @@ footer{border-top-color:var(--gold)}
 
 <div class="stripe"></div>
 
+<!-- CURRENT CONDITIONS -->
+<section id="now" style="background:var(--dark-blue);padding:1.6rem 2rem;border-bottom:1px solid var(--border)">
+  <div class="container">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem">
+      <div><p class="sec-label" style="margin-bottom:.2rem">Current Conditions</p><div id="nowWhere" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-mid)">St. Louis Lambert</div></div>
+      <button type="button" id="nowLoc" class="btn-outline-w" style="font-size:.8rem;padding:.55rem 1rem;cursor:pointer;background:transparent">📍 Use my location</button>
+    </div>
+    <div id="nowBox" aria-live="polite" style="display:flex;flex-wrap:wrap;align-items:center;gap:1.5rem 2.5rem;margin-top:.8rem">
+      <div style="display:flex;align-items:center;gap:.8rem"><span id="nowIco" style="font-size:3rem;line-height:1">⛅</span><div><div id="nowT" style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:3.4rem;line-height:1;color:#fff">--°</div><div id="nowTxt" style="color:var(--text-mid);font-weight:600">Loading…</div></div></div>
+      <div id="nowFacts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.6rem 1.4rem;flex:1;min-width:260px"></div>
+    </div>
+    <p id="nowAt" style="font-size:.75rem;color:var(--text-mid);margin-top:.6rem"></p>
+  </div>
+</section>
+<script>
+(function(){
+var H={headers:{Accept:'application/geo+json'}},F=function(c){return c==null?null:Math.round(c*9/5+32)},$=function(i){return document.getElementById(i)};
+function ico(t){t=(t||'').toLowerCase();return /thunder/.test(t)?'⛈️':/snow|flurr/.test(t)?'🌨️':/sleet|freezing|ice/.test(t)?'🧊':/rain|drizzle|shower/.test(t)?'🌧️':/fog|haze|mist|smoke/.test(t)?'🌫️':/overcast|cloudy/.test(t)&&!/partly/.test(t)?'☁️':/partly|mostly sunny|mostly clear/.test(t)?'⛅':/clear|sunny|fair/.test(t)?'☀️':/wind/.test(t)?'💨':'🌤️'}
+function card(l,v){return '<div><div style="font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)">'+l+'</div><div style="font-weight:700;color:#fff">'+v+'</div></div>'}
+function show(o,name){var t=F(o.temperature&&o.temperature.value),fl=F((o.windChill&&o.windChill.value)!=null?o.windChill.value:(o.heatIndex&&o.heatIndex.value)),dp=F(o.dewpoint&&o.dewpoint.value);
+var ws=o.windSpeed&&o.windSpeed.value!=null?Math.round(o.windSpeed.value/1.609):null,wg=o.windGust&&o.windGust.value!=null?Math.round(o.windGust.value/1.609):null,wd=o.windDirection&&o.windDirection.value;
+var dir=wd==null?'':['N','NE','E','SE','S','SW','W','NW'][Math.round(wd/45)%8]+' ';
+$('nowT').textContent=t==null?'--°':t+'°';$('nowTxt').textContent=o.textDescription||'';$('nowIco').textContent=ico(o.textDescription);
+$('nowFacts').innerHTML=(fl!=null&&fl!==t?card('Feels like',fl+'°'):'')+card('Wind',ws==null?'—':ws===0?'Calm':dir+ws+' mph'+(wg?' (gusts '+wg+')':''))+card('Humidity',o.relativeHumidity&&o.relativeHumidity.value!=null?Math.round(o.relativeHumidity.value)+'%':'—')+card('Dew point',dp==null?'—':dp+'°')+card('Pressure',o.barometricPressure&&o.barometricPressure.value!=null?(o.barometricPressure.value/3386.39).toFixed(2)+'"':'—')+card('Visibility',o.visibility&&o.visibility.value!=null?Math.min(10,Math.round(o.visibility.value/1609)) +' mi':'—');
+var m=Math.round((Date.now()-Date.parse(o.timestamp))/60000);$('nowAt').textContent='Observed at '+name+(isFinite(m)?' · '+(m<60?m+' min ago':Math.round(m/60)+' hr ago'):'');}
+function station(id,name){return fetch('https://api.weather.gov/stations/'+id+'/observations/latest',H).then(function(r){return r.json()}).then(function(d){var o=d.properties;if(!o||o.temperature.value==null)throw 0;show(o,name)})}
+function byPoint(la,lo){$('nowTxt').textContent='Finding the nearest station…';return fetch('https://api.weather.gov/points/'+la.toFixed(3)+','+lo.toFixed(3),H).then(function(r){return r.json()}).then(function(p){var c=p.properties.relativeLocation&&p.properties.relativeLocation.properties;if(c)$('nowWhere').textContent='Near '+c.city+', '+c.state;return fetch(p.properties.observationStations,H)}).then(function(r){return r.json()}).then(function(s){var f=s.features||[],i=0;function next(){if(i>=Math.min(4,f.length))throw 0;var st=f[i++].properties;return station(st.stationIdentifier,st.name).catch(next)}return next()})}
+function home(){$('nowWhere').textContent='St. Louis Lambert';return station('KSTL','St. Louis Lambert Airport').catch(function(){$('nowTxt').textContent='Conditions are not loading right now.'})}
+var saved=null;try{saved=JSON.parse(localStorage.getItem('fwNowLoc'))}catch(e){}
+if(saved&&isFinite(saved.la)){$('nowLoc').textContent='🏠 Use St. Louis';byPoint(saved.la,saved.lo).catch(home)}else home();
+$('nowLoc').addEventListener('click',function(){var b=this;if(saved){saved=null;try{localStorage.removeItem('fwNowLoc')}catch(e){}b.textContent='📍 Use my location';home();return}
+if(!navigator.geolocation){$('nowTxt').textContent='Your browser cannot share its location.';return}
+b.textContent='Locating…';navigator.geolocation.getCurrentPosition(function(p){saved={la:p.coords.latitude,lo:p.coords.longitude};try{localStorage.setItem('fwNowLoc',JSON.stringify(saved))}catch(e){}b.textContent='🏠 Use St. Louis';byPoint(saved.la,saved.lo).catch(function(){home()})},function(){b.textContent='📍 Use my location';$('nowAt').textContent='Location was not shared, so this shows St. Louis.'},{timeout:10000,maximumAge:600000})});
+setInterval(function(){saved?byPoint(saved.la,saved.lo).catch(function(){}):home()},600000);
+})();
+</script>
+
 <!-- LIVE RADAR & SATELLITE -->
 <section class="radar-section" id="radar">
   <div class="container">
@@ -458,7 +492,7 @@ footer{border-top-color:var(--gold)}
         <figcaption><span>📡 Live Radar</span><a href="radar.html">Full radar →</a></figcaption>
       </figure>
       <figure class="fw-mini" tabindex="0" aria-label="Live satellite loop. Point at it or focus it to make it bigger.">
-        <img id="fwSatMini" alt="Live GOES-East satellite loop of the United States" src="fw-hero-new.png">
+        <img id="fwSatMini" alt="Live GOES-East satellite loop of the United States" src="clouds.svg">
         <figcaption><span>🛰️ Live Satellite</span><a href="satellite.html">Full satellite →</a></figcaption>
       </figure>
     </div>
@@ -548,6 +582,21 @@ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)ret
         <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Weather Maps</div>
         <div style="font-size:0.8rem;color:var(--text-mid)">Dr. Nick's highs, lows and fronts</div>
       </a>
+      <a href="forecast-center.html#alerts" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
+        <div style="font-size:1.8rem">⚠️</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Alerts</div>
+        <div style="font-size:0.8rem;color:var(--text-mid)">Active warnings and watches</div>
+      </a>
+      <a href="forecast-center.html#severe" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
+        <div style="font-size:1.8rem">🌪️</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Severe Weather</div>
+        <div style="font-size:0.8rem;color:var(--text-mid)">Outlooks, storm potential, safety</div>
+      </a>
+      <a href="forecast-center.html#rainsnow" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
+        <div style="font-size:1.8rem">🌧️</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Rain &amp; Snow</div>
+        <div style="font-size:0.8rem;color:var(--text-mid)">Totals and the next 3 days</div>
+      </a>
       <a href="forecast-center.html#snowday" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
         <div style="font-size:1.8rem">❄️</div>
         <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Snow Day</div>
@@ -557,6 +606,11 @@ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)ret
         <div style="font-size:1.8rem">🌿</div>
         <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Allergy &amp; Air</div>
         <div style="font-size:0.8rem;color:var(--text-mid)">Pollen and air quality</div>
+      </a>
+      <a href="forecast-center.html#uv" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
+        <div style="font-size:1.8rem">🕶️</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">UV Index</div>
+        <div style="font-size:0.8rem;color:var(--text-mid)">When to protect your skin</div>
       </a>
       <a href="forecast-center.html#lakes" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
         <div style="font-size:1.8rem">🌊</div>
@@ -575,8 +629,23 @@ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)ret
       </a>
       <a href="forecast-center.html#aviation" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
         <div style="font-size:1.8rem">✈️</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Aviation</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">Airport flight conditions</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Aviation &amp; Travel</div>
+        <div style="font-size:0.8rem;color:var(--text-mid)">Airports, delays, roads</div>
+      </a>
+      <a href="forecast-center.html#almanac" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
+        <div style="font-size:1.8rem">📖</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Almanac</div>
+        <div style="font-size:0.8rem;color:var(--text-mid)">Sunrise, sunset, moon, yesterday</div>
+      </a>
+      <a href="forecast-center.html#climate" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
+        <div style="font-size:1.8rem">🌡️</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Climate</div>
+        <div style="font-size:0.8rem;color:var(--text-mid)">Weeks and months ahead, drought</div>
+      </a>
+      <a href="forecast-center.html#sky" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
+        <div style="font-size:1.8rem">🔭</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Night Sky</div>
+        <div style="font-size:0.8rem;color:var(--text-mid)">Planets, moon phases, meteor showers</div>
       </a>
       <a href="forecast-center.html#space" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
         <div style="font-size:1.8rem">🌌</div>
