@@ -1,0 +1,8 @@
+HRRR making 2026121914 19 hours
+HRRR 2026121914 done in 86s {'ptype': 19, 'refc': 19, 't2m': 19, 'dpt': 19, 'gust': 19, 'cape': 19, 'uh': 18, 'apcp': 18, 'snow': 18, 'snow10': 18, 'snowk': 18, 'ov': 19}
+RRFS making 2026121909 19 hours
+RRFS 2026121909 done in 38s {'ptype': 19, 'refc': 19, 't2m': 19, 'dpt': 19, 'gust': 19, 'cape': 19, 'uh': 18, 'apcp': 18, 'snow': 18, 'snow10': 18, 'snowk': 18, 'ov': 19}
+GFS making 2026121906 49 hours
+GFS 2026121906 done in 212s {'ptype': 49, 'refc': 49, 't2m': 49, 'dpt': 49, 'gust': 49, 'tcdc': 49, 'cape': 49, 'apcp': 48, 'snow10': 48, 'snowk': 48, 'ov': 49}
+ECMWF making 2026121900 53 hours
+ECMWF 2026121900 done in 631s {'ptype': 53, 't2m': 53, 'dpt': 53, 'gust': 34, 'tcdc': 53, 'cape': 53, 'apcp': 52, 'snow10': 52, 'snowk': 52, 'ov': 53}
