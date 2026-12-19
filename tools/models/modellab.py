@@ -50,6 +50,8 @@ BASE = {
     'gust': F(name='Wind gusts', unit='mph', conv=lambda v: v * 2.23694, clear=True,
               edges=[10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80],
               colors=['#cfe8ff', '#9fd0ff', '#62b0f5', '#2f86e0', '#5fcf8a', '#e8e15a', '#f6a53a', '#e8502a', '#b8162a', '#d23ca8', '#8a2bb8', '#ffffff']),
+    'wind': F(name='Wind speed', unit='mph', conv=lambda v: v * 2.23694, clear=True,
+              edges=[5, 10, 15, 20, 25, 30, 35, 40, 50, 60], colors=['#cfe8ff', '#9fd0ff', '#62b0f5', '#2f86e0', '#5fcf8a', '#e8e15a', '#f6a53a', '#e8502a', '#b8162a', '#d23ca8']),
     'tcdc': F(name='Cloud cover', unit='%', conv=lambda v: v, clear=True,
               edges=[10, 20, 30, 40, 50, 60, 70, 80, 90], colors=ramp(['#4b6283', '#8a9bb3', '#c3ccd8', '#eef1f5', '#ffffff'], 9)),
     'cape': F(name='Instability (CAPE)', unit='J/kg', conv=lambda v: v, clear=True,
@@ -222,7 +224,7 @@ class RRFS(Model):
             best = sorted(ks, key=lambda x: (('2dfld' not in x) * 4 + ('nomads' in x) * 2 + ('3km' not in x)))
             for x in best:
                 m = re.search(r'f(\d{2,3})', x.rsplit('/', 1)[-1])
-                if m: self.tpl[k] = (x[:m.start(1)] if False else x, m.group(1)); log('RRFS file pattern', x); return self.tpl[k]
+                if m: self.tpl[k] = (x[:m.start(1)] if False else x, m.group(1)); return self.tpl[k]
         self.tpl[k] = None; return None
     def url(self, run, fh, idx=False):
         t = self.find_tpl(run)
@@ -230,8 +232,6 @@ class RRFS(Model):
         key, sample = t; name = key.rsplit('/', 1)[-1]; nm = re.sub(r'f\d{2,3}', 'f%0*d' % (len(sample), fh), name, count=1)
         return self.B + '/' + key.rsplit('/', 1)[0] + '/' + nm + ('.idx' if idx else '')
     def wanted(self, now):
-        root = get(self.B + '/?list-type=2&delimiter=/&max-keys=60', text=True) or ''
-        log('RRFS bucket folders:', re.findall(r'<Prefix>([^<]+)</Prefix>', root)[:20])
         out = []
         for back in range(1, 12):
             run = now - dt.timedelta(hours=back)
@@ -241,6 +241,37 @@ class RRFS(Model):
             if len(out) >= 3: break
         if not out: log('RRFS sample keys', self.keys('rrfs.%s/' % (now - dt.timedelta(hours=3)).strftime('%Y%m%d'))[:15])
         return out
+
+class RTMA(Model):
+    """Real-Time Mesoscale Analysis: NOAA's hour-by-hour best picture of current weather, blending
+    surface observations with a short model forecast. One 'run' holds the last 24 hourly analyses;
+    hours are counted back from the newest one (0 = newest, -23 = a day ago)."""
+    key, name, res, attrib, step, analysis = 'rtma', 'RTMA', '2.5 km analysis · hourly, last 24 hours', 'NOAA/NCEP RTMA', 2, True
+    B = 'https://noaa-rtma-pds.s3.amazonaws.com'
+    fields = {'t2m': fld('t2m', match=':TMP:2 m above ground:'), 'dpt': fld('dpt', match=':DPT:2 m above ground:'), 'wind': fld('wind', match=':WIND:10 m above ground:'),
+              'gust': fld('gust', match=':GUST:10 m above ground:'), 'tcdc': fld('tcdc', match=':TCDC:entire atmosphere')}
+    ov = {'u': ':UGRD:10 m above ground:', 'v': ':VGRD:10 m above ground:'}
+    names = {}
+    def find_name(self, t):
+        """The analysis file for one hour; the exact name is found by listing that day's folder."""
+        day = t.strftime('%Y%m%d')
+        if day not in self.names:
+            x = get(self.B + '/?list-type=2&max-keys=1000&prefix=rtma2p5.%s/' % day, text=True) or ''
+            self.names[day] = re.findall(r'<Key>([^<]+)</Key>', x)
+            if not self.names[day]: log('RTMA: nothing listed for', day)
+        hh = 't%sz' % t.strftime('%H')
+        c = [k for k in self.names[day] if '.%s.' % hh in k and '2dvaranl' in k and not k.endswith('.idx') and '_ru' not in k]
+        c.sort(key=lambda k: ('ndfd' not in k, 'wexp' not in k, len(k)))
+        return c[0] if c else None
+    def url(self, run, fh, idx=False):
+        k = self.find_name(run + dt.timedelta(hours=fh))
+        return self.B + '/' + (k or 'missing') + ('.idx' if idx else '')
+    def wanted(self, now):
+        for back in range(0, 4):
+            t = now - dt.timedelta(hours=back)
+            if self.find_name(t) and get(self.url(t, 0, True), text=True): log('RTMA file', self.find_name(t)); return [(t, list(range(-23, 1)), t.strftime('%Y%m%d%H'))]
+        log('RTMA sample keys', (self.names.get(now.strftime('%Y%m%d')) or [])[:12])
+        return []
 
 class NBM(Model):
     key, name, res, attrib, step = 'nbm', 'NBM', '5 km shown · hourly to 48 h, then every 6 h', 'NOAA/NWS National Blend of Models', 2
@@ -352,7 +383,7 @@ def overlay(mslp, u, v, dx):
     return out
 
 POINTS = json.load(open(os.path.join(HERE, 'points.json')))
-PT_KEYS = ['t2m', 'dpt', 'gust', 'apcp', 'snow', 'tcdc', 'cape', 'ptype']
+PT_KEYS = ['t2m', 'dpt', 'gust', 'apcp', 'snow', 'tcdc', 'cape', 'ptype', 'wind']
 def point_ix(grid):
     lat = np.array([p[1] for p in POINTS]); lon = np.array([p[2] for p in POINTS])
     i, j = grid_index(grid, lat, lon); i = np.round(i).astype(int); j = np.round(j).astype(int)
@@ -451,12 +482,12 @@ def do_model(M, now):
         if d in M.fields: shutil.rmtree(os.path.join(root, d)); changed = True
     if not changed: return False
     runs.sort(key=lambda r: (r['run'], r['last']), reverse=True)
-    meta = {'v': 2, 'model': M.name, 'res': M.res, 'attrib': M.attrib, 'made': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'grid': grid, 'runs': runs,
+    meta = {'v': 2, 'model': M.name, 'res': M.res, 'attrib': M.attrib, 'analysis': bool(getattr(M, 'analysis', False)), 'made': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'grid': grid, 'runs': runs,
             'fields': {k: {kk: f[kk] for kk in ('name', 'unit', 'edges', 'colors', 'clear', 'labels', 'groups') if kk in f} for k, f in M.fields.items()}}
     with open(os.path.join(root, 'latest.json'), 'w') as fp: json.dump(meta, fp, separators=(',', ':'))
     return True
 
-MODELS = {'hrrr': HRRR, 'rrfs': RRFS, 'nbm': NBM, 'gfs': GFS, 'ecmwf': ECMWF}
+MODELS = {'rtma': RTMA, 'hrrr': HRRR, 'rrfs': RRFS, 'nbm': NBM, 'gfs': GFS, 'ecmwf': ECMWF}
 def main():
     now = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0); changed = False
     only = os.environ.get('MODELS', '').split(',') if os.environ.get('MODELS') else list(MODELS)
@@ -465,7 +496,7 @@ def main():
         except Exception as e:
             import traceback; log(key, 'failed:', repr(e)); log(traceback.format_exc()[-1500:])
     with open(os.path.join(OUT, 'points.json'), 'w') as fp: json.dump(POINTS, fp, separators=(',', ':'))
-    with open(os.path.join(OUT, 'models.json'), 'w') as fp: json.dump([{'key': k, 'name': MODELS[k].name, 'res': MODELS[k].res} for k in MODELS if os.path.exists(os.path.join(OUT, k, 'latest.json'))], fp)
+    with open(os.path.join(OUT, 'models.json'), 'w') as fp: json.dump([{'key': k, 'name': MODELS[k].name, 'res': MODELS[k].res, 'analysis': bool(getattr(MODELS[k], 'analysis', False))} for k in MODELS if os.path.exists(os.path.join(OUT, k, 'latest.json'))], fp)
     if not changed: open(os.path.join(OUT, 'SKIP'), 'w').close(); log('Nothing new')
     return 0
 

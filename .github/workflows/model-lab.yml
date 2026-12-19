@@ -33,7 +33,7 @@ jobs:
       - name: Install tools
         run: pip install --quiet pygrib numpy pillow contourpy
       - name: Make HRRR and NBM maps
-        run: rm -rf out/rrfs; python3 src/tools/models/modellab.py out; python3 src/tools/models/satlist.py out
+        run: MODELS=rtma python3 src/tools/models/modellab.py out; python3 src/tools/models/satlist.py out
       - name: Publish to the models branch
         run: |
           cd out
