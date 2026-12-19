@@ -157,7 +157,7 @@ class Model:
         if not it: return None
         lines = parse_idx(it); got = {}
         for k, f in self.fields.items():
-            if fh < f.get('first', 0) or (fh not in self.show and not f.get('sum')): continue
+            if (f.get('first') is not None and fh < f['first']) or (fh not in self.show and not f.get('sum')): continue
             if f.get('kind') == 'ptype':
                 for p, m in PT['ptype'].items():
                     hit = find_plain(lines, m)
@@ -338,7 +338,7 @@ class ECMWF(Model):
             if j.get('levtype') == 'sfc' and j.get('param') not in rows: rows[j['param']] = (j['_offset'], j['_offset'] + j['_length'] - 1)
         got = {}
         for k, f in self.fields.items():
-            if fh < f.get('first', 0) or fh not in self.show: continue
+            if (f.get('first') is not None and fh < f['first']) or fh not in self.show: continue
             if f['param'] in rows: got[k] = ('one', rows[f['param']])
         for p, m in self.ov.items():
             if m in rows: got['ov.' + p] = ('one', rows[m])
