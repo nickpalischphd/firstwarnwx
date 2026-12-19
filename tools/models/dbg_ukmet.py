@@ -26,8 +26,12 @@ for p in pre:
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import modellab as ml
-M = ml.UKMET(); w = M.wanted(dt.datetime.utcnow()); print('wanted', [(r.strftime('%Y%m%d%H'), len(h), h[:6]) for r, h, _ in w])
-if w:
-    run, hrs, rid = w[0]
-    for fh in hrs[:3]:
-        loc = M.locate(run, fh); print(fh, 'loc', sorted(loc)); res = M.fetch(run, fh, loc); print('   got', {k: len(v) for k, v in res.items()})
+M = ml.UKMET(); run = dt.datetime(2026, 12, 19, 12)
+u = M.B + '/?list-type=2&max-keys=1000&prefix=global-deterministic-10km/%s/' % M.run_id(run)
+print('URL', u); x = ml.get(u, text=True); print('GET', None if x is None else len(x), (x or '')[:300])
+have = M.listing(run); print('listing', len(have))
+now = dt.datetime.utcnow(); print('now', now)
+for back in range(4, 40):
+    r = now - dt.timedelta(hours=back)
+    if r.hour % 12: continue
+    print('try', r, M.run_id(r), len(M.listing(r)))
