@@ -43,7 +43,8 @@ jobs:
       - name: Decide whether to make new maps
         id: need
         run: |
-          if [ "${{ github.event_name }}" != "push" ] || [ ! -f "out/${{ matrix.model }}/latest.json" ]; then echo "make=yes" >> "$GITHUB_OUTPUT"; else echo "make=no" >> "$GITHUB_OUTPUT"; fi
+          # A website update (push) never waits on new maps: it uses the ones made last time.
+          if [ "${{ github.event_name }}" != "push" ]; then echo "make=yes" >> "$GITHUB_OUTPUT"; else echo "make=no" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-python@v5
         if: steps.need.outputs.make == 'yes'
         with:

@@ -469,6 +469,7 @@ class ECMWF(Model):
 
 class AIFS(ECMWF):
     threads, inner = 4, 1
+    def wanted(self, now): return super().wanted(now)[:1]  # one run keeps it under the time limit
     key, name, res, attrib, group, path = 'aifs', 'ECMWF-AIFS', '25 km · AI model · every 6 h to 15 days', 'ECMWF AIFS open data (CC BY 4.0)', 'global', 'aifs-single'
     fields = {'t2m': fld('t2m', param='2t'), 'dpt': fld('dpt', param='2d'), 'tcdc': fld('tcdc', param='tcc'), 'apcp': fld('apcp', param='tp', conv=lambda v: v * 39.3701, first=6, acc=True),
               'snow': fld('snow', name='Snowfall (model, 10:1)', param='sf', conv=lambda v: v * 393.701, first=6, swe10=True), 'snow10': fld('snow10', first=6), 'snowk': fld('snowk', first=6)}
