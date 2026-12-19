@@ -53,12 +53,15 @@ def radar_frame(t, world):
         for ox in range(k):
             sub = a[np.clip(rj + oy - k // 2, 0, a.shape[0] - 1)][:, np.clip(ci + ox - k // 2, 0, a.shape[1] - 1)]
             best = np.maximum(best, sub)
-    dbz = best.astype('float32') * 0.5 - 32.5; dbz[best == 0] = np.nan
+    dbz = best.astype('float32') * 0.5 - 32.5; dbz[(best == 0) | (dbz < 15)] = np.nan
+    # drop lone specks (ground clutter, birds, bugs): keep echoes with at least 3 echo neighbours
+    m = ~np.isnan(dbz); p = np.pad(m, 1); nb = sum(p[1 + dy:p.shape[0] - 1 + dy, 1 + dx:p.shape[1] - 1 + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1)) - m
+    dbz[m & (nb < 3)] = np.nan
     idx = np.digitize(dbz, REFC_EDGES).astype('uint8'); idx[np.isnan(dbz)] = 0
     return idx
 
 # ---------------- satellite ----------------
-SAT = {'geocolor': ('GOES-East_ABI_GeoColor', 'image/jpeg', 'jpg'), 'ir': ('GOES-East_ABI_Band13_Clean_Infrared', 'image/png', 'png')}
+SAT = {'geocolor': ('GOES-East_ABI_GeoColor', 'image/jpeg', 'jpg'), 'ir': ('GOES-East_ABI_Band13_Clean_Infrared', 'image/jpeg', 'jpg')}
 def sat_frame(layer, fmt, t):
     url = ('https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&STYLES=&SRS=EPSG:4326'
            f'&LAYERS={layer}&BBOX={W},{S},{E},{N}&WIDTH={NX}&HEIGHT={NY}&FORMAT={fmt}&TRANSPARENT=TRUE&TIME={iso(t)}')
