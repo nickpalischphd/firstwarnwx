@@ -553,7 +553,7 @@ class UKMET(Model):
             if not m: break
             tok = m.group(1)
         self.files[rid] = {k.rsplit('/', 1)[-1] for k in keys}; return self.files[rid]
-    def fn(self, run, fh, var): rid = self.run_id(run); return '%s-PT%04dH00M-%s.nc' % (rid, fh, var)
+    def fn(self, run, fh, var): return '%s-PT%04dH00M-%s.nc' % (self.run_id(run + dt.timedelta(hours=fh)), fh, var)  # files are named by valid time
     def url_of(self, run, fh, var): return '%s/global-deterministic-10km/%s/%s' % (self.B, self.run_id(run), self.fn(run, fh, var))
     def wanted(self, now):
         for back in range(4, 40):
