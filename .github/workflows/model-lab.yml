@@ -1,47 +1,33 @@
-name: Model Lab (HRRR and NBM maps)
-
+name: Model Lab test (new models)
 on:
-  schedule:
-    - cron: '18 * * * *'
-    - cron: '48 * * * *'
   workflow_dispatch:
   push:
     branches: [models-dev]
-
 permissions:
-  contents: write
-
-concurrency:
-  group: model-lab-test
-  cancel-in-progress: false
-
+  contents: read
 jobs:
-  hrrr:
+  icon-probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with:
-          sparse-checkout: tools/models
-          path: src
-      - name: Get the maps already made
-        run: |
-          git clone -q --depth 1 -b models-test "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" out || mkdir -p out
+        with: {sparse-checkout: tools/models}
+      - run: python3 tools/models/probe_icon.py
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        model: [gdps, rdps, hrdps, ukmet, aifs]
+    steps:
+      - uses: actions/checkout@v4
+        with: {sparse-checkout: tools/models}
       - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Install tools
-        run: pip install --quiet pygrib numpy pillow contourpy scipy netCDF4
-      - name: Make HRRR and NBM maps
-        run: python3 src/tools/models/probe.py || true; rm -rf out/*; MODELS=rap,gefs,aifs,gdps,rdps,hrdps,ukmet MAXRUNS=1 timeout 50m python3 src/tools/models/modellab.py out; tail -60 out/log.txt; du -sh out/* | sort -h
-      - name: Publish to the models branch
+        with: {python-version: '3.12'}
+      - run: pip install --quiet pygrib numpy pillow contourpy scipy netCDF4
+      - name: Make maps
         run: |
-          cd out
-          rm -f SKIP
-          [ -d .git ] || git init -q -b models
-          git config user.name "First Warn Model Lab"
-          git config user.email "actions@users.noreply.github.com"
-          git checkout -q --orphan fresh
-          git add -A
-          git commit -q -m "HRRR maps $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" fresh:models-test
+          mkdir -p out; start=$(date +%s)
+          MODELS=${{ matrix.model }} MAXRUNS=1 timeout 50m python3 tools/models/modellab.py out || echo "EXIT $?"
+          echo "TOOK $(( $(date +%s) - start ))s"; tail -30 out/log.txt; du -sh out/* | sort -h | tail -5; find out -name '*.png' | wc -l

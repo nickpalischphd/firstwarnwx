@@ -241,19 +241,18 @@ class Model:
                 hit = find_plain(lines, m)
                 if hit: got['ov.' + p] = ('one', hit)
         return got
+    inner = 1  # files fetched at the same time within one hour (on top of `threads` hours at once)
     def fetch(self, run, fh, loc):
-        out = {}
-        for k, (kind, v) in loc.items():
-            if k.startswith('lazy.'): continue
-            if kind == 'url':
-                d = get(v)
-                if d: out[k] = d
-            elif kind == 'one':
-                d = get(self.url(run, fh), v)
-                if d: out[k] = d
-            else:
-                out[k] = [(a0, d) for a0, rg in v for d in [get(self.url(run, fh), rg)] if d]
-        return out
+        def one(item):
+            k, (kind, v) = item
+            if kind == 'url': return k, get(v)
+            if kind == 'one': return k, get(self.url(run, fh), v)
+            return k, [(a0, d) for a0, rg in v for d in [get(self.url(run, fh), rg)] if d]
+        items = [it for it in loc.items() if not it[0].startswith('lazy.')]
+        if self.inner > 1 and len(items) > 1:
+            with ThreadPoolExecutor(self.inner) as ex: res = list(ex.map(one, items))
+        else: res = [one(it) for it in items]
+        return {k: d for k, d in res if d}
 
 class HRRR(Model):
     key, name, res, attrib, group = 'hrrr', 'HRRR', '3 km · hourly', 'NOAA/NCEP HRRR', 'hires'
@@ -466,6 +465,7 @@ class ECMWF(Model):
 
 
 class AIFS(ECMWF):
+    threads, inner = 6, 3
     key, name, res, attrib, group, path = 'aifs', 'ECMWF-AIFS', '25 km · AI model · every 6 h to 15 days', 'ECMWF AIFS open data (CC BY 4.0)', 'global', 'aifs-single'
     fields = {'t2m': fld('t2m', param='2t'), 'dpt': fld('dpt', param='2d'), 'tcdc': fld('tcdc', param='tcc'), 'apcp': fld('apcp', param='tp', conv=lambda v: v * 39.3701, first=6, acc=True),
               'snow': fld('snow', name='Snowfall (model, 10:1)', param='sf', conv=lambda v: v * 393.701, first=6, swe10=True), 'snow10': fld('snow10', first=6), 'snowk': fld('snowk', first=6)}
@@ -473,7 +473,7 @@ class AIFS(ECMWF):
 
 class MSC(Model):
     """Environment and Climate Change Canada models from the MSC Datamart: one GRIB2 file per field and hour."""
-    regrid, threads, group = True, 8, 'regional'
+    regrid, threads, inner, group = True, 6, 5, 'regional'
     DD = 'https://dd.weather.gc.ca'
     base = {}
     def fname(self, run, fh, var):
@@ -512,9 +512,9 @@ class MSC(Model):
 GEM_FIELDS = {'ptype': fld('ptype'), 't2m': fld('t2m'), 'dpt': fld('dpt'), 'gust': fld('gust'), 'tcdc': fld('tcdc'), 'cape': fld('cape'), 'apcp': fld('apcp', first=1),
               'snow10': fld('snow10'), 'snowk': fld('snowk')}
 class GDPS(MSC):
-    key, name, res, attrib, group = 'gdps', 'GDPS', '15 km · Canadian global · every 3 h to 10 days', 'Environment and Climate Change Canada (GDPS)', 'global'
+    key, name, res, attrib, group = 'gdps', 'GDPS', '15 km · Canadian global · every 3 h to 6 days, then 6 h to 10 days', 'Environment and Climate Change Canada (GDPS)', 'global'
     path, prod, gridname, every, last = 'model_gdps/15km', 'GDPS', 'LatLon0.15', 12, 240
-    HOURS = list(range(0, 241, 3)); fields = dict(GEM_FIELDS, apcp=fld('apcp', first=3))
+    HOURS = list(range(0, 145, 3)) + list(range(150, 241, 6)); fields = dict(GEM_FIELDS, apcp=fld('apcp', first=3))
     v = {'t2m': 'AirTemp_AGL-2m', 'dpt': 'DewPoint_AGL-2m', 'gust': 'WindGust_AGL-10m', 'tcdc': 'TotalCloudCover_Sfc', 'cape': 'CAPE_Sfc', 'apcp': 'Precip-Accum_Sfc', 'psfc': 'Pressure_Sfc'}
     acc = {'snow': 'Snow-Accum_Sfc', 'rain': 'Rain-Accum_Sfc', 'frz': 'FreezingRain-Accum_Sfc', 'sleet': 'IcePellets-Accum_Sfc'}
     tlev = 'AirTemp_IsbL-%04d'; ovv = {'mslp': 'Pressure_MSL', 'u': 'WindU_AGL-10m', 'v': 'WindV_AGL-10m'}
@@ -534,6 +534,7 @@ class HRDPS(MSC):
 class UKMET(Model):
     """Met Office global model (NetCDF, one file per field and step) from its AWS open data."""
     key, name, res, attrib, regrid, nc, threads, group = 'ukmet', 'UKMET', '10 km · Met Office global · every 3 h to 3 days, then 6 h to 7 days', 'Met Office global model (open data)', True, True, 6, 'global'
+    inner = 4
     B = 'https://met-office-atmospheric-model-data.s3.eu-west-2.amazonaws.com'
     fields = {'ptype': fld('ptype'), 't2m': fld('t2m'), 'dpt': fld('dpt'), 'gust': fld('gust'), 'tcdc': fld('tcdc'), 'cape': fld('cape'), 'apcp': fld('apcp', conv=lambda v: v / 25.4, first=1, stepacc=True), 'snow10': fld('snow10')}
     v = {'t2m': 'temperature_at_screen_level', 'dpt': 'temperature_of_dew_point_at_screen_level', 'gust': 'wind_gust_at_10m', 'tcdc': 'cloud_amount_of_total_cloud', 'cape': 'CAPE_surface'}
