@@ -1,7 +1,7 @@
 // First Warn Weather — Service Worker
 // Caches core assets for offline use and fast loading
 
-const CACHE_NAME = 'firstwarnwx-v6';
+const CACHE_NAME = 'firstwarnwx-v7';
 const OFFLINE_URL = '/offline.html';
 
 // Files to cache immediately on install
@@ -82,18 +82,28 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // For everything else: cache first, then network
+  // Other websites (radar, models, maps, air quality…): let the browser handle them, never keep old copies
+  if (url.origin !== self.location.origin) return;
+
+  // Data and posted graphics change all the time: always try the network first
+  if (url.pathname.endsWith('.json') || url.pathname.startsWith('/models-data/') || url.pathname.startsWith('/graphics/') || url.pathname.startsWith('/watchers/')) {
+    event.respondWith(
+      fetch(event.request).then(response => {
+        if (response && response.status === 200) { const clone = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone)); }
+        return response;
+      }).catch(async () => (await caches.match(event.request)) || new Response('', { status: 503 }))
+    );
+    return;
+  }
+
+  // Pictures, styles and scripts: show the saved copy right away, then refresh it in the background
   event.respondWith(
     caches.match(event.request).then(cached => {
-      if (cached) return cached;
-      return fetch(event.request).then(response => {
-        // Only cache valid responses for same-origin assets
-        if (response && response.status === 200 && event.request.url.startsWith(self.location.origin)) {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
-        }
+      const fresh = fetch(event.request).then(response => {
+        if (response && response.status === 200) { const clone = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone)); }
         return response;
-      }).catch(() => new Response('', { status: 503 }));
+      }).catch(() => cached || new Response('', { status: 503 }));
+      return cached || fresh;
     })
   );
 });

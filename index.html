@@ -98,6 +98,17 @@ nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(8,12,24,0.97
 
 /* RADAR SECTION */
 .radar-section{background:var(--dark-mid);padding:3rem 2rem}
+.fw-media{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:1.2rem;position:relative}
+.fw-mini{position:relative;background:var(--dark);border:1px solid var(--border);border-radius:6px;overflow:hidden;transition:transform .3s ease,box-shadow .3s ease;transform-origin:center top;z-index:1}
+.fw-mini iframe,.fw-mini img{display:block;width:100%;height:260px;border:0;object-fit:cover}
+.fw-mini figcaption{display:flex;justify-content:space-between;align-items:center;padding:.55rem .8rem;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.85rem}
+.fw-mini figcaption a{color:var(--gold);text-decoration:none}
+@media(hover:hover) and (min-width:900px){.fw-mini:hover,.fw-mini:focus-within,.fw-mini:focus{transform:scale(1.6);z-index:30;box-shadow:0 20px 60px rgba(0,0,0,.6)}.fw-media .fw-mini:first-child{transform-origin:left top}.fw-media .fw-mini:last-child{transform-origin:right top}}
+@media(prefers-reduced-motion:reduce){.fw-mini{transition:none}}
+@media(max-width:700px){.fw-media{grid-template-columns:1fr}}
+.narr-clip{max-height:10.5em;overflow:hidden;position:relative}
+.narr-clip:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3.5em;background:linear-gradient(transparent,var(--dark-mid,#0a3a78))}
+.narr-more{margin-top:.6rem;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:.85rem;background:transparent;color:var(--gold);border:1px solid var(--gold);border-radius:3px;padding:.45rem 1rem;min-height:40px;cursor:pointer}
 .radar-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;margin-top:1.5rem}
 .radar-frame{background:var(--dark);border:1px solid var(--border);border-radius:4px;overflow:hidden}
 .radar-frame iframe{width:100%;height:500px;display:block;border:none}
@@ -345,12 +356,11 @@ footer{border-top-color:var(--gold)}
     <div class="nav-brand-text">First Warn Weather<span>First. Accurate. Trusted.</span></div>
   </a>
   <ul class="nav-links">
-    <li><a href="#radar">Radar</a></li>
+    <li><a href="radar.html">Radar</a></li>
     <li><a href="#forecast">Forecast</a></li>
     <li><a href="forecast-center.html">Forecast Center</a></li>
     <li><a href="forecast.html#alerts" class="nav-alert-btn">⚡ Alerts</a></li>
-    <li><a href="#window">Dr. Nick's Window</a></li>
-    <li><a href="#about">About</a></li>
+    <li><a href="about.html">About</a></li>
     <li><a href="#pollen">Pollen</a></li>
     <li><a href="#connect">Contact</a></li>
     <li><a href="weather-desk.html">Weather Desk</a></li>
@@ -366,8 +376,7 @@ footer{border-top-color:var(--gold)}
   <a href="#forecast" onclick="toggleMenu()">⛅ Forecast</a>
   <a href="forecast-center.html">🗂️ Forecast Center</a>
   <a href="forecast.html" onclick="toggleMenu()">⚡ Full Forecast & Alerts</a>
-  <a href="#window" onclick="toggleMenu()">🪟 Dr. Nick's Window</a>
-  <a href="#about" onclick="toggleMenu()">👤 About Dr. Nick</a>
+  <a href="about.html">👤 About Dr. Nick</a>
   <a href="#pollen" onclick="toggleMenu()">🌿 Pollen & Air Quality</a>
   <a href="weather-desk.html" onclick="toggleMenu()">📰 Weather Desk</a>
   <a href="models.html" onclick="toggleMenu()">🛰️ Model Lab</a>
@@ -436,41 +445,29 @@ footer{border-top-color:var(--gold)}
 
 <div class="stripe"></div>
 
-<!-- LIVE RADAR -->
+<!-- LIVE RADAR & SATELLITE -->
 <section class="radar-section" id="radar">
   <div class="container">
     <p class="sec-label">Live Radar & Satellite</p>
-    <h2 class="sec-title">First Warn <span>Live Radar</span></h2>
-    <p class="sec-body">Interactive live radar for the St. Louis region and full coverage area — updated continuously.</p>
-    <div class="radar-grid fade-up">
-      <div class="radar-frame">
-        <iframe src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0F&metricWind=mph&zoom=7&overlay=radar&product=radar&level=surface&lat=38.627&lon=-90.197" title="First Warn Live Radar" allowfullscreen allow="fullscreen" style="width:100%;height:500px;display:block;border:none"></iframe>
-      </div>
-      <div class="radar-sidebar">
-        <a href="https://web.weatherwise.app/#map=3.69/27.46/-109.59&rt=KLSX&rp=REF0" target="_blank" class="radar-card">
-          <h4>📡 St. Louis (KLSX) Radar</h4>
-          <p>Primary radar — full interactive view for St. Louis Metro, Central MO, and Southern IL</p>
-        </a>
-        <a href="https://radar.weather.gov/station/KPAH/standard" target="_blank" class="radar-card">
-          <h4>📡 Paducah (KPAH)</h4>
-          <p>Southeast MO and Southern IL Bootheel region radar coverage</p>
-        </a>
-        <a href="https://radar.weather.gov/station/KSRX/standard" target="_blank" class="radar-card">
-          <h4>📡 Fort Smith (KSRX)</h4>
-          <p>Southern Missouri and Ozarks region supplemental coverage</p>
-        </a>
-        <a href="https://www.star.nesdis.noaa.gov/GOES/sector_band.php?sat=G16&sector=umv&band=11&length=12" target="_blank" class="radar-card">
-          <h4>🛰️ GOES-16 Satellite</h4>
-          <p>Live GOES-16 satellite imagery — cloud cover and storm development for the region</p>
-        </a>
-        <a href="https://www.weather.gov/lsx/warnings" target="_blank" class="radar-card">
-          <h4>⚠️ NWS Active Warnings</h4>
-          <p>Current warnings, watches, and advisories from NWS St. Louis</p>
-        </a>
-      </div>
+    <h2 class="sec-title">First Warn <span>Live Radar</span> &amp; <span>Satellite</span></h2>
+    <p class="sec-body">Point at a map to make it bigger, or open the full radar and satellite pages.</p>
+    <div class="fw-media fade-up">
+      <figure class="fw-mini" tabindex="0" aria-label="Live radar. Point at it or focus it to make it bigger.">
+        <iframe src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0F&metricWind=mph&zoom=6&overlay=radar&product=radar&level=surface&lat=38.627&lon=-90.197" title="First Warn Live Radar" loading="lazy" allowfullscreen></iframe>
+        <figcaption><span>📡 Live Radar</span><a href="radar.html">Full radar →</a></figcaption>
+      </figure>
+      <figure class="fw-mini" tabindex="0" aria-label="Live satellite loop. Point at it or focus it to make it bigger.">
+        <img id="fwSatMini" alt="Live GOES-East satellite loop of the United States" src="fw-hero-new.png">
+        <figcaption><span>🛰️ Live Satellite</span><a href="satellite.html">Full satellite →</a></figcaption>
+      </figure>
     </div>
   </div>
 </section>
+<script>
+(function(){var B='https://raw.githubusercontent.com/nickpalischphd/firstwarnwx/live/',im=document.getElementById('fwSatMini');if(!im)return;
+fetch(B+'live.json?t='+Date.now()).then(function(r){return r.json()}).then(function(m){var f=(m.layers&&m.layers.geocolor&&m.layers.geocolor.frames)||[];if(!f.length)return;var urls=f.map(function(x){return B+x.f}),i=urls.length-1;urls.forEach(function(u){var p=new Image();p.src=u});im.src=urls[i];
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;setInterval(function(){i=(i+1)%urls.length;im.src=urls[i]},i===urls.length-1?700:700);}).catch(function(){});})();
+</script>
 
 <div class="stripe"></div>
 
@@ -494,115 +491,14 @@ footer{border-top-color:var(--gold)}
         <div id="fgExtras" hidden></div>
         <div class="forecast-narrative">
           <h3>Dr. Nick's <span>Discussion</span></h3>
-          <div id="forecastNarrativeText"></div>
+          <div id="forecastNarrativeText" class="narr-clip"></div>
+          <button type="button" class="narr-more" id="narrMore" aria-expanded="false" aria-controls="forecastNarrativeText" hidden>Read more ▾</button>
         </div>
         <div id="fg10day" hidden></div>
       </div>
     </div>
     <div style="margin-top:1.2rem;text-align:center">
       <a href="forecast.html" class="btn-red">View Full Forecast Page →</a>
-    </div>
-  </div>
-</section>
-
-<div class="stripe"></div>
-
-<!-- DR NICK'S WINDOW -->
-<section class="window-section" id="window">
-  <div class="container">
-    <div class="window-inner">
-      <div class="window-illustration fade-up">
-        <div class="window-frame">
-          <div class="window-top">
-            <div class="window-pane" id="leftPane">
-              <div class="window-clouds">
-                <div class="cloud"></div>
-                <div class="cloud"></div>
-                <div class="cloud"></div>
-              </div>
-              <div class="window-glow"></div>
-              <div class="window-lightning">
-                <svg viewBox="0 0 14 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <polygon points="9,0 3,18 7,18 1,36 11,14 7,14" fill="#d8eeff" opacity="0.95"/>
-                </svg>
-              </div>
-              <div class="window-rain" id="windowRain"></div>
-              <div class="window-horizon"></div>
-            </div>
-            <div class="window-pane" id="rightPane">
-              <div class="window-clouds">
-                <div class="cloud"></div>
-                <div class="cloud"></div>
-              </div>
-              <div class="window-glow" style="animation-delay:2.2s"></div>
-              <div class="window-rain" id="windowRain2"></div>
-              <div class="window-horizon"></div>
-            </div>
-          </div>
-          <div class="window-bottom">
-            <div class="window-sill"></div>
-          </div>
-        </div>
-        <div class="dr-nick-silhouette">
-          <img src="dr-nick.jpg" alt="Dr. Nick looking out his window" id="windowPhoto">
-        </div>
-        <div class="window-label">Dr. Nick · First Warn Weather</div>
-      </div>
-      <div class="window-content fade-up" style="transition-delay:0.15s">
-        <p class="sec-label">Weather Blog</p>
-        <h2 class="sec-title">Weather From <span>Dr. Nick's</span> <em>Window</em></h2>
-        <p class="window-subtitle">Reflections, observations & weather education from Dr. Nick</p>
-        <p class="sec-body">Every day brings a new weather story. Dr. Nick shares his observations, explanations, and weather insights — helping you understand not just what's happening outside, but why.</p>
-        <div class="window-posts" id="windowPosts">
-          <div class="no-window-posts" id="noWindowPosts">Weather blog posts coming soon. Check back after Dr. Nick posts his first weather reflection!</div>
-        </div>
-        <div style="margin-top:1.5rem">
-          <a href="forecast.html" class="btn-red">View Full Forecast →</a>
-          <a href="https://www.facebook.com/nickswx" target="_blank" class="btn-outline-w" style="margin-left:0.8rem">Follow on Facebook →</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="stripe"></div>
-
-<!-- ABOUT DR NICK -->
-<section class="about-section" id="about">
-  <div class="container">
-    <div class="about-grid">
-      <div class="fade-up">
-        <div class="wrn-badge" style="margin-bottom:1rem">
-          <img src="wrn-logo.jpg" alt="NWS Weather-Ready Nation Ambassador" style="height:80px;object-fit:contain;display:block;margin:0 auto">
-          <p style="font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#333;margin-top:0.5rem;text-align:center">NWS Weather-Ready Nation Ambassador</p>
-        </div>
-        <div class="about-photo-wrap">
-          <img src="dr-nick.jpg" alt="Dr. Nick — First Warn Weather Meteorologist" style="width:100%;border-radius:4px;display:block">
-        </div>
-      </div>
-      <div class="fade-up" style="transition-delay:0.2s">
-        <p class="sec-label">About the Meteorologist</p>
-        <h2 class="sec-title">Meet <span>Dr. Nick</span></h2>
-        <div class="about-tags">
-          <span class="tag">Meteorologist</span>
-          <span class="tag">PhD — Higher Education Leadership</span>
-          <span class="tag">Executive Juris Doctorate</span>
-          <span class="tag">NWS WRN Ambassador</span>
-          <span class="tag">Public Safety Professional</span>
-          <span class="tag">Author</span>
-          <span class="tag">Ordained Minister</span>
-        </div>
-        <p class="sec-body">Dr. Nick is a meteorologist and public safety professional dedicated to providing clear, accurate, and timely weather information to communities across Missouri and Southern Illinois.</p>
-        <br>
-        <p class="sec-body">As an <strong style="color:#fff">NWS Weather-Ready Nation Ambassador</strong>, Dr. Nick is committed to building weather-ready communities — helping families and businesses prepare before severe weather strikes. Holding a PhD in Higher Education Leadership and an Executive Juris Doctorate, he brings expertise, credibility, and genuine care to every forecast.</p>
-        <br>
-        <p class="sec-body">When he's not forecasting, Dr. Nick writes for <em>Dr. Nick's Matter of Perspective</em>, serves as an ordained minister, and spends time with his four Corgis — Willow, Mogwai, Winston, and Baxter.</p>
-        <br>
-        <div style="display:flex;gap:1rem;flex-wrap:wrap">
-          <a href="https://inspirewithdrnick.com" target="_blank" class="btn-red">Visit Inspire with Dr. Nick</a>
-          <a href="#connect" class="btn-outline-w">Contact Dr. Nick</a>
-        </div>
-      </div>
     </div>
   </div>
 </section>
@@ -639,17 +535,17 @@ footer{border-top-color:var(--gold)}
   <div class="container">
     <p class="sec-label">More Forecasts</p>
     <h2 class="sec-title">First Warn <span>Forecast Center</span></h2>
-    <p class="sec-body">Day-by-day forecasts, weather maps, snow day chances, allergies, lakes and rivers, activities, and space weather, with Dr. Nick's latest graphics.</p>
+    <p class="sec-body">Dr. Nick's 10 day forecast and weather maps, plus snow day chances, allergies, lakes and rivers, activities, hot air balloon and aviation weather, and space weather.</p>
     <div class="fade-up fw-fcgrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1.5rem">
       <a href="forecast-center.html#days" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
         <div style="font-size:1.8rem">📅</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">7 Day</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">Today through day 7</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">10 Day</div>
+        <div style="font-size:0.8rem;color:var(--text-mid)">Dr. Nick's day-by-day forecast</div>
       </a>
       <a href="forecast-center.html#maps" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
         <div style="font-size:1.8rem">🗺️</div>
         <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Weather Maps</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">Highs, lows and fronts</div>
+        <div style="font-size:0.8rem;color:var(--text-mid)">Dr. Nick's highs, lows and fronts</div>
       </a>
       <a href="forecast-center.html#snowday" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
         <div style="font-size:1.8rem">❄️</div>
@@ -670,6 +566,16 @@ footer{border-top-color:var(--gold)}
         <div style="font-size:1.8rem">⛳</div>
         <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Activities</div>
         <div style="font-size:0.8rem;color:var(--text-mid)">Best times to get outside</div>
+      </a>
+      <a href="forecast-center.html#balloon" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
+        <div style="font-size:1.8rem">🎈</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Hot Air Balloons</div>
+        <div style="font-size:0.8rem;color:var(--text-mid)">Morning and evening flying weather</div>
+      </a>
+      <a href="forecast-center.html#aviation" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
+        <div style="font-size:1.8rem">✈️</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Aviation</div>
+        <div style="font-size:0.8rem;color:var(--text-mid)">Airport flight conditions</div>
       </a>
       <a href="forecast-center.html#space" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
         <div style="font-size:1.8rem">🌌</div>
@@ -943,7 +849,7 @@ fetch(u).then(function(r){return r.json()}).then(function(d){if(!Array.isArray(d
         <a href="#forecast">Today's Forecast</a>
         <a href="forecast-center.html">Forecast Center</a>
         <a href="forecast.html">Full Forecast Page</a>
-        <a href="#window">Dr. Nick's Window</a>
+        <a href="about.html">About Dr. Nick</a>
         <a href="#coverage">Coverage Area</a>
         <a href="#pollen">Pollen & Air Quality</a>
         <a href="#shop">Shop</a>
@@ -1069,6 +975,7 @@ async function loadForecast(){
     document.getElementById('forecastMain').style.display='block';
     document.getElementById('forecastDateLabel').textContent='Posted: '+(d.date||'Today')+' · Dr. Nick';
     document.getElementById('forecastNarrativeText').textContent=d.narrative;
+    (function(){var t=document.getElementById('forecastNarrativeText'),b=document.getElementById('narrMore');if(!t||!b)return;t.classList.add('narr-clip');requestAnimationFrame(function(){if(t.scrollHeight>t.clientHeight+8){b.hidden=false;b.onclick=function(){var o=t.classList.toggle('narr-clip');b.setAttribute('aria-expanded',!o);b.textContent=o?'Read more ▾':'Show less ▴'}}else{t.classList.remove('narr-clip')}})})();
 
     const i24=d['Forecast-24']||d.img_24||d.image24hr||null;
     const i10=d['Forecast-10-day']||d.img_10||d.image10day||null;
@@ -1087,7 +994,7 @@ async function loadForecast(){
     }
 
     // Update window weather animation based on forecast
-    updateWindowWeather(d.narrative);
+
 
   }catch(e){
     document.getElementById('forecastLoading').innerHTML=`
@@ -1260,7 +1167,6 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 })();
 loadNWSAlerts();
 loadForecast();
-loadWeatherBlog();
 observeFadeUps();
 window.addEventListener('scroll',observeFadeUps,{passive:true});
 setInterval(loadNWSAlerts,300000);
