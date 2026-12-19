@@ -21,4 +21,4 @@ jobs:
         with: {sparse-checkout: tools/models}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: pip install --quiet pygrib numpy pillow contourpy scipy netCDF4 && cd tools/models && python3 dbg_ukmet.py
+      - run: pip install --quiet pygrib numpy pillow contourpy scipy netCDF4 && mkdir -p out && MLDEBUG=1 MODELS=ukmet MAXRUNS=1 python3 tools/models/modellab.py out; cat out/log.txt | head -60

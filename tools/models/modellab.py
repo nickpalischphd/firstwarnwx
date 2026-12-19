@@ -673,7 +673,9 @@ def make_run(M, run, hours, base):
     def job(fh):
         loc = M.locate(run, fh)
         if loc is None: log(M.name, 'no index for hour', fh); return fh, {}, {}
-        return fh, M.fetch(run, fh, loc), loc
+        res = M.fetch(run, fh, loc)
+        if os.environ.get('MLDEBUG'): log(M.name, 'hour', fh, 'found', len(loc), 'got', len(res), sorted(set(loc) - set(res))[:6])
+        return fh, res, loc
     snowf = [k for k, f in M.fields.items() if f.get('kind') == 'snowacc']; snow_tot = {}; ap_prev = [None]; acc_prev = {}; step_tot = [0.0]; sw_prev = [None]; prev_fh = [None]
     def decode(data, near=False):
         if getattr(M, 'nc', False): vals, la, lo = nc_values(data); g = None
