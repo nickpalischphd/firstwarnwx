@@ -573,9 +573,10 @@ class UKMET(Model):
         g = self.gap.get(fh)
         if g:
             add('apcp', 'precipitation_accumulation-PT%02dH' % g)
-            if 'apcp' not in got:  # early hours only have 1-hour amounts: add them up
-                fs = [(h, self.fn(run, h, 'precipitation_accumulation-PT01H')) for h in range(fh - g + 1, fh + 1)]
-                if all(f in have for _, f in fs): got['apcp'] = ('urls', [self.url_of(run, h, 'precipitation_accumulation-PT01H') for h, _ in fs])
+            for step in (3, 1):  # otherwise add up the shorter amounts that cover the gap
+                if 'apcp' in got or g % step: continue
+                var = 'precipitation_accumulation-PT%02dH' % step; hs = list(range(fh - g + step, fh + 1, step))
+                if all(self.fn(run, h, var) in have for h in hs): got['apcp'] = ('urls', [self.url_of(run, h, var) for h in hs])
         add('rate.snow', 'snowfall_rate'); add('rate.all', 'precipitation_rate')
         if fh in self.show: add('ov.mslp', 'pressure_at_mean_sea_level')
         return got
