@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Email Weather Alerts — First Warn Weather</title>
+<meta name="description" content="Get National Weather Service alerts for the Missouri and Illinois counties you choose, emailed to you by First Warn Weather.">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#062a5c">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0b2f66;--blue-mid:#1565c8;--sky:#4aa3f0;--gold:#f39a1e;--gold-light:#ffb84d;--dark:#062a5c;--dark-mid:#0a3a78;--dark-blue:#041f47;--text:#f2f6fc;--text-mid:#c9d9ef;--border:rgba(255,255,255,0.18);--alert:#d62828;
+--g:#2f9e44;--y:#e6b800;--o:#f08c00;--r:#d62828;--p:#8e3bbf;--m:#7a1f3d}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Barlow',sans-serif;background:var(--dark-blue);color:var(--text);overflow-x:hidden;line-height:1.5}
+a{color:var(--gold-light)}
+img{max-width:100%}
+:focus-visible{outline:3px solid var(--gold-light);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+nav{position:sticky;top:0;z-index:50;background:rgba(4,31,71,.97);border-bottom:3px solid var(--gold);display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0 1.2rem;height:62px}
+.brand{display:flex;align-items:center;gap:.7rem;color:#fff;text-decoration:none}
+.brand img{height:40px;width:auto}
+.brand b{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:1.25rem;letter-spacing:.02em;line-height:1}
+.brand small{display:block;color:var(--gold);font-size:.62rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-style:normal}
+.navl{display:flex;gap:1.1rem;list-style:none;flex-wrap:wrap}
+.navl a{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.92rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-mid);text-decoration:none}
+.navl a:hover,.navl a[aria-current]{color:var(--gold-light)}
+@media(max-width:820px){.navl li.opt{display:none}}
+header.hero{background:linear-gradient(135deg,#0b2f66 0%,#1565c8 60%,#4aa3f0 100%);padding:2rem 1.2rem 0;position:relative;overflow:hidden}
+header.hero:after{content:"";position:absolute;right:-60px;top:-40px;width:420px;height:300px;background:repeating-linear-gradient(115deg,rgba(243,154,30,.35) 0 18px,transparent 18px 46px);pointer-events:none}
+.wrap{max-width:1240px;margin:0 auto;position:relative;z-index:1}
+.kick{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-light);font-size:.85rem}
+h1{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1;text-transform:uppercase;margin:.2rem 0 .4rem}
+.lede{color:#e6efff;max-width:760px;font-size:1.05rem}
+.tabs{display:flex;gap:.35rem;overflow-x:auto;margin-top:1.4rem;padding-bottom:0;scrollbar-width:thin}
+.tabs button{flex:0 0 auto;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-style:italic;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;background:rgba(4,31,71,.55);color:#fff;border:0;border-radius:8px 8px 0 0;padding:.75rem 1rem;min-height:48px;cursor:pointer;white-space:nowrap}
+.tabs button:hover{background:rgba(4,31,71,.8)}
+.tabs button[aria-selected=true]{background:var(--dark-blue);color:var(--gold-light);box-shadow:inset 0 3px 0 var(--gold)}
+main{padding:1.6rem 1.2rem 3rem}
+section.tab[hidden]{display:none}
+h2{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:1.9rem;text-transform:uppercase;line-height:1.05}
+h2 span{color:var(--gold-light)}
+h3{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.25rem;letter-spacing:.03em;text-transform:uppercase}
+.sub{color:var(--text-mid);margin:.3rem 0 1rem;max-width:820px}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:0 0 1rem}
+label.pick{font-weight:700;color:var(--text-mid);display:flex;align-items:center;gap:.5rem}
+select,input[type=search]{font:inherit;font-weight:600;background:#fff;color:#0b2547;border:0;border-radius:8px;padding:.55rem .7rem;min-height:44px}
+.chip{font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:var(--dark-mid);color:#fff;border:1px solid var(--border);border-radius:999px;padding:.45rem .9rem;min-height:44px;cursor:pointer;font-size:1rem}
+.chip[aria-pressed=true]{background:var(--gold);color:#062a5c;border-color:var(--gold)}
+.card{background:var(--dark);border:1px solid var(--border);border-radius:12px;padding:1rem}
+.grid{display:grid;gap:1rem}
+.g2{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.g4{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.note{color:var(--text-mid);font-size:.9rem;margin-top:1rem}
+.status{color:var(--text-mid);font-style:italic;padding:.6rem 0}
+.err{color:#ffb3b3}
+/* posted graphics from the builders */
+.posted{margin:0 0 1.4rem}
+.posted[hidden]{display:none}
+.posted .ph{display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem}
+.posted .ph b{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;font-size:1.15rem;color:var(--gold-light)}
+.posted .pg{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.posted figure{background:#000;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.posted button.pimg{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in}
+.posted img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.posted figcaption{font-size:.82rem;color:var(--text-mid);padding:.4rem .6rem;background:var(--dark)}
+.badge{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;background:var(--gold);color:#062a5c;border-radius:4px;padding:.1rem .45rem}
+/* lightbox */
+#lb{position:fixed;inset:0;background:rgba(0,10,30,.92);z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem}
+#lb[hidden]{display:none}
+#lb img{max-width:96vw;max-height:88vh;border-radius:8px;box-shadow:0 10px 40px #000}
+#lb button{position:absolute;top:12px;right:12px;font:800 1rem 'Barlow Condensed',sans-serif;text-transform:uppercase;background:var(--gold);color:#062a5c;border:0;border-radius:8px;padding:.6rem 1rem;min-height:44px;cursor:pointer}
+/* 7 day */
+.narr{white-space:pre-line;color:#e6efff}
+.big4{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.per{display:flex;flex-direction:column;gap:.5rem}
+.per .top{display:flex;gap:.8rem;align-items:center}
+.per .top img{width:72px;height:72px;border-radius:10px;flex:0 0 auto;background:#fff}
+.per .nm{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:1.3rem;text-transform:uppercase;line-height:1}
+.per .dt{color:var(--text-mid);font-size:.85rem}
+.per .tp{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:2.4rem;line-height:1}
+.per .tp.hi{color:#ffb84d}.per .tp.lo{color:#8cc8ff}
+.per .sf{font-weight:700}
+.per p{color:var(--text-mid);font-size:.95rem}
+.per .pp{font-size:.88rem;color:#bfe0ff}
+.per .mine{margin-top:.3rem}
+.per .mine button{width:100%;border:0;padding:0;border-radius:8px;overflow:hidden;cursor:zoom-in;background:#000}
+.per .mine img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.days{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin-top:1rem}
+.day .hl{display:flex;gap:.6rem;align-items:baseline}
+details.more summary{cursor:pointer;color:var(--gold-light);font-weight:700;min-height:32px}
+details.more p{margin-top:.4rem}
+/* maps */
+.mapbox{background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.mapbox img{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:1rem;margin-top:.8rem;color:var(--text-mid);font-size:.92rem}
+.legend span{display:flex;align-items:center;gap:.4rem}
+/* scales and meters */
+.lvl{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:6px;padding:.15rem .55rem;font-size:.95rem;color:#fff}
+.l0{background:#3b6e3b}.l1{background:var(--g)}.l2{background:var(--y);color:#2a2200}.l3{background:var(--o);color:#2a1600}.l4{background:var(--r)}.l5{background:var(--p)}.l6{background:var(--m)}
+.meter{height:12px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin:.4rem 0}
+.meter i{display:block;height:100%;border-radius:6px}
+.pct{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:2.6rem;line-height:1}
+.town{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem}
+.town h3{font-size:1.15rem}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;margin-top:.5rem;font-size:.85rem;color:var(--text-mid)}
+.facts b{display:block;color:#fff;font-size:1.05rem}
+table{border-collapse:collapse;width:100%}
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+th,td{padding:.55rem .6rem;text-align:left;border-bottom:1px solid rgba(255,255,255,.1);font-size:.95rem;vertical-align:middle}
+th{font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--dark-mid);font-size:.92rem;position:sticky;top:0}
+td.num{font-variant-numeric:tabular-nums;font-weight:700}
+tbody tr:nth-child(even){background:rgba(255,255,255,.03)}
+.act td{text-align:center}
+.act td:first-child,.act th:first-child{text-align:left;white-space:nowrap}
+.rt{display:inline-block;min-width:4.4rem;border-radius:6px;padding:.2rem .3rem;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;font-size:.9rem;line-height:1.1}
+.rt small{display:block;font-family:'Barlow',sans-serif;font-weight:600;text-transform:none;font-size:.72rem;opacity:.95}
+.rt.great{background:#2f9e44;color:#fff}.rt.good{background:#8fce3f;color:#1b2a00}.rt.fair{background:#f2c230;color:#2a2200}.rt.poor{background:#c0392b;color:#fff}
+/* space */
+.kp{display:flex;gap:4px;align-items:flex-end;height:120px;margin-top:.6rem}
+.kp div{flex:1;border-radius:3px 3px 0 0;min-width:6px;position:relative}
+.kp-l{display:flex;justify-content:space-between;color:var(--text-mid);font-size:.78rem;margin-top:.2rem}
+.big{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:3rem;line-height:1}
+.pics{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.pics figure{background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.pics figcaption{padding:.5rem .7rem;font-size:.85rem;color:var(--text-mid);background:var(--dark)}
+.pics img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+pre.msg{white-space:pre-wrap;font:500 .88rem/1.45 'Barlow',sans-serif;color:var(--text-mid);max-height:260px;overflow:auto}
+/* cameras */
+.cams{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.cam{background:var(--dark);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.cam button{display:block;width:100%;border:0;padding:0;background:#000;cursor:zoom-in}
+.cam img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.cam div{padding:.45rem .6rem;font-size:.86rem}
+.cam small{color:var(--text-mid)}
+footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text-mid);font-size:.88rem;text-align:center}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="sr" href="#main">Skip to the sign-up form</a>
+<nav aria-label="Main">
+  <a class="brand" href="/"><img src="/fw-logo.png" alt="First Warn Weather home"><span><small>Email Alerts</small></span></a>
+  <ul class="navl"><li><a href="/">Home</a></li><li class="opt"><a href="/radar.html">Radar</a></li><li><a href="/forecast-center.html">Forecast Center</a></li><li><a href="/forecast.html#alerts">Alerts</a></li></ul>
+</nav>
+<header class="hero"><div class="wrap" style="padding-bottom:1.6rem">
+  <p class="kick">Free · Missouri &amp; Illinois</p>
+  <h1>Email Weather Alerts</h1>
+  <p class="lede">Pick your counties and the alerts you care about. When the National Weather Service issues one, First Warn emails it to you right away. Want alerts on your phone instead? Use the <a href="/app.html" style="color:#fff">First Warn app</a>.</p>
+</div></header>
+<main id="main"><div class="wrap">
+<form id="f" novalidate>
+  <div class="card" style="margin-bottom:1rem">
+    <h2 style="font-size:1.5rem">1. <span>Your counties</span></h2>
+    <p class="sub">Choose up to 60 counties.</p>
+    <div class="row"><button type="button" class="chip" id="tMO" aria-pressed="true">Missouri</button><button type="button" class="chip" id="tIL" aria-pressed="false">Illinois</button>
+      <label class="pick" for="cq">Search <input type="search" id="cq" placeholder="County name" autocomplete="off"></label></div>
+    <div id="picked" class="row" aria-live="polite"></div>
+    <fieldset style="border:0"><legend class="sr">Counties</legend><div id="cl" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:.3rem .8rem;max-height:340px;overflow:auto;padding:.4rem;background:var(--dark-blue);border-radius:8px"></div></fieldset>
+  </div>
+  <div class="card" style="margin-bottom:1rem">
+    <h2 style="font-size:1.5rem">2. <span>Your alerts</span></h2>
+    <p class="sub">The most important ones are already checked.</p>
+    <div id="tl" class="grid g3"></div>
+  </div>
+  <div class="card" style="margin-bottom:1rem">
+    <h2 style="font-size:1.5rem">3. <span>Your email</span></h2>
+    <div class="row" style="margin-top:.6rem"><label class="sr" for="em">Email address</label><input type="email" id="em" autocomplete="email" required placeholder="you@example.com" style="font:inherit;font-weight:600;border:0;border-radius:8px;padding:.6rem .8rem;min-height:48px;min-width:18rem;color:#0b2547">
+      <button type="submit" class="chip" id="go" style="background:var(--gold);color:#062a5c;min-height:48px;padding:.5rem 1.4rem">Sign me up</button></div>
+    <p id="msg" role="status" style="margin-top:.6rem;font-weight:700"></p>
+    <p class="note">We send a confirmation email first, and nothing else until you tap its link. Every alert email has a one-tap unsubscribe link. Your email is used only for First Warn weather alerts. To change your counties or alerts, just sign up again with the same email.</p>
+  </div>
+</form>
+</div></main>
+<footer>© First Warn Weather · Dr. Nick Palisch · NWS Weather-Ready Nation Ambassador · <a href="/">firstwarnwx.com</a></footer>
+<script>
+(() => {
+const API = 'https://firstwarn-alerts.nickpalischphd.workers.dev';
+const MA_COUNTIES = {"MO":[["29001","Adair"],["29003","Andrew"],["29005","Atchison"],["29007","Audrain"],["29009","Barry"],["29011","Barton"],["29013","Bates"],["29015","Benton"],["29017","Bollinger"],["29019","Boone"],["29021","Buchanan"],["29023","Butler"],["29025","Caldwell"],["29027","Callaway"],["29029","Camden"],["29031","Cape Girardeau"],["29033","Carroll"],["29035","Carter"],["29037","Cass"],["29039","Cedar"],["29041","Chariton"],["29043","Christian"],["29045","Clark"],["29047","Clay"],["29049","Clinton"],["29051","Cole"],["29053","Cooper"],["29055","Crawford"],["29057","Dade"],["29059","Dallas"],["29061","Daviess"],["29063","DeKalb"],["29065","Dent"],["29067","Douglas"],["29069","Dunklin"],["29071","Franklin"],["29073","Gasconade"],["29075","Gentry"],["29077","Greene"],["29079","Grundy"],["29081","Harrison"],["29083","Henry"],["29085","Hickory"],["29087","Holt"],["29089","Howard"],["29091","Howell"],["29093","Iron"],["29095","Jackson"],["29097","Jasper"],["29099","Jefferson"],["29101","Johnson"],["29103","Knox"],["29105","Laclede"],["29107","Lafayette"],["29109","Lawrence"],["29111","Lewis"],["29113","Lincoln"],["29115","Linn"],["29117","Livingston"],["29121","Macon"],["29123","Madison"],["29125","Maries"],["29127","Marion"],["29119","McDonald"],["29129","Mercer"],["29131","Miller"],["29133","Mississippi"],["29135","Moniteau"],["29137","Monroe"],["29139","Montgomery"],["29141","Morgan"],["29143","New Madrid"],["29145","Newton"],["29147","Nodaway"],["29149","Oregon"],["29151","Osage"],["29153","Ozark"],["29155","Pemiscot"],["29157","Perry"],["29159","Pettis"],["29161","Phelps"],["29163","Pike"],["29165","Platte"],["29167","Polk"],["29169","Pulaski"],["29171","Putnam"],["29173","Ralls"],["29175","Randolph"],["29177","Ray"],["29179","Reynolds"],["29181","Ripley"],["29195","Saline"],["29197","Schuyler"],["29199","Scotland"],["29201","Scott"],["29203","Shannon"],["29205","Shelby"],["29183","St. Charles"],["29185","St. Clair"],["29187","St. Francois"],["29189","St. Louis"],["29510","St. Louis City"],["29186","Ste. Genevieve"],["29207","Stoddard"],["29209","Stone"],["29211","Sullivan"],["29213","Taney"],["29215","Texas"],["29217","Vernon"],["29219","Warren"],["29221","Washington"],["29223","Wayne"],["29225","Webster"],["29227","Worth"],["29229","Wright"]],"IL":[["17001","Adams"],["17003","Alexander"],["17005","Bond"],["17007","Boone"],["17009","Brown"],["17011","Bureau"],["17013","Calhoun"],["17015","Carroll"],["17017","Cass"],["17019","Champaign"],["17021","Christian"],["17023","Clark"],["17025","Clay"],["17027","Clinton"],["17029","Coles"],["17031","Cook"],["17033","Crawford"],["17035","Cumberland"],["17039","De Witt"],["17037","DeKalb"],["17041","Douglas"],["17043","DuPage"],["17045","Edgar"],["17047","Edwards"],["17049","Effingham"],["17051","Fayette"],["17053","Ford"],["17055","Franklin"],["17057","Fulton"],["17059","Gallatin"],["17061","Greene"],["17063","Grundy"],["17065","Hamilton"],["17067","Hancock"],["17069","Hardin"],["17071","Henderson"],["17073","Henry"],["17075","Iroquois"],["17077","Jackson"],["17079","Jasper"],["17081","Jefferson"],["17083","Jersey"],["17085","Jo Daviess"],["17087","Johnson"],["17089","Kane"],["17091","Kankakee"],["17093","Kendall"],["17095","Knox"],["17099","LaSalle"],["17097","Lake"],["17101","Lawrence"],["17103","Lee"],["17105","Livingston"],["17107","Logan"],["17115","Macon"],["17117","Macoupin"],["17119","Madison"],["17121","Marion"],["17123","Marshall"],["17125","Mason"],["17127","Massac"],["17109","McDonough"],["17111","McHenry"],["17113","McLean"],["17129","Menard"],["17131","Mercer"],["17133","Monroe"],["17135","Montgomery"],["17137","Morgan"],["17139","Moultrie"],["17141","Ogle"],["17143","Peoria"],["17145","Perry"],["17147","Piatt"],["17149","Pike"],["17151","Pope"],["17153","Pulaski"],["17155","Putnam"],["17157","Randolph"],["17159","Richland"],["17161","Rock Island"],["17165","Saline"],["17167","Sangamon"],["17169","Schuyler"],["17171","Scott"],["17173","Shelby"],["17163","St. Clair"],["17175","Stark"],["17177","Stephenson"],["17179","Tazewell"],["17181","Union"],["17183","Vermilion"],["17185","Wabash"],["17187","Warren"],["17189","Washington"],["17191","Wayne"],["17193","White"],["17195","Whiteside"],["17197","Will"],["17199","Williamson"],["17201","Winnebago"],["17203","Woodford"]]};
+const MA_GROUPS = [
+  ['Severe weather', [
+    ['TOW', 'Tornado Warning', ['Tornado Warning'], 1],
+    ['TOA', 'Tornado Watch', ['Tornado Watch'], 1],
+    ['SVW', 'Severe Thunderstorm Warning', ['Severe Thunderstorm Warning'], 1],
+    ['SVA', 'Severe Thunderstorm Watch', ['Severe Thunderstorm Watch'], 1],
+    ['SVS', 'Severe Weather Statement', ['Severe Weather Statement'], 0],
+    ['EWW', 'Extreme Wind Warning', ['Extreme Wind Warning'], 1],
+    ['SPS', 'Special Weather Statement', ['Special Weather Statement'], 0]]],
+  ['Winter and cold', [
+    ['BZW', 'Blizzard Warning', ['Blizzard Warning'], 1],
+    ['WSW', 'Winter Storm Warning', ['Winter Storm Warning'], 1],
+    ['WSA', 'Winter Storm Watch', ['Winter Storm Watch'], 1],
+    ['ISW', 'Ice Storm Warning', ['Ice Storm Warning'], 1],
+    ['WWY', 'Winter Weather Advisory', ['Winter Weather Advisory'], 0],
+    ['SQW', 'Snow Squall Warning', ['Snow Squall Warning'], 1],
+    ['ECW', 'Extreme Cold Warning', ['Extreme Cold Warning', 'Wind Chill Warning'], 1],
+    ['ECA', 'Extreme Cold Watch', ['Extreme Cold Watch', 'Wind Chill Watch'], 0],
+    ['CWY', 'Cold Weather Advisory', ['Cold Weather Advisory', 'Wind Chill Advisory'], 0],
+    ['FZW', 'Freeze Warning', ['Freeze Warning', 'Hard Freeze Warning'], 0],
+    ['FZA', 'Freeze Watch', ['Freeze Watch', 'Hard Freeze Watch'], 0],
+    ['FRY', 'Frost Advisory', ['Frost Advisory'], 0]]],
+  ['Flooding', [
+    ['FFW', 'Flash Flood Warning', ['Flash Flood Warning'], 1],
+    ['FLW', 'Flood Warning', ['Flood Warning'], 1],
+    ['FFA', 'Flood Watch', ['Flood Watch', 'Flash Flood Watch'], 1],
+    ['FLY', 'Flood Advisory', ['Flood Advisory'], 0],
+    ['FLS', 'Flood Statement', ['Flood Statement', 'Flash Flood Statement'], 0]]],
+  ['Heat and fire', [
+    ['EHW', 'Extreme Heat Warning', ['Extreme Heat Warning', 'Excessive Heat Warning'], 1],
+    ['EHA', 'Extreme Heat Watch', ['Extreme Heat Watch', 'Excessive Heat Watch'], 0],
+    ['HTY', 'Heat Advisory', ['Heat Advisory'], 0],
+    ['FWA', 'Fire Weather Watch', ['Fire Weather Watch'], 0],
+    ['RFW', 'Red Flag Warning', ['Red Flag Warning'], 0]]],
+  ['Wind', [
+    ['HWW', 'High Wind Warning', ['High Wind Warning'], 1],
+    ['HWA', 'High Wind Watch', ['High Wind Watch'], 0],
+    ['WIY', 'Wind Advisory', ['Wind Advisory'], 0]]],
+  ['Visibility and air', [
+    ['FGY', 'Dense Fog Advisory', ['Dense Fog Advisory'], 0],
+    ['ZFY', 'Freezing Fog Advisory', ['Freezing Fog Advisory'], 0],
+    ['SMY', 'Dense Smoke Advisory', ['Dense Smoke Advisory'], 0],
+    ['DUY', 'Blowing Dust / Dust Storm', ['Blowing Dust Advisory', 'Blowing Dust Warning', 'Dust Storm Warning', 'Dust Advisory'], 0],
+    ['AFY', 'Ashfall Advisory', ['Ashfall Advisory', 'Ashfall Warning'], 0],
+    ['ASY', 'Air Stagnation Advisory', ['Air Stagnation Advisory'], 0],
+    ['AQA', 'Air Quality Alert', ['Air Quality Alert'], 0]]],
+  ['Civil and safety', [
+    ['CAE', 'Amber Alert (Child Abduction)', ['Child Abduction Emergency'], 1],
+    ['BLU', 'Blue Alert', ['Blue Alert'], 0],
+    ['CDW', 'Civil Danger Warning', ['Civil Danger Warning'], 1],
+    ['CEM', 'Civil Emergency Message', ['Civil Emergency Message'], 1],
+    ['SPW', 'Shelter in Place Warning', ['Shelter In Place Warning'], 1],
+    ['EVI', 'Evacuation Immediate', ['Evacuation Immediate'], 1],
+    ['LEW', 'Law Enforcement Warning', ['Law Enforcement Warning'], 1],
+    ['LAE', 'Local Area Emergency', ['Local Area Emergency'], 1]]],
+  ['Geological and technological', [
+    ['EQW', 'Earthquake Warning', ['Earthquake Warning'], 1],
+    ['VOW', 'Volcano Warning', ['Volcano Warning'], 0],
+    ['AVW', 'Avalanche Warning', ['Avalanche Warning', 'Avalanche Watch', 'Avalanche Advisory'], 0],
+    ['FRW', 'Fire Warning', ['Fire Warning'], 1],
+    ['HMW', 'Hazardous Materials Warning', ['Hazardous Materials Warning'], 1],
+    ['NUW', 'Nuclear Power Plant Warning', ['Nuclear Power Plant Warning'], 1],
+    ['RHW', 'Radiological Hazard Warning', ['Radiological Hazard Warning'], 1],
+    ['TOE', '911 Telephone Outage', ['911 Telephone Outage Emergency', '911 Telephone Outage'], 1]]]
+];
+
+
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const NAME = {}; for (const st of ['MO', 'IL']) for (const [f, n] of MA_COUNTIES[st]) NAME[f] = n + (f === '29510' ? '' : ' Co.') + ', ' + st;
+let st = 'MO'; const pick = new Set();
+const types = new Set(MA_GROUPS.flatMap(g => g[1].filter(x => x[3]).map(x => x[0])));
+function counties() {
+  const q = $('cq').value.trim().toLowerCase(), list = q ? ['MO', 'IL'].flatMap(s => MA_COUNTIES[s]) : MA_COUNTIES[st];
+  $('cl').innerHTML = list.filter(([f]) => !q || NAME[f].toLowerCase().includes(q)).map(([f]) => `<label class="check" style="display:flex;gap:.45rem;align-items:center;min-height:32px"><input type="checkbox" data-c="${f}"${pick.has(f) ? ' checked' : ''}> ${esc(NAME[f])}</label>`).join('') || '<p class="status">No county by that name.</p>';
+  $('picked').innerHTML = pick.size ? [...pick].map(f => `<button type="button" class="chip" data-x="${f}" aria-label="Remove ${esc(NAME[f])}" style="min-height:36px;font-size:.9rem">${esc(NAME[f])} ✕</button>`).join('') : '<span class="note" style="margin:0">No counties picked yet.</span>';
+}
+$('cl').addEventListener('change', e => { const f = e.target.dataset.c; if (!f) return; if (e.target.checked) { if (pick.size >= 60) { e.target.checked = false; $('msg').textContent = 'You can pick up to 60 counties.'; return; } pick.add(f); } else pick.delete(f); counties(); });
+$('picked').addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (b) { pick.delete(b.dataset.x); counties(); } });
+['MO', 'IL'].forEach(s => $('t' + s).addEventListener('click', () => { st = s; $('tMO').setAttribute('aria-pressed', s === 'MO'); $('tIL').setAttribute('aria-pressed', s === 'IL'); $('cq').value = ''; counties(); }));
+$('cq').addEventListener('input', counties);
+$('tl').innerHTML = MA_GROUPS.map(([g, items]) => `<fieldset class="card" style="background:var(--dark-blue)"><legend style="font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:0 .3rem">${esc(g)}</legend>${items.map(([c, n]) => `<label class="check" style="display:flex;gap:.45rem;align-items:center;min-height:34px"><input type="checkbox" data-t="${c}"${types.has(c) ? ' checked' : ''}> ${esc(n)}</label>`).join('')}</fieldset>`).join('');
+$('tl').addEventListener('change', e => { const c = e.target.dataset.t; if (!c) return; e.target.checked ? types.add(c) : types.delete(c); });
+counties();
+fetch(API + '/email/status').then(r => r.json()).then(d => { if (!d.on) { $('msg').textContent = 'Email alerts are almost ready. Sign-ups open soon!'; $('go').disabled = true; } }).catch(() => {});
+$('f').addEventListener('submit', async e => {
+  e.preventDefault(); const em = $('em').value.trim(), msg = $('msg');
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)) { msg.textContent = 'Please enter a valid email address.'; $('em').focus(); return; }
+  if (!pick.size) { msg.textContent = 'Pick at least one county.'; return; }
+  if (!types.size) { msg.textContent = 'Pick at least one alert.'; return; }
+  $('go').disabled = true; msg.textContent = 'Sending…';
+  try { const r = await fetch(API + '/email/subscribe', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email: em, counties: [...pick], types: [...types]})}); const d = await r.json();
+    msg.textContent = r.ok ? '✅ Check your email! Tap the link we just sent to ' + em + ' to turn on your alerts. (Look in spam if you don\'t see it.)' : '⚠️ ' + (d.error || 'Something went wrong. Please try again.');
+  } catch (x) { msg.textContent = '⚠️ Could not reach the alert service. Please try again in a minute.'; }
+  $('go').disabled = false;
+});
+})();
+</script>
+</body>
+</html>
