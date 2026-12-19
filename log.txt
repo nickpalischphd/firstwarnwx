@@ -1,0 +1,3 @@
+RTMA file rtma2p5.20261219/rtma2p5.t13z.2dvaranl_ndfd.grb2_wexp
+RTMA making 2026121913 24 hours
+RTMA 2026121913 done in 16s {'t2m': 24, 'dpt': 24, 'wind': 24, 'gust': 24, 'tcdc': 24, 'ov': 24}
