@@ -144,14 +144,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
 <a class="sr" href="#main">Skip to the forecast</a>
 <nav aria-label="Main">
   <a class="brand" href="/"><img src="/fw-logo.png" alt=""><span><small>Forecast Center</small></span></a>
-  <ul class="navl">
-    <li><a href="/">Home</a></li>
-    <li class="opt"><a href="/#radar">Radar</a></li>
-    <li><a href="/forecast-center.html" aria-current="page">Forecast Center</a></li>
-    <li class="opt"><a href="/models.html">Models</a></li>
-    <li class="opt"><a href="/satellite.html">Satellite</a></li>
-    <li><a href="/forecast.html#alerts">Alerts</a></li>
-  </ul>
+  <ul class="navl"><li><a href="/">Home</a></li><li class="opt"><a href="/#forecast">Forecast</a></li><li class="opt"><a href="/radar.html">Radar</a></li><li class="opt"><a href="/satellite.html">Satellite</a></li><li><a href="/alerts.html">Alerts</a></li><li><a href="/forecast-center.html" aria-current="page">Forecast Center</a></li><li class="opt"><a href="/models.html">Model Lab</a></li></ul>
 </nav>
 <header class="hero">
   <div class="wrap">
@@ -274,6 +267,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
   <h2>Active <span>Alerts</span></h2>
   <p class="sub" id="alCount" aria-live="polite">Checking for alerts…</p>
   <div class="row"><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/email-alerts.html">📧 Get alerts by email</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/app.html">📱 Get alerts on your phone</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/fw-alerts.html">🗺️ Alerts map</a></div>
+  <div class="posted" id="p-alertsmap" hidden></div>
   <div class="grid g2" id="alOut"></div>
 </section>
 
@@ -810,6 +804,7 @@ function alertCards(list, more) {
 
 // ================= ALERTS =================
 async function loadAlerts() {
+  posted('p-alertsmap', [['img_alertsmap', 'Alerts map']], 'Dr. Nick\'s alerts map');
   const out = $('alOut');
   try { const a = await coverageAlerts(); $('alCount').textContent = a.length ? a.length + ' active alert' + (a.length > 1 ? 's' : '') + ' in the First Warn area' : 'No active alerts in the First Warn area right now. 👍'; out.innerHTML = alertCards(a, true); }
   catch (e) { out.innerHTML = '<p class="status err">Alerts are not loading right now. Try again in a minute.</p>'; }
