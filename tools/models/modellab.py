@@ -152,13 +152,13 @@ FW6 = dict(FW12, nx=900, ny=530, dx=6000.0)
 FW3 = dict(FW12, nx=1799, ny=1059, dx=3000.0)
 class Regrid:
     """Samples a lat-lon grid (bilinear) or any other grid such as a rotated one (nearest point) onto a Lambert grid lined up with the HRRR."""
-    def __init__(self, la, lo, T=FW12):
+    def __init__(self, la, lo, T=FW12, points=False):
         self.T = T; la = np.asarray(la, dtype='float64'); lo = np.asarray(lo, dtype='float64')
         ii, jj = np.meshgrid(np.arange(T['nx']), np.arange(T['ny']))
         x0, y0 = lcc_fwd(T, T['lat0'], T['lon0']); tlat, tlon = lcc_inv(T, x0 + ii * T['dx'], y0 + jj * T['dx'])
         n, _, _ = lcc_setup(T); self.gam = n * np.radians(((tlon - T['lov'] + 180) % 360) - 180); self.winds = True
         if la.ndim == 2 and np.allclose(la[:, 0], la[:, -1]) and np.allclose(lo[0, :], lo[-1, :]): la, lo = la[:, 0], lo[0, :]
-        if la.ndim == 1:
+        if la.ndim == 1 and not points:
             self.mode = 'bil'; self.ny, self.nx = len(la), len(lo); lat1, lon1, dlat, dlon = la[0], lo[0], la[1] - la[0], lo[1] - lo[0]
             fy = (tlat - lat1) / dlat; fx = ((tlon - lon1) % 360) / dlon; glob = abs(dlon * self.nx) > 359
             self.out = (fy < -0.5) | (fy > self.ny - 0.5) | ((fx > self.nx - 0.5) & ~glob)
@@ -169,7 +169,7 @@ class Regrid:
             self.mode = 'nn'; self.winds = False
             def xyz(a, b): a = np.radians(a); b = np.radians(b); return np.stack([np.cos(a) * np.cos(b), np.cos(a) * np.sin(b), np.sin(a)], -1).reshape(-1, 3)
             tree = cKDTree(xyz(la, lo)); d, self.idx = tree.query(xyz(tlat, tlon), workers=-1)
-            step = max(np.linalg.norm(xyz(la[0, 0], lo[0, 0]) - xyz(la[0, 1], lo[0, 1])), T['dx'] / 6371229.0)
+            step = max(14000.0 / 6371229.0, T['dx'] / 6371229.0) if points else max(np.linalg.norm(xyz(la[0, 0], lo[0, 0]) - xyz(la[0, 1], lo[0, 1])), T['dx'] / 6371229.0)
             self.out = (d > 2.5 * step).reshape(tlat.shape); self.idx = self.idx.reshape(tlat.shape)
     def __call__(self, v):
         v = np.ma.filled(np.asarray(v).astype('float32'), np.nan)
@@ -246,6 +246,9 @@ class Model:
         def one(item):
             k, (kind, v) = item
             if kind == 'url': return k, get(v)
+            if kind == 'urls':
+                ds = [get(u) for u in v]
+                return k, ds if all(ds) else None
             if kind == 'one': return k, get(self.url(run, fh), v)
             return k, [(a0, d) for a0, rg in v for d in [get(self.url(run, fh), rg)] if d]
         items = [it for it in loc.items() if not it[0].startswith('lazy.')]
@@ -573,6 +576,38 @@ class UKMET(Model):
         if fh in self.show: add('ov.mslp', 'pressure_at_mean_sea_level')
         return got
 
+class ICON(Model):
+    """DWD ICON global model (13 km triangle grid) from DWD open data: one GRIB2 file per field and hour."""
+    key, name, res, attrib, regrid, threads, inner, group = 'icon', 'ICON', '13 km · German global model · every 3 h to 3 days, then 6 h to 7½ days', 'Deutscher Wetterdienst (ICON, CC BY 4.0)', True, 5, 5, 'global'
+    B = 'https://opendata.dwd.de/weather/nwp/v1/m/icon/p'
+    HOURS = list(range(0, 79, 3)) + list(range(84, 181, 6))
+    fields = {'ptype': fld('ptype'), 't2m': fld('t2m'), 'dpt': fld('dpt'), 'gust': fld('gust', first=3), 'tcdc': fld('tcdc'), 'cape': fld('cape', name='Instability (mixed-layer CAPE)'),
+              'apcp': fld('apcp', first=3), 'snow10': fld('snow10', first=3)}
+    v = {'t2m': 'T_2M', 'dpt': 'TD_2M', 'gust': 'VMAX_10M', 'tcdc': 'CLCT', 'cape': 'CAPE_ML', 'apcp': 'TOT_PREC'}
+    _ll = {}
+    def url_of(self, run, fh, var): return '%s/%s/r/%s%%3A00/s/PT%03dH00M.grib2' % (self.B, var, run.strftime('%Y-%m-%dT%H'), fh)
+    def wanted(self, now):
+        for back in range(4, 40):
+            run = now - dt.timedelta(hours=back)
+            if run.hour % 12 == 0 and get(self.url_of(run, self.HOURS[-1], 'T_2M'), rng=(0, 100)): return [(run, self.HOURS, run.strftime('%Y%m%d%H'))]
+        return []
+    def coords(self, run):
+        if run not in self._ll:
+            la, lo = (pygrib.fromstring(get(self.url_of(run, 0, n))).values.astype('float64') for n in ('CLAT', 'CLON'))
+            if np.nanmax(np.abs(la)) < 3.2: la, lo = np.degrees(la), np.degrees(lo)  # radians in some files
+            self._ll[run] = (la, lo)
+        return self._ll[run]
+    def locate(self, run, fh):
+        got = {}
+        for k, f in self.fields.items():
+            if (f.get('first') is not None and fh < f['first']): continue
+            if k in self.v: got[k] = ('url', self.url_of(run, fh, self.v[k]))
+        if fh >= 3:
+            got['acc.snow'] = ('urls', [self.url_of(run, fh, 'SNOW_GSP'), self.url_of(run, fh, 'SNOW_CON')])
+            got['acc.rain'] = ('urls', [self.url_of(run, fh, 'RAIN_GSP'), self.url_of(run, fh, 'RAIN_CON')])
+        if fh in self.show: got['ov.mslp'] = ('url', self.url_of(run, fh, 'PMSL'))
+        return got
+
 # ---------------------------------------------------------------- drawing helpers
 def save_idx(idx, colors, fn):
     img = Image.fromarray(np.flipud(idx.astype('uint8')), 'P')
@@ -645,8 +680,10 @@ def make_run(M, run, hours, base):
         else: g = pygrib.fromstring(data); vals = g.values; la = lo = None
         if M.regrid:
             if rg[0] is None:
-                if la is None: la, lo = g.latlons()
-                rg[0] = Regrid(la, lo, getattr(M, 'target', FW12))
+                if hasattr(M, 'coords'): la, lo = M.coords(run); rg[0] = Regrid(la, lo, getattr(M, 'target', FW12), points=True)
+                else:
+                    if la is None: la, lo = g.latlons()
+                    rg[0] = Regrid(la, lo, getattr(M, 'target', FW12))
             if not grid: grid.update(rg[0].T)
             return (rg[0].nearest(vals) if near else rg[0](vals)), g
         if not grid:
@@ -702,7 +739,8 @@ def make_run(M, run, hours, base):
                 incs = {}
                 for k2 in ('rain', 'snow', 'sleet', 'frz'):
                     if 'acc.' + k2 not in parts: continue
-                    v, _ = decode(parts['acc.' + k2]); v = np.nan_to_num(v, nan=0.0); incs[k2] = np.clip(v - acc_prev.get(k2, 0), 0, None); acc_prev[k2] = v
+                    d2 = parts['acc.' + k2]
+                    v = sum(np.nan_to_num(decode(x)[0], nan=0.0) for x in d2) if isinstance(d2, list) else np.nan_to_num(decode(d2)[0], nan=0.0); incs[k2] = np.clip(v - acc_prev.get(k2, 0), 0, None); acc_prev[k2] = v
                 if incs:
                     tot = sum(incs.values()); pos = tot > 0.01
                     for k2, v in incs.items(): pt[k2] = np.where(pos, v / np.maximum(tot, 1e-6), 0.0)
@@ -794,7 +832,7 @@ def do_model(M, now):
 def write_index(out):
     """models.json: every model that has maps, in display order, with its group."""
     with open(os.path.join(out, 'models.json'), 'w') as fp: json.dump([{'key': k, 'name': MODELS[k].name, 'res': MODELS[k].res, 'analysis': bool(getattr(MODELS[k], 'analysis', False)), 'group': getattr(MODELS[k], 'group', 'global')} for k in MODELS if os.path.exists(os.path.join(out, k, 'latest.json'))], fp)
-MODELS = {'rtma': RTMA, 'hrrr': HRRR, 'rrfs': RRFS, 'hrdps': HRDPS, 'rap': RAP, 'nbm': NBM, 'rdps': RDPS, 'gfs': GFS, 'ecmwf': ECMWF, 'aifs': AIFS, 'gdps': GDPS, 'ukmet': UKMET, 'gefs': GEFS}
+MODELS = {'rtma': RTMA, 'hrrr': HRRR, 'rrfs': RRFS, 'hrdps': HRDPS, 'rap': RAP, 'nbm': NBM, 'rdps': RDPS, 'gfs': GFS, 'ecmwf': ECMWF, 'aifs': AIFS, 'gdps': GDPS, 'icon': ICON, 'ukmet': UKMET, 'gefs': GEFS}
 def main():
     now = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0); changed = False
     only = os.environ.get('MODELS', '').split(',') if os.environ.get('MODELS') else list(MODELS)
