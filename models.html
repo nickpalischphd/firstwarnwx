@@ -389,7 +389,7 @@ footer{border-top-color:var(--gold)}
     <div class="page-hero-text">
       <p class="eyebrow">Computer forecast models</p>
       <h1>First Warn <span>Model</span> <em>Lab</em></h1>
-      <p>Five computer models, mapped for you: the <b>HRRR</b> and <b>NAM</b> for storm-scale detail, the <b>NBM</b> blend, and the <b>GFS</b> and <b>ECMWF</b> for the week ahead. Rain, snow and ice, pressure and wind, and an hour-by-hour chart for any town.</p>
+      <p>The <b>RTMA</b> for what's happening now, plus five computer models: the <b>HRRR</b> and <b>RRFS</b> for storm-scale detail, the <b>NBM</b> blend, and the <b>GFS</b> and <b>ECMWF</b> for the week ahead. Rain, snow and ice, pressure and wind, and an hour-by-hour chart for any town.</p>
     </div>
   </div>
 </div>
@@ -447,8 +447,9 @@ footer{border-top-color:var(--gold)}
     <p><b>HRRR (High-Resolution Rapid Refresh)</b> runs every hour on a 3-kilometer grid, fine enough to show individual thunderstorms. The newest runs look 18 hours ahead; the 00Z, 06Z, 12Z and 18Z runs look 48 hours ahead.</p>
     <p><b>NBM (National Blend of Models)</b> combines many computer models and corrects them against what actually happened. It is a steady big-picture guide out to a week, with hourly maps for two days and then every six hours.</p>
     <p>Models can be wrong on timing and placement. Use them alongside the First Warn forecast and National Weather Service warnings.</p>
-    <p><b>NAM 3 km</b> is NOAA's other high-resolution model, out to 60 hours. <b>GFS</b> is NOAA's global model and <b>ECMWF</b> is the European global model; both look a week ahead and are shown here every 3 to 6 hours.</p>
-    <p class="lab-note">Model data: NOAA/NCEP HRRR, NAM, GFS and NBM through the NOAA Open Data Dissemination program; ECMWF open data, © ECMWF, licensed CC BY 4.0. Maps, colors and city charts by First Warn Weather.</p>
+    <p><b>RTMA (Real-Time Mesoscale Analysis)</b> isn't a forecast. It's NOAA's hour-by-hour best picture of what actually happened, blending thousands of weather station reports with a short model run on a 2.5-kilometer grid. Use it to see the last 24 hours, or to check how a forecast did.</p>
+    <p><b>RRFS</b> is NOAA's newest high-resolution model, which replaced the NAM in November 2026. <b>GFS</b> is NOAA's global model and <b>ECMWF</b> is the European global model; both look a week ahead and are shown here every 3 to 6 hours.</p>
+    <p class="lab-note">Model data: NOAA/NCEP RTMA, HRRR, RRFS, GFS and NBM through the NOAA Open Data Dissemination program; ECMWF open data, © ECMWF, licensed CC BY 4.0. Maps, colors and city charts by First Warn Weather.</p>
   </section>
 </main>
 
@@ -511,7 +512,8 @@ const ML_ABOUT = {
   uh: 'Updraft helicity marks storms the model shows rotating. Streaks of color are tracks of possible supercells, not a tornado forecast.',
   apcp: 'Rain and melted snow added up from the start of this model run to the time shown.',
   snow: 'Snow added up from the start of this model run. Real totals depend on temperatures and how fast snow falls, so treat this as a rough guide.',
-  tcdc: 'How much of the sky is covered by clouds. Clear areas are mostly sunny or clear skies.'};
+  tcdc: 'How much of the sky is covered by clouds. Clear areas are mostly sunny or clear skies.',
+  wind: 'Steady wind speed about 33 feet above the ground, not counting gusts.'};
 const ML_TOTALS = {apcp: 1, snow: 1};
 let mlGeo = null;
 async function mlLoadGeo() {
@@ -555,11 +557,11 @@ function mlBin(d, grid, lon, lat, field) {
 const mlTZ = 'America/Chicago';
 const mlWhen = d => d.toLocaleString('en-US', {timeZone: mlTZ, weekday: 'short', hour: 'numeric'}) + ' ' + d.toLocaleString('en-US', {timeZone: mlTZ, timeZoneName: 'short'}).split(' ').pop();
 const mlRunName = r => r.run.slice(11, 13) + 'Z ' + new Date(r.run).toLocaleString('en-US', {timeZone: 'UTC', month: 'short', day: 'numeric'});
-const mlF = fh => 'F' + String(fh).padStart(2, '0');
+const mlF = fh => fh < 0 ? (-fh) + 'h ago' : 'F' + String(fh).padStart(2, '0');
 // ---------- First Warn Model Lab page ----------
 const $ = id => document.getElementById(id), cv = $('map'), ctx = cv.getContext('2d'), cv2 = $('map2'), ctx2 = cv2.getContext('2d');
 const S = {model: 'hrrr', field: 'ptype', region: 'moil', runI: 0, hour: 0, speed: 520, ovP: false, ovW: false, cmp: false, model2: 'gfs'};
-const MCOL = {hrrr: '#f39a1e', nam: '#ff6b5e', nbm: '#9fd0ff', gfs: '#5fcf8a', ecmwf: '#e58ccf'};
+const MCOL = {rtma: '#ffffff', hrrr: '#f39a1e', rrfs: '#ff6b5e', nbm: '#9fd0ff', gfs: '#5fcf8a', ecmwf: '#e58ccf'};
 const metas = {}, imgs = {}, ovs = {}, ptsCache = {}; let MODELS = [], meta = null, playing = null, P = null, W = 0, H = 0, pick = null, POINTS = null;
 const RUN = () => meta.runs[S.runI];
 const hoursFor = (f, m = meta, r = RUN()) => (m && r && r.hours[f]) || [];
@@ -619,8 +621,8 @@ function draw() {
   if (!meta || !mlGeo) return; const s = W / cv.clientWidth, f = meta.fields[S.field];
   P = drawPane(ctx, W, H, meta, RUN(), S.field, S.hour, S.model, s); if (cityPick) cityPick.m = S.model;
   const v = validAt(S.hour);
-  $('bField').textContent = meta.model + ' · ' + f.name; $('bValid').textContent = mlRunName(RUN()) + ' run · ' + mlF(S.hour) + ' · valid ' + mlWhen(v);
-  $('hLabel').textContent = S.hour === 0 ? 'Analysis (F00)' : 'Forecast hour ' + S.hour + ' (' + mlF(S.hour) + ')'; $('hValid').textContent = 'Valid ' + mlWhen(v);
+  $('bField').textContent = meta.model + ' · ' + f.name; $('bValid').textContent = meta.analysis ? 'Analysis · ' + mlWhen(v) : mlRunName(RUN()) + ' run · ' + mlF(S.hour) + ' · valid ' + mlWhen(v);
+  $('hLabel').textContent = meta.analysis ? (S.hour === 0 ? 'Latest analysis' : (-S.hour) + ' hour' + (S.hour === -1 ? '' : 's') + ' ago') : S.hour === 0 ? 'Analysis (F00)' : 'Forecast hour ' + S.hour + ' (' + mlF(S.hour) + ')'; $('hValid').textContent = 'Valid ' + mlWhen(v);
   if (S.cmp) { const p = pane2(); if (p) { const s2 = cv2.width / cv2.clientWidth; drawPane(ctx2, cv2.width, cv2.height, p.m2, p.r2, p.f2, p.h2, S.model2, s2); $('bField2').textContent = p.m2.model + ' · ' + p.m2.fields[p.f2].name; $('bValid2').textContent = mlRunName(p.r2) + ' run · ' + mlF(p.h2) + ' · valid ' + mlWhen(validAt(p.h2, p.r2)) + (p.off > 5400e3 ? ' (closest time)' : ''); [p.h2].forEach(h => img(S.model2, p.r2, p.f2, h).p.then(() => {})); } else { $('bField2').textContent = 'Loading…'; } }
 }
 function legend() {
@@ -632,9 +634,9 @@ function legend() {
   $('aboutField').textContent = ML_ABOUT[S.field] || (S.field === 'ptype' ? 'Where the model has rain, snow, sleet or freezing rain falling, and how heavy. Watch the blues and pinks in winter: the line between them is where travel trouble starts.' : '');
 }
 function runbar() {
-  const r = RUN(); $('rRun').innerHTML = esc(mlRunName(r)) + (S.runI === 0 ? '<span class="latest">LATEST</span>' : '<span class="latest older">EARLIER</span>');
+  const r = RUN(); $('rRun').innerHTML = meta.analysis ? esc(mlWhen(new Date(r.run))) + '<span class="latest">NOW</span>' : esc(mlRunName(r)) + (S.runI === 0 ? '<span class="latest">LATEST</span>' : '<span class="latest older">EARLIER</span>');
   $('rMade').textContent = new Date(r.made || meta.made).toLocaleString('en-US', {timeZone: mlTZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'});
-  $('rRange').textContent = r.last + ' hours'; $('rRes').textContent = meta.res || '';
+  $('rRange').textContent = meta.analysis ? 'Last 24 hours' : r.last + ' hours'; $('rRes').textContent = meta.res || '';
   $('runSel').innerHTML = meta.runs.map((x, i) => `<option value="${i}">${esc(mlRunName(x) + ' · ' + new Date(x.run).toLocaleString('en-US', {timeZone: mlTZ, weekday: 'short', hour: 'numeric', timeZoneName: 'short'}) + ' · F00–' + mlF(x.last) + (i === 0 ? ' (latest)' : ''))}</option>`).join(''); $('runSel').value = S.runI;
   const hasOv = (r.ov || []).length > 0; $('ovP').disabled = $('ovW').disabled = !hasOv; $('ovP').parentElement.style.opacity = $('ovW').parentElement.style.opacity = hasOv ? 1 : 0.45;
 }
@@ -698,7 +700,7 @@ async function openCity(n) {
   const p = POINTS[n]; cityPick = {n, lat: p[1], lon: p[2], m: S.model}; draw();
   $('city').hidden = false; $('cityName').textContent = p[0]; $('cityNote').textContent = 'Loading…';
   const one = await pts(S.model, meta); if (!one) { $('cityNote').textContent = 'No town data for this model run yet.'; return; }
-  $('cityNote').textContent = meta.model + ' ' + mlRunName(one.run) + ' run. Times are Central.';
+  $('cityNote').textContent = (meta.analysis ? 'RTMA analyses for the last 24 hours (what actually happened).' : meta.model + ' ' + mlRunName(one.run) + ' run.') + ' Times are Central.';
   chartCity($('cityChart'), one, n, meta.model);
   const list = []; for (const m of MODELS) { try { const mm = await loadMeta(m.key), x = await pts(m.key, mm); if (x) list.push({key: m.key, name: mm.model, ...x}); } catch (e) {} }
   chartCompare($('cmpChart'), list, n);
@@ -742,9 +744,9 @@ function chartCity(c, one, n, name) {
 }
 function chartCompare(c, list, n) {
   const {x, w, h} = setupChart(c, 300); x.clearRect(0, 0, w, h); if (!list.length) return;
-  const L = 46, R = w - 120, T1 = 24, B1 = 150, T2 = 186, B2 = 270, now = Date.now(); let t0 = Infinity, t1 = -Infinity, vals = [];
+  const L = 46, R = w - 150, T1 = 24, B1 = 150, T2 = 186, B2 = 270, now = Date.now(); let t0 = Infinity, t1 = -Infinity, vals = [];
   list.forEach(m => { m.t = m.d.h.map(hh => Date.parse(m.run.run) + hh * 3600e3); t0 = Math.min(t0, m.t[0]); t1 = Math.max(t1, m.t[m.t.length - 1]); if (m.d.f.t2m) vals.push(...m.d.f.t2m[n].filter(v => v != null)); });
-  t0 = Math.max(t0, now - 3 * 3600e3); t1 = Math.min(t1, t0 + 7 * 86400e3); const X = tt => L + (tt - t0) / (t1 - t0) * (R - L);
+  t0 = Math.max(t0, now - 12 * 3600e3); t1 = Math.min(t1, now + 7 * 86400e3); const X = tt => L + (tt - t0) / (t1 - t0) * (R - L);
   const lo = Math.floor((Math.min(...vals) - 3) / 5) * 5, hi = Math.ceil((Math.max(...vals) + 3) / 5) * 5, Y = v => B1 - (v - lo) / Math.max(1, hi - lo) * (B1 - T1);
   x.font = '800 13px Archivo, sans-serif'; x.fillStyle = '#fff'; x.textAlign = 'left'; x.fillText('TEMPERATURE (°F)', L, 15); x.fillText('RAIN & MELTED SNOW TOTAL FROM NOW (in)', L, T2 - 10);
   x.textAlign = 'right'; x.font = '700 11px Archivo, sans-serif'; x.fillStyle = '#9fd0ff'; for (let v = lo; v <= hi; v += 10) x.fillText(v, L - 6, Y(v) + 4);
@@ -755,9 +757,10 @@ function chartCompare(c, list, n) {
     if (T) line(x, T.map((v, i) => [X(m.t[i]), v == null || m.t[i] < t0 || m.t[i] > t1 ? null : Y(v)]), col, 2.5, null, true);
     if (tots[k]) line(x, tots[k].map((v, i) => [X(m.t[i]), v == null ? null : YA(v)]), col, 2.5, null, true);
     const last = tots[k] ? tots[k].filter(v => v != null).pop() : null;
-    x.fillStyle = col; x.fillRect(R + 12, T1 + k * 22, 12, 12); x.font = '800 12px Archivo, sans-serif'; x.textAlign = 'left'; x.fillText(m.name + (last != null ? '  ' + last.toFixed(2) + '"' : ''), R + 28, T1 + k * 22 + 11); });
+    x.fillStyle = col; x.fillRect(R + 12, T1 + k * 22, 12, 12); x.font = '800 12px Archivo, sans-serif'; x.textAlign = 'left'; x.fillText((m.key === 'rtma' ? 'Observed (RTMA)' : m.name) + (last != null ? '  ' + last.toFixed(2) + '"' : ''), R + 28, T1 + k * 22 + 11); });
+  const nx = X(now); if (nx > L && nx < R) { x.save(); x.setLineDash([4, 4]); x.strokeStyle = 'rgba(255,255,255,0.6)'; x.beginPath(); x.moveTo(nx, T1); x.lineTo(nx, B2); x.stroke(); x.restore(); x.font = '800 11px Archivo, sans-serif'; x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText('NOW', nx, T1 - 4); }
   x.textAlign = 'right'; x.fillStyle = '#9fd0ff'; x.font = '700 11px Archivo, sans-serif'; x.fillText(amax.toFixed(2) + '"', L - 6, T2 + 10); x.fillText('0', L - 6, B2);
-  $('cmpNote').textContent = 'Each model\'s newest run. Totals count from now. When the lines agree, confidence is higher.';
+  $('cmpNote').textContent = 'Each model\'s newest run, with the RTMA showing what actually happened over the last 12 hours. Totals count from now. When the lines agree, confidence is higher.';
 }
 $('cityClose').addEventListener('click', () => { $('city').hidden = true; cityPick = null; draw(); });
 $('citySave').addEventListener('click', () => { const a = $('cityChart'), b = $('cmpChart'), c = document.createElement('canvas'); c.width = Math.max(a.width, b.width); c.height = a.height + b.height + 120; const x = c.getContext('2d');
@@ -780,7 +783,7 @@ async function save() {
   x.fillStyle = '#fff'; x.fillRect(0, 0, w, 120); x.fillStyle = '#f39a1e'; x.fillRect(0, 114, w, 6);
   const logo = new Image(); logo.src = 'fw-logo.png'; try { await logo.decode(); x.drawImage(logo, 30, 14, 92 * logo.naturalWidth / logo.naturalHeight, 92); } catch (e) {}
   x.fillStyle = '#0b2547'; x.font = 'italic 900 50px Archivo, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText((meta.model + ' ' + f.name).toUpperCase(), w / 2, 46);
-  x.font = '700 28px Archivo, sans-serif'; x.fillStyle = '#1565c8'; x.fillText(mlWhen(validAt(S.hour)).toUpperCase() + '  ·  ' + mlRunName(RUN()).toUpperCase() + ' RUN  ·  ' + mlF(S.hour), w / 2, 92);
+  x.font = '700 28px Archivo, sans-serif'; x.fillStyle = '#1565c8'; x.fillText(mlWhen(validAt(S.hour)).toUpperCase() + '  ·  ' + (meta.analysis ? 'ANALYSIS' : mlRunName(RUN()).toUpperCase() + ' RUN  ·  ' + mlF(S.hour)), w / 2, 92);
   x.fillStyle = '#0b2547'; x.fillRect(0, h - 80, w, 80); const n = f.colors.length, lw = 1100, lx = 60, bw = lw / n;
   f.colors.forEach((col, i) => { x.fillStyle = col; x.fillRect(lx + i * bw, h - 62, bw + 0.5, 26); });
   x.font = '700 18px Archivo, sans-serif'; x.fillStyle = '#fff';
@@ -808,9 +811,9 @@ async function start() {
   size();
   try { await mlLoadGeo(); } catch (e) { $('loading').textContent = 'The map could not load. Please check your connection.'; return; }
   try { await mlFetchMeta('hrrr'); MODELS = await fetch(mlBase + 'models.json?t=' + Date.now()).then(r => r.json()); } catch (e) { MODELS = [{key: 'hrrr', name: 'HRRR', res: '3 km'}, {key: 'nbm', name: 'NBM', res: '5 km'}]; }
-  const keys = MODELS.map(m => m.key); S.model = keys.includes(q.get('model')) ? q.get('model') : keys.includes(saved.model) ? saved.model : keys[0];
+  const keys = MODELS.map(m => m.key); S.model = keys.includes(q.get('model')) ? q.get('model') : keys.includes(saved.model) ? saved.model : keys.includes('hrrr') ? 'hrrr' : keys[0];
   if (keys.includes(q.get('vs'))) { S.model2 = q.get('vs'); S.cmp = true; $('cmp').checked = true; $('cmpPick').hidden = false; size(); try { await loadMeta(S.model2); } catch (e) {} }
-  else if (!keys.includes(S.model2)) S.model2 = keys.find(k => k !== S.model) || keys[0];
+  else if (!keys.includes(S.model2) || S.model2 === S.model) S.model2 = keys.find(k => k !== S.model && k !== 'rtma') || keys[0];
   tabs(); await setModel(S.model);
   const rid = q.get('run'); if (rid && meta) { const i = meta.runs.findIndex(r => r.id === rid); if (i > 0) { S.runI = i; update(); } }
 }
