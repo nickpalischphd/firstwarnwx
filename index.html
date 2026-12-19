@@ -112,6 +112,27 @@ nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(8,12,24,0.97
 .forecast-display{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:6px;padding:2rem;margin-top:1.5rem}
 .forecast-loading{text-align:center;padding:3rem;color:var(--text-mid);font-style:italic}
 .forecast-graphic img{width:100%;border-radius:4px;display:block;margin-bottom:1.2rem}
+/* graphics as a grid of small pictures that grow on hover or click */
+.fg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.4rem}
+@media(max-width:900px){.fg-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:420px){.fg-grid{gap:.6rem}}
+.fg-card{position:relative;display:block;padding:0;border:1px solid var(--border);border-radius:6px;overflow:hidden;background:#0b1020;cursor:zoom-in;transition:transform .2s,box-shadow .2s,border-color .2s;font:inherit;color:inherit;text-align:left;width:100%}
+.fg-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#111a33}
+.fg-card span{display:block;padding:.45rem .6rem;font-family:'Barlow Condensed',sans-serif;font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);background:rgba(0,0,0,.35)}
+.fg-card:hover,.fg-card:focus-visible{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.fg-card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.fg-card::after{content:'⤢';position:absolute;top:.4rem;right:.45rem;width:1.8rem;height:1.8rem;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(11,37,71,.85);color:#fff;font-size:1rem;opacity:.85}
+.fg-peek{position:fixed;z-index:900;pointer-events:none;width:min(78vw,1100px);left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);opacity:0;transition:opacity .18s,transform .18s;border-radius:8px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.65);border:2px solid var(--gold);background:#000}
+.fg-peek.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.fg-peek img{display:block;width:100%;height:auto}
+.fg-box{position:fixed;inset:0;z-index:1000;background:rgba(3,8,20,.92);display:none;align-items:center;justify-content:center;flex-direction:column;padding:3.5rem 4rem 2rem}
+.fg-box.on{display:flex}
+.fg-box img{max-width:100%;max-height:calc(100vh - 8rem);border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.fg-box p{margin-top:.8rem;color:#e8eaf0;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:.9rem}
+.fg-box button{position:absolute;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:50%;width:48px;height:48px;font-size:1.4rem;cursor:pointer}
+.fg-box button:hover{background:var(--gold);color:#000}
+.fg-box .x{top:1rem;right:1rem}.fg-box .pv{left:1rem;top:50%;transform:translateY(-50%)}.fg-box .nx{right:1rem;top:50%;transform:translateY(-50%)}
+@media(max-width:700px){.fg-box{padding:3.5rem .5rem 2rem}.fg-box .pv,.fg-box .nx{top:auto;bottom:1rem;transform:none}}
 .forecast-narrative{background:rgba(255,255,255,0.04);border-left:3px solid var(--red);border-radius:0 4px 4px 0;padding:1.5rem;margin-bottom:1.2rem}
 .forecast-narrative h3{font-family:'Oswald',sans-serif;font-size:1.1rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#fff;margin-bottom:0.8rem}
 .forecast-narrative h3 span{color:var(--gold)}
@@ -466,13 +487,14 @@ footer{border-top-color:var(--gold)}
         <div style="margin-bottom:1rem">
           <span style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold)" id="forecastDateLabel"></span>
         </div>
-        <div class="forecast-graphic" id="fg24hr"></div>
-        <div id="fgExtras"></div>
+        <div class="fg-grid" id="fgGrid"></div>
+        <div id="fg24hr" hidden></div>
+        <div id="fgExtras" hidden></div>
         <div class="forecast-narrative">
           <h3>Dr. Nick's <span>Discussion</span></h3>
           <div id="forecastNarrativeText"></div>
         </div>
-        <div id="fg10day"></div>
+        <div id="fg10day" hidden></div>
       </div>
     </div>
     <div style="margin-top:1.2rem;text-align:center">
@@ -953,11 +975,11 @@ async function loadForecast(){
     const i4=d['Forecast-4']||d.img_extra1||null;
     const i5=d['Forecast-5']||d.img_extra2||null;
     const cb=d.updated?'?v='+new Date(d.updated).getTime():'?v='+Date.now();
-    if(i24)document.getElementById('fg24hr').innerHTML=`<img src="${i24}${cb}" alt="24-Hour Forecast" style="width:100%;border-radius:4px;margin-bottom:1.2rem">`;
     const extras=[i4,i5,d.img_extra3,d.img_extra4,d.img_extra5,d.img_extra6].filter(Boolean);
-    document.getElementById('fgExtras').innerHTML=extras.map(src=>`<div class="forecast-graphic"><img src="${src}${cb}" alt="Forecast Graphic" style="width:100%;border-radius:4px;margin-bottom:1.2rem"></div>`).join('');
-    if(i10)document.getElementById('fg10day').innerHTML=`<img src="${i10}${cb}" alt="10-Day Forecast" style="width:100%;border-radius:4px;margin-top:1rem">`;
+    const pics=[...(i24?[[i24,'24-Hour Forecast']]:[]),...extras.map((src,n)=>[src,'Forecast Graphic '+(n+1)]),...(i10?[[i10,'10-Day Forecast']]:[])];
+    fgShow(pics.map(([src,name])=>[src+cb,name]));
 
+    // (graphics grid above)
     // Alert day banner
     if(d.alertDay){
       document.getElementById('alertsBanner').classList.add('show');
@@ -1151,6 +1173,25 @@ setInterval(loadNWSAlerts,300000);
   function chk(){fetch('/forecast.json?live='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){var v=d&&d.liveVideo,bar=document.getElementById('fwLiveBar');if(!bar)return;if(v&&v.on){document.getElementById('fwLiveTitle').textContent=v.title||'First Warn Weather';if(bar.parentNode!==document.body||document.body.firstChild!==bar)document.body.insertBefore(bar,document.body.firstChild);bar.style.display='block'}else bar.style.display='none'}).catch(function(){})}
   chk();setInterval(function(){if(!document.hidden)chk()},60000);
 })();
+</script>
+<div class="fg-peek" id="fgPeek" aria-hidden="true"><img alt=""></div>
+<div class="fg-box" id="fgBox" role="dialog" aria-modal="true" aria-label="Enlarged forecast graphic"><button type="button" class="x" aria-label="Close">✕</button><button type="button" class="pv" aria-label="Previous graphic">‹</button><img alt=""><p></p><button type="button" class="nx" aria-label="Next graphic">›</button></div>
+<script>
+// Small forecast pictures that grow: hover (mouse) shows a large preview, click or tap opens a full view with arrows.
+let fgPics=[],fgI=0,fgT=null,fgLast=null;
+function fgShow(pics){fgPics=pics;const g=document.getElementById('fgGrid');
+  g.innerHTML=pics.map(([src,name],i)=>`<button type="button" class="fg-card" data-i="${i}" aria-label="Enlarge: ${name}"><img src="${src}" alt="${name}" loading="${i<3?'eager':'lazy'}"><span>${name}</span></button>`).join('');
+  const peek=document.getElementById('fgPeek'),fine=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  g.querySelectorAll('.fg-card').forEach(b=>{b.addEventListener('click',()=>{clearTimeout(fgT);peek.classList.remove('on');fgOpen(+b.dataset.i,b);});
+    if(fine){b.addEventListener('mouseenter',()=>{clearTimeout(fgT);fgT=setTimeout(()=>{peek.querySelector('img').src=fgPics[+b.dataset.i][0];peek.classList.add('on');},350);});
+      b.addEventListener('mouseleave',()=>{clearTimeout(fgT);peek.classList.remove('on');});}});}
+function fgOpen(i,from){fgI=(i+fgPics.length)%fgPics.length;fgLast=from||fgLast;const box=document.getElementById('fgBox');box.querySelector('img').src=fgPics[fgI][0];box.querySelector('img').alt=fgPics[fgI][1];box.querySelector('p').textContent=fgPics[fgI][1]+'  ·  '+(fgI+1)+' of '+fgPics.length;
+  const multi=fgPics.length>1;box.querySelector('.pv').hidden=!multi;box.querySelector('.nx').hidden=!multi;if(!box.classList.contains('on')){box.classList.add('on');document.body.style.overflow='hidden';box.querySelector('.x').focus();}}
+function fgClose(){const box=document.getElementById('fgBox');box.classList.remove('on');document.body.style.overflow='';if(fgLast)fgLast.focus();}
+(function(){const box=document.getElementById('fgBox');box.querySelector('.x').addEventListener('click',fgClose);box.querySelector('.pv').addEventListener('click',()=>fgOpen(fgI-1));box.querySelector('.nx').addEventListener('click',()=>fgOpen(fgI+1));
+  box.addEventListener('click',e=>{if(e.target===box)fgClose();});
+  document.addEventListener('keydown',e=>{if(!box.classList.contains('on'))return;if(e.key==='Escape')fgClose();else if(e.key==='ArrowRight')fgOpen(fgI+1);else if(e.key==='ArrowLeft')fgOpen(fgI-1);});
+  let x0=null;box.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});box.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)fgOpen(fgI+(dx<0?1:-1));x0=null;});})();
 </script>
 </body>
 </html>
