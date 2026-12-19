@@ -511,10 +511,12 @@ const ML_ABOUT = {
   cape: 'CAPE measures the energy available for thunderstorms to grow. Higher numbers mean stronger updrafts if storms form, but it is only one ingredient.',
   uh: 'Updraft helicity marks storms the model shows rotating. Streaks of color are tracks of possible supercells, not a tornado forecast.',
   apcp: 'Rain and melted snow added up from the start of this model run to the time shown.',
-  snow: 'Snow added up from the start of this model run. Real totals depend on temperatures and how fast snow falls, so treat this as a rough guide.',
+  snow: 'The model\'s own snowfall total, added up from the start of this run. Each model figures this its own way, so compare it with the 10:1 and Kuchera maps.',
   tcdc: 'How much of the sky is covered by clouds. Clear areas are mostly sunny or clear skies.',
-  wind: 'Steady wind speed about 33 feet above the ground, not counting gusts.'};
-const ML_TOTALS = {apcp: 1, snow: 1};
+  wind: 'Steady wind speed about 33 feet above the ground, not counting gusts.',
+  snow10: 'Snow added up from the start of this run at a 10 to 1 ratio: every inch of melted precipitation falling as snow counts as 10 inches. A simple rule of thumb that runs low in very cold, fluffy snow and high in wet snow.',
+  snowk: 'Snow added up from the start of this run using the Kuchera ratio, which changes the snow-to-liquid ratio with the warmest temperature between the ground and about 18,000 feet: fluffier (more snow) when the air is very cold, wetter (less snow) near freezing. Usually the most realistic of the snow maps.'};
+const ML_TOTALS = {apcp: 1, snow: 1, snow10: 1, snowk: 1};
 let mlGeo = null;
 async function mlLoadGeo() {
   if (mlGeo) return mlGeo; const [us, world] = await Promise.all([fetch('https://cdn.jsdelivr.net/npm/us-atlas@3/counties-10m.json').then(r => r.json()), fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json').then(r => r.json())]);
@@ -716,7 +718,7 @@ function axisTimes(x, X, t0, t1, top, bot, w) {
 function line(x, pts, col, wid, dash, join) { x.save(); x.strokeStyle = col; x.lineWidth = wid; if (dash) x.setLineDash(dash); x.lineJoin = 'round'; x.beginPath(); let on = false; pts.forEach(([a, b]) => { if (b == null || !isFinite(b)) { if (!join) on = false; return; } on ? x.lineTo(a, b) : x.moveTo(a, b); on = true; }); x.stroke(); x.restore(); }
 function chartCity(c, one, n, name) {
   const {x, w, h} = setupChart(c, 380), d = one.d, f = d.f, hrs = d.h, t = hrs.map(hh => Date.parse(one.run.run) + hh * 3600e3), L = 46, R = w - 46, T1 = 26, B1 = 200, T2 = 236, B2 = 330;
-  x.clearRect(0, 0, w, h); const get = k => f[k] ? f[k][n] : null, T = get('t2m'), D = get('dpt'), G = get('gust'), A = get('apcp'), Sn = get('snow'), C = get('tcdc'), PTp = get('ptype');
+  x.clearRect(0, 0, w, h); const get = k => f[k] ? f[k][n] : null, T = get('t2m'), D = get('dpt'), G = get('gust'), A = get('apcp'), Sn = get('snowk') || get('snow'), SnK = !!get('snowk'), C = get('tcdc'), PTp = get('ptype');
   const X = tt => L + (tt - t[0]) / Math.max(1, t[t.length - 1] - t[0]) * (R - L);
   const vals = [...(T || []), ...(D || [])].filter(v => v != null); const lo = Math.floor((Math.min(...vals) - 3) / 5) * 5, hi = Math.ceil((Math.max(...vals) + 3) / 5) * 5, Y = v => B1 - (v - lo) / Math.max(1, hi - lo) * (B1 - T1);
   x.font = '800 13px Archivo, sans-serif'; x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillText('TEMPERATURE & DEW POINT (°F)', L, 16);
@@ -727,7 +729,7 @@ function chartCity(c, one, n, name) {
   if (T) line(x, T.map((v, i) => [X(t[i]), v == null ? null : Y(v)]), '#f39a1e', 3.5);
   if (T) { const iMax = T.indexOf(Math.max(...T.filter(v => v != null))), iMin = T.indexOf(Math.min(...T.filter(v => v != null))); x.font = '900 13px Archivo, sans-serif'; x.textAlign = 'center'; x.fillStyle = '#f39a1e'; x.fillText(T[iMax] + '°', X(t[iMax]), Y(T[iMax]) - 8); x.fillStyle = '#9fd0ff'; x.fillText(T[iMin] + '°', X(t[iMin]), Y(T[iMin]) + 18); }
   // precip panel
-  x.font = '800 13px Archivo, sans-serif'; x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillText('RAIN & MELTED SNOW TOTAL (in)' + (Sn ? ' · SNOW TOTAL (in)' : '') + (G ? ' · GUSTS' : ''), L, T2 - 10);
+  x.font = '800 13px Archivo, sans-serif'; x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillText('RAIN & MELTED SNOW TOTAL (in)' + (Sn ? (SnK ? ' · SNOW (KUCHERA, in)' : ' · SNOW TOTAL (in)') : '') + (G ? ' · GUSTS' : ''), L, T2 - 10);
   const amax = Math.max(0.25, ...(A || []).filter(v => v != null).map(v => v / 100), ...(Sn || []).filter(v => v != null).map(v => v / 100)), YA = v => B2 - v / amax * (B2 - T2);
   if (PTp) PTp.forEach((v, i) => { if (!v) return; const x0 = X(t[i]), x1 = i < t.length - 1 ? X(t[i + 1]) : x0 + 4; x.fillStyle = PTCOL[v]; x.globalAlpha = 0.35; x.fillRect(x0, T2, Math.max(2, x1 - x0), B2 - T2); x.globalAlpha = 1; });
   x.strokeStyle = 'rgba(255,255,255,0.15)'; x.strokeRect(L, T2, R - L, B2 - T2);
