@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forecast Center — First Warn Weather</title>
+<meta name="description" content="First Warn Weather Forecast Center for St. Louis, Missouri and Southern Illinois: 7 day forecast, weather maps with highs, lows and fronts, snow day chances, allergy and air quality, lakes and rivers, activities, space weather and road cameras.">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#062a5c">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#0b2f66;--blue-mid:#1565c8;--sky:#4aa3f0;--gold:#f39a1e;--gold-light:#ffb84d;--dark:#062a5c;--dark-mid:#0a3a78;--dark-blue:#041f47;--text:#f2f6fc;--text-mid:#c9d9ef;--border:rgba(255,255,255,0.18);--alert:#d62828;
+--g:#2f9e44;--y:#e6b800;--o:#f08c00;--r:#d62828;--p:#8e3bbf;--m:#7a1f3d}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Barlow',sans-serif;background:var(--dark-blue);color:var(--text);overflow-x:hidden;line-height:1.5}
+a{color:var(--gold-light)}
+img{max-width:100%}
+:focus-visible{outline:3px solid var(--gold-light);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+nav{position:sticky;top:0;z-index:50;background:rgba(4,31,71,.97);border-bottom:3px solid var(--gold);display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0 1.2rem;height:62px}
+.brand{display:flex;align-items:center;gap:.7rem;color:#fff;text-decoration:none}
+.brand img{height:40px;width:auto}
+.brand b{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:1.25rem;letter-spacing:.02em;line-height:1}
+.brand small{display:block;color:var(--gold);font-size:.62rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-style:normal}
+.navl{display:flex;gap:1.1rem;list-style:none;flex-wrap:wrap}
+.navl a{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.92rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-mid);text-decoration:none}
+.navl a:hover,.navl a[aria-current]{color:var(--gold-light)}
+@media(max-width:820px){.navl li.opt{display:none}}
+header.hero{background:linear-gradient(135deg,#0b2f66 0%,#1565c8 60%,#4aa3f0 100%);padding:2rem 1.2rem 0;position:relative;overflow:hidden}
+header.hero:after{content:"";position:absolute;right:-60px;top:-40px;width:420px;height:300px;background:repeating-linear-gradient(115deg,rgba(243,154,30,.35) 0 18px,transparent 18px 46px);pointer-events:none}
+.wrap{max-width:1240px;margin:0 auto;position:relative;z-index:1}
+.kick{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-light);font-size:.85rem}
+h1{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1;text-transform:uppercase;margin:.2rem 0 .4rem}
+.lede{color:#e6efff;max-width:760px;font-size:1.05rem}
+.tabs{display:flex;gap:.35rem;overflow-x:auto;margin-top:1.4rem;padding-bottom:0;scrollbar-width:thin}
+.tabs button{flex:0 0 auto;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-style:italic;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;background:rgba(4,31,71,.55);color:#fff;border:0;border-radius:8px 8px 0 0;padding:.75rem 1rem;min-height:48px;cursor:pointer;white-space:nowrap}
+.tabs button:hover{background:rgba(4,31,71,.8)}
+.tabs button[aria-selected=true]{background:var(--dark-blue);color:var(--gold-light);box-shadow:inset 0 3px 0 var(--gold)}
+main{padding:1.6rem 1.2rem 3rem}
+section.tab[hidden]{display:none}
+h2{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:1.9rem;text-transform:uppercase;line-height:1.05}
+h2 span{color:var(--gold-light)}
+h3{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.25rem;letter-spacing:.03em;text-transform:uppercase}
+.sub{color:var(--text-mid);margin:.3rem 0 1rem;max-width:820px}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:0 0 1rem}
+label.pick{font-weight:700;color:var(--text-mid);display:flex;align-items:center;gap:.5rem}
+select,input[type=search]{font:inherit;font-weight:600;background:#fff;color:#0b2547;border:0;border-radius:8px;padding:.55rem .7rem;min-height:44px}
+.chip{font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:var(--dark-mid);color:#fff;border:1px solid var(--border);border-radius:999px;padding:.45rem .9rem;min-height:44px;cursor:pointer;font-size:1rem}
+.chip[aria-pressed=true]{background:var(--gold);color:#062a5c;border-color:var(--gold)}
+.card{background:var(--dark);border:1px solid var(--border);border-radius:12px;padding:1rem}
+.grid{display:grid;gap:1rem}
+.g2{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.g3{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.g4{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.note{color:var(--text-mid);font-size:.9rem;margin-top:1rem}
+.status{color:var(--text-mid);font-style:italic;padding:.6rem 0}
+.err{color:#ffb3b3}
+/* posted graphics from the builders */
+.posted{margin:0 0 1.4rem}
+.posted[hidden]{display:none}
+.posted .ph{display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem}
+.posted .ph b{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;font-size:1.15rem;color:var(--gold-light)}
+.posted .pg{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.posted figure{background:#000;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.posted button.pimg{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in}
+.posted img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.posted figcaption{font-size:.82rem;color:var(--text-mid);padding:.4rem .6rem;background:var(--dark)}
+.badge{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;background:var(--gold);color:#062a5c;border-radius:4px;padding:.1rem .45rem}
+/* lightbox */
+#lb{position:fixed;inset:0;background:rgba(0,10,30,.92);z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem}
+#lb[hidden]{display:none}
+#lb img{max-width:96vw;max-height:88vh;border-radius:8px;box-shadow:0 10px 40px #000}
+#lb button{position:absolute;top:12px;right:12px;font:800 1rem 'Barlow Condensed',sans-serif;text-transform:uppercase;background:var(--gold);color:#062a5c;border:0;border-radius:8px;padding:.6rem 1rem;min-height:44px;cursor:pointer}
+/* 7 day */
+.narr{white-space:pre-line;color:#e6efff}
+.big4{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.per{display:flex;flex-direction:column;gap:.5rem}
+.per .top{display:flex;gap:.8rem;align-items:center}
+.per .top img{width:72px;height:72px;border-radius:10px;flex:0 0 auto;background:#fff}
+.per .nm{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:1.3rem;text-transform:uppercase;line-height:1}
+.per .dt{color:var(--text-mid);font-size:.85rem}
+.per .tp{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:2.4rem;line-height:1}
+.per .tp.hi{color:#ffb84d}.per .tp.lo{color:#8cc8ff}
+.per .sf{font-weight:700}
+.per p{color:var(--text-mid);font-size:.95rem}
+.per .pp{font-size:.88rem;color:#bfe0ff}
+.per .mine{margin-top:.3rem}
+.per .mine button{width:100%;border:0;padding:0;border-radius:8px;overflow:hidden;cursor:zoom-in;background:#000}
+.per .mine img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.days{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin-top:1rem}
+.day .hl{display:flex;gap:.6rem;align-items:baseline}
+details.more summary{cursor:pointer;color:var(--gold-light);font-weight:700;min-height:32px}
+details.more p{margin-top:.4rem}
+/* maps */
+.mapbox{background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.mapbox img{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:1rem;margin-top:.8rem;color:var(--text-mid);font-size:.92rem}
+.legend span{display:flex;align-items:center;gap:.4rem}
+/* scales and meters */
+.lvl{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:6px;padding:.15rem .55rem;font-size:.95rem;color:#fff}
+.l0{background:#3b6e3b}.l1{background:var(--g)}.l2{background:var(--y);color:#2a2200}.l3{background:var(--o);color:#2a1600}.l4{background:var(--r)}.l5{background:var(--p)}.l6{background:var(--m)}
+.meter{height:12px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin:.4rem 0}
+.meter i{display:block;height:100%;border-radius:6px}
+.pct{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:2.6rem;line-height:1}
+.town{display:flex;justify-content:space-between;align-items:flex-start;gap:.6rem}
+.town h3{font-size:1.15rem}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;margin-top:.5rem;font-size:.85rem;color:var(--text-mid)}
+.facts b{display:block;color:#fff;font-size:1.05rem}
+table{border-collapse:collapse;width:100%}
+.tbl{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+th,td{padding:.55rem .6rem;text-align:left;border-bottom:1px solid rgba(255,255,255,.1);font-size:.95rem;vertical-align:middle}
+th{font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--dark-mid);font-size:.92rem;position:sticky;top:0}
+td.num{font-variant-numeric:tabular-nums;font-weight:700}
+tbody tr:nth-child(even){background:rgba(255,255,255,.03)}
+.act td{text-align:center}
+.act td:first-child,.act th:first-child{text-align:left;white-space:nowrap}
+.rt{display:inline-block;min-width:4.4rem;border-radius:6px;padding:.2rem .3rem;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;font-size:.9rem;line-height:1.1}
+.rt small{display:block;font-family:'Barlow',sans-serif;font-weight:600;text-transform:none;font-size:.72rem;opacity:.95}
+.rt.great{background:#2f9e44;color:#fff}.rt.good{background:#8fce3f;color:#1b2a00}.rt.fair{background:#f2c230;color:#2a2200}.rt.poor{background:#c0392b;color:#fff}
+/* space */
+.kp{display:flex;gap:4px;align-items:flex-end;height:120px;margin-top:.6rem}
+.kp div{flex:1;border-radius:3px 3px 0 0;min-width:6px;position:relative}
+.kp-l{display:flex;justify-content:space-between;color:var(--text-mid);font-size:.78rem;margin-top:.2rem}
+.big{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:3rem;line-height:1}
+.pics{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.pics figure{background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.pics figcaption{padding:.5rem .7rem;font-size:.85rem;color:var(--text-mid);background:var(--dark)}
+.pics img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+pre.msg{white-space:pre-wrap;font:500 .88rem/1.45 'Barlow',sans-serif;color:var(--text-mid);max-height:260px;overflow:auto}
+/* cameras */
+.cams{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.cam{background:var(--dark);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.cam button{display:block;width:100%;border:0;padding:0;background:#000;cursor:zoom-in}
+.cam img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.cam div{padding:.45rem .6rem;font-size:.86rem}
+.cam small{color:var(--text-mid)}
+footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text-mid);font-size:.88rem;text-align:center}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="sr" href="#main">Skip to the forecast</a>
+<nav aria-label="Main">
+  <a class="brand" href="/"><img src="/fw-logo.png" alt=""><span><small>Forecast Center</small></span></a>
+  <ul class="navl">
+    <li><a href="/">Home</a></li>
+    <li class="opt"><a href="/#radar">Radar</a></li>
+    <li><a href="/forecast-center.html" aria-current="page">Forecast Center</a></li>
+    <li class="opt"><a href="/models.html">Models</a></li>
+    <li class="opt"><a href="/satellite.html">Satellite</a></li>
+    <li><a href="/forecast.html#alerts">Alerts</a></li>
+  </ul>
+</nav>
+<header class="hero">
+  <div class="wrap">
+    <p class="kick">St. Louis · Missouri · Southern Illinois</p>
+    <h1>Forecast Center</h1>
+    <p class="lede">Dr. Nick's forecast graphics plus live forecasts from the National Weather Service, river and lake gauges, road cameras, air quality and space weather, all in one place.</p>
+    <div class="tabs" role="tablist" aria-label="Forecast Center sections">
+      <button role="tab" id="t-days" aria-controls="days" aria-selected="true">7 Day</button>
+      <button role="tab" id="t-maps" aria-controls="maps" aria-selected="false" tabindex="-1">Weather Maps</button>
+      <button role="tab" id="t-snowday" aria-controls="snowday" aria-selected="false" tabindex="-1">Snow Day</button>
+      <button role="tab" id="t-allergy" aria-controls="allergy" aria-selected="false" tabindex="-1">Allergy &amp; Air</button>
+      <button role="tab" id="t-lakes" aria-controls="lakes" aria-selected="false" tabindex="-1">Lakes &amp; Rivers</button>
+      <button role="tab" id="t-activities" aria-controls="activities" aria-selected="false" tabindex="-1">Activities</button>
+      <button role="tab" id="t-space" aria-controls="space" aria-selected="false" tabindex="-1">Space Weather</button>
+      <button role="tab" id="t-cams" aria-controls="cams" aria-selected="false" tabindex="-1">Weather Cameras</button>
+    </div>
+  </div>
+</header>
+<main id="main"><div class="wrap">
+
+<section class="tab" id="days" role="tabpanel" aria-labelledby="t-days">
+  <h2>Your <span>7 Day</span> Forecast</h2>
+  <p class="sub">Today, tonight, tomorrow, tomorrow night and days 3 through 7. When Dr. Nick posts a graphic for a day, it shows up with that day.</p>
+  <div class="posted" id="p-days" hidden></div>
+  <div class="card" id="narrBox" hidden style="margin-bottom:1.2rem"><h3>Dr. Nick's Forecast</h3><p class="narr" id="narr"></p></div>
+  <div class="row"><label class="pick" for="dTown">Forecast for <select id="dTown"></select></label></div>
+  <div id="dOut" aria-live="polite"><p class="status">Getting the forecast…</p></div>
+  <p class="note">Forecast text and icons: National Weather Service. Graphics: Dr. Nick Palisch, First Warn Weather.</p>
+</section>
+
+<section class="tab" id="maps" role="tabpanel" aria-labelledby="t-maps" hidden>
+  <h2>Weather <span>Maps</span></h2>
+  <p class="sub">Highs, lows and fronts for right now and each of the next 7 days. Dr. Nick's maps show first when he has posted one for that day.</p>
+  <div class="row" id="mapBtns" role="group" aria-label="Pick a day"></div>
+  <div class="posted" id="p-map" hidden></div>
+  <figure class="mapbox" id="mapFig"><img id="mapImg" alt="" width="1019" height="712"></figure>
+  <p class="note" id="mapCap"></p>
+  <div class="legend" aria-label="Map key">
+    <span><svg width="46" height="16" aria-hidden="true"><path d="M2 12H44" stroke="#1d4ed8" stroke-width="3"/><path d="M8 12l5-8 5 8zM24 12l5-8 5 8z" fill="#1d4ed8"/></svg>Cold front</span>
+    <span><svg width="46" height="16" aria-hidden="true"><path d="M2 12H44" stroke="#dc2626" stroke-width="3"/><path d="M8 12a5 5 0 0 1 10 0zM24 12a5 5 0 0 1 10 0z" fill="#dc2626"/></svg>Warm front</span>
+    <span><svg width="46" height="16" aria-hidden="true"><path d="M2 10H23" stroke="#1d4ed8" stroke-width="3"/><path d="M23 10H44" stroke="#dc2626" stroke-width="3"/><path d="M8 10l5-7 5 7z" fill="#1d4ed8"/><path d="M28 10a5 5 0 0 0 10 0z" fill="#dc2626"/></svg>Stationary front</span>
+    <span><svg width="46" height="16" aria-hidden="true"><path d="M2 12H44" stroke="#7e22ce" stroke-width="3"/><path d="M6 12l5-8 5 8z" fill="#7e22ce"/><path d="M20 12a5 5 0 0 1 10 0z" fill="#7e22ce"/></svg>Occluded front</span>
+    <span><b style="color:#1d4ed8;font-size:1.3rem">H</b> High pressure (fair, calmer)</span>
+    <span><b style="color:#dc2626;font-size:1.3rem">L</b> Low pressure (storms, wind)</span>
+  </div>
+</section>
+
+<section class="tab" id="snowday" role="tabpanel" aria-labelledby="t-snowday" hidden>
+  <h2>Snow Day <span>Forecast</span></h2>
+  <p class="sub" id="sdSub">The chance that snow, ice or dangerous cold closes or delays school on the next school day.</p>
+  <div class="posted" id="p-snowday" hidden></div>
+  <div id="sdHead"></div>
+  <div class="row"><input type="search" id="sdFind" placeholder="Find a town" aria-label="Find a town"><button type="button" class="chip" id="sdMore" aria-pressed="false">Show all towns</button></div>
+  <div class="grid g3" id="sdOut" aria-live="polite"><p class="status">Checking the snow, ice and wind chill forecast…</p></div>
+  <p class="note">Built from the National Weather Service snow, ice and wind chill forecasts for the night before and the morning of the next school day. This is a forecast, not a school decision: your district makes the call, so check its website and texts.</p>
+</section>
+
+<section class="tab" id="allergy" role="tabpanel" aria-labelledby="t-allergy" hidden>
+  <h2>Allergy &amp; <span>Air Quality</span></h2>
+  <p class="sub">Dr. Nick's allergy outlook, the air quality forecast for towns across the area, and what is in the air this time of year.</p>
+  <div class="posted" id="p-allergy" hidden></div>
+  <div class="card" id="season" style="margin-bottom:1.2rem"></div>
+  <h3 style="margin-bottom:.6rem">Air quality: today and the next 3 days</h3>
+  <div class="grid g4" id="aqOut" aria-live="polite"><p class="status">Getting the air quality forecast…</p></div>
+  <p class="note">Air quality index (U.S. EPA scale) forecast from Open-Meteo (Copernicus CAMS). Pollen counts: tap a town for its pollen.com forecast. Official readings: <a href="https://www.airnow.gov/" target="_blank" rel="noopener">AirNow.gov</a>.</p>
+  <h3 style="margin:1.4rem 0 .6rem">Pollen forecast by town</h3>
+  <div class="row" id="pollenLinks"></div>
+</section>
+
+<section class="tab" id="lakes" role="tabpanel" aria-labelledby="t-lakes" hidden>
+  <h2>Lakes &amp; <span>Rivers</span></h2>
+  <p class="sub">Lake levels and boating weather, and every river gauge across Missouri and Illinois with its flood stage and official forecast crest.</p>
+  <div class="posted" id="p-lakes" hidden></div>
+  <h3 style="margin-bottom:.6rem">Lakes</h3>
+  <div class="grid g3" id="lkOut" aria-live="polite"><p class="status">Getting lake levels and lake weather…</p></div>
+  <h3 style="margin:1.6rem 0 .6rem">Rivers</h3>
+  <div class="row" role="group" aria-label="Show rivers"><button type="button" class="chip" data-rf="all" aria-pressed="true">All gauges</button><button type="button" class="chip" data-rf="flood" aria-pressed="false">Near or in flood</button></div>
+  <div class="tbl"><table><thead><tr><th scope="col">River</th><th scope="col">Gauge</th><th scope="col">Now</th><th scope="col">Trend</th><th scope="col">Flood stage</th><th scope="col">Forecast crest</th><th scope="col">Status</th></tr></thead><tbody id="rvOut"><tr><td colspan="7" class="status">Getting river gauges…</td></tr></tbody></table></div>
+  <p class="note">Gauges, flood stages and forecasts: NWS National Water Prediction Service. Lake weather: National Weather Service. Levels are feet above sea level for lakes and feet on the gauge for rivers.</p>
+</section>
+
+<section class="tab" id="activities" role="tabpanel" aria-labelledby="t-activities" hidden>
+  <h2>Activities <span>Forecast</span></h2>
+  <p class="sub">The best days and times for the things you love to do outside, rated from the hour-by-hour forecast.</p>
+  <div class="posted" id="p-activities" hidden></div>
+  <div class="row"><label class="pick" for="aTown">Forecast for <select id="aTown"></select></label></div>
+  <div class="tbl"><table class="act"><thead id="aHead"></thead><tbody id="aOut"><tr><td class="status">Rating the week…</td></tr></tbody></table></div>
+  <p class="note">Ratings look at temperature, humidity, wind, rain and storm chances, and sky cover hour by hour from the National Weather Service. The time under each rating is the best window that day.</p>
+</section>
+
+<section class="tab" id="space" role="tabpanel" aria-labelledby="t-space" hidden>
+  <h2>Space <span>Weather</span></h2>
+  <p class="sub">Solar storms, northern lights chances for St. Louis, and what the sun is doing right now.</p>
+  <div class="posted" id="p-space" hidden></div>
+  <div class="grid g3" id="spTop" aria-live="polite"><p class="status">Getting space weather from NOAA…</p></div>
+  <div class="card" style="margin-top:1rem"><h3>Geomagnetic activity (Kp): past day and 3-day forecast</h3><div class="kp" id="kpBars" role="img" aria-label="Kp index chart"></div><div class="kp-l" id="kpLab"></div><p class="note" style="margin-top:.4rem">Kp 5 and up is a geomagnetic storm. From St. Louis, the northern lights usually need Kp 7 or higher, a dark sky away from city lights, and a clear view to the north.</p></div>
+  <h3 style="margin:1.4rem 0 .6rem">Right now on the sun and in the sky</h3>
+  <div class="pics" id="spPics"></div>
+  <h3 style="margin:1.4rem 0 .6rem">Latest NOAA alerts</h3>
+  <div class="card"><pre class="msg" id="spMsg">…</pre></div>
+  <p class="note">Data: NOAA Space Weather Prediction Center. Sun images: NOAA GOES SUVI and NASA/ESA SOHO.</p>
+</section>
+
+<section class="tab" id="cams" role="tabpanel" aria-labelledby="t-cams" hidden>
+  <h2>Weather <span>Cameras</span></h2>
+  <p class="sub">Live road cameras across the area, great for checking snow, ice, fog and heavy rain on the roads. Tap a direction to open that camera's live picture.</p>
+  <div class="row" id="camGroups" role="group" aria-label="Pick an area"></div>
+  <div class="row"><input type="search" id="camFind" placeholder="Search a road or town" aria-label="Search cameras"></div>
+  <div class="cams" id="camOut" aria-live="polite"><p class="status">Loading cameras…</p></div>
+  <div class="grid g3" style="margin-top:1.4rem">
+    <a class="card" style="text-decoration:none;color:inherit" href="https://traveler.modot.org/map/" target="_blank" rel="noopener"><h3>Missouri road cameras</h3><p class="sub" style="margin:.3rem 0 0">MoDOT shows its cameras on the Traveler Information Map, with road conditions and closures. Opens MoDOT's site.</p></a>
+    <a class="card" style="text-decoration:none;color:inherit" href="/weather-watchers.html"><h3>First Warn Weather Watchers</h3><p class="sub" style="margin:.3rem 0 0">Photos and reports from viewers across the area. Send yours too.</p></a>
+  </div>
+  <p class="note">Illinois cameras: Illinois Department of Transportation through Travel Midwest (opens their site). Cameras whose picture is more than 30 minutes old are left off.</p>
+</section>
+
+</div></main>
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="Enlarged graphic"><button type="button" id="lbX">Close ✕</button><img id="lbImg" alt=""></div>
+<footer>© First Warn Weather · Dr. Nick Palisch · NWS Weather-Ready Nation Ambassador · <a href="/">firstwarnwx.com</a></footer>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const TZ = 'America/Chicago';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const C2F = c => c == null ? null : c * 9 / 5 + 32;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+async function getJSON(u, tries = 3, opt = {}) {
+  for (let t = 0; t < tries; t++) {
+    try { const r = await fetch(u, opt); if (r.ok) return await r.json(); if (r.status === 404) return null; } catch (e) {}
+    await sleep(600 * (t + 1));
+  }
+  throw new Error('fetch failed');
+}
+const nws = u => getJSON('https://api.weather.gov' + u, 4, {headers: {Accept: 'application/geo+json'}});
+async function pool(list, n, fn) { let i = 0; const run = async () => { while (i < list.length) { const k = i++; try { await fn(list[k], k); } catch (e) {} } }; await Promise.all(Array.from({length: n}, run)); }
+const dayFmt = (d, o) => new Date(d).toLocaleString('en-US', {timeZone: TZ, ...o});
+const hourOf = d => +dayFmt(d, {hour: 'numeric', hourCycle: 'h23'}) % 24;
+const ymd = d => dayFmt(d, {year: 'numeric', month: '2-digit', day: '2-digit'}).replace(/(\d+)\/(\d+)\/(\d+)/, '$3-$1-$2');
+const hrLabel = h => (h % 12 || 12) + (h < 12 ? ' AM' : ' PM');
+
+// ---------- towns (NWS grid points looked up ahead of time) ----------
+const TOWNS = {"St. Louis":[38.627,-90.199,"LSX",95,74],"St. Charles":[38.788,-90.497,"LSX",84,81],"Chesterfield":[38.663,-90.577,"LSX",82,76],"Arnold":[38.433,-90.378,"LSX",89,65],"Wentzville":[38.811,-90.853,"LSX",72,82],"Troy MO":[38.979,-90.981,"LSX",67,89],"Washington MO":[38.558,-91.012,"LSX",67,70],"Columbia":[38.951,-92.334,"LSX",20,87],"Jefferson City":[38.577,-92.173,"LSX",26,70],"Fulton":[38.847,-91.948,"LSX",33,83],"Mexico MO":[39.17,-91.883,"LSX",35,97],"Hannibal":[39.708,-91.358,"LSX",53,122],"Bowling Green":[39.342,-91.195,"LSX",59,106],"Rolla":[37.951,-91.771,"SGF",121,69],"Farmington":[37.781,-90.422,"LSX",89,36],"Ste. Genevieve":[37.981,-90.041,"LSX",102,45],"Cape Girardeau":[37.306,-89.518,"PAH",99,64],"Sikeston":[36.877,-89.588,"PAH",97,45],"Poplar Bluff":[36.757,-90.393,"PAH",68,38],"Belleville":[38.52,-89.984,"LSX",103,70],"O'Fallon IL":[38.592,-89.911,"LSX",105,73],"Edwardsville":[38.811,-89.953,"LSX",104,83],"Alton":[38.891,-90.184,"LSX",95,86],"Waterloo":[38.336,-90.15,"LSX",97,61],"Jerseyville":[39.12,-90.328,"LSX",90,96],"Carlinville":[39.28,-89.882,"LSX",105,104],"Greenville IL":[38.892,-89.413,"LSX",122,87],"Vandalia":[38.961,-89.094,"LSX",133,91],"Centralia":[38.525,-89.133,"LSX",133,71],"Salem IL":[38.627,-88.946,"LSX",139,76],"Mount Vernon IL":[38.317,-88.903,"PAH",118,110],"Sparta IL":[38.123,-89.702,"LSX",114,52],"Carbondale":[37.727,-89.217,"PAH",108,83],"Anna":[37.46,-89.247,"PAH",108,71],"Quincy":[39.936,-91.41,"LSX",51,132],"Pittsfield":[39.608,-90.805,"LSX",72,118]};
+const TOWN_NAMES = Object.keys(TOWNS);
+const gridURL = (t, part) => { const g = TOWNS[t]; return `/gridpoints/${g[2]}/${g[3]},${g[4]}${part}`; };
+let savedTown = 'St. Louis'; try { const s = localStorage.getItem('fwfc-town'); if (TOWNS[s]) savedTown = s; } catch (e) {}
+function townSelect(sel, onChange) {
+  sel.innerHTML = TOWN_NAMES.map(t => `<option${t === savedTown ? ' selected' : ''}>${esc(t)}</option>`).join('');
+  sel.addEventListener('change', () => { savedTown = sel.value; try { localStorage.setItem('fwfc-town', savedTown); } catch (e) {} onChange(sel.value); });
+}
+
+// ---------- Dr. Nick's posted graphics (forecast.json from the builders' Post Live) ----------
+let FCP = null;
+const forecastJSON = () => FCP || (FCP = fetch('/forecast.json?v=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : {}).catch(() => ({})));
+const okPath = p => typeof p === 'string' && /^(graphics\/|https:\/\/firstwarnwx\.com\/)[\w\-./]+\.(png|jpe?g|webp|gif)$/i.test(p);
+function postedTime(fc, key) { const l = (Array.isArray(fc.live) ? fc.live : []).find(x => x && x.slot === key && x.file === fc[key]); return l && l.time ? new Date(l.time) : null; }
+const agoStr = d => { if (!d || isNaN(d)) return ''; const m = (Date.now() - d) / 60000; return m < 60 ? Math.max(1, Math.round(m)) + ' min ago' : m < 1440 ? Math.round(m / 60) + ' hr ago' : dayFmt(d, {weekday: 'short', month: 'short', day: 'numeric'}); };
+async function posted(boxId, items, title) {
+  const fc = await forecastJSON(), box = $(boxId); if (!box) return [];
+  const have = items.filter(([k]) => okPath(fc[k]));
+  if (!have.length) { box.hidden = true; box.innerHTML = ''; return []; }
+  box.innerHTML = `<div class="ph"><span class="badge">From Dr. Nick</span><b>${esc(title)}</b></div><div class="pg">${have.map(([k, lab]) => { const t = postedTime(fc, k); return `<figure><button type="button" class="pimg" data-src="${esc(fc[k])}" aria-label="Enlarge ${esc(lab)}"><img src="${esc(fc[k])}" alt="${esc(lab)} graphic from First Warn Weather" loading="lazy"></button><figcaption>${esc(lab)}${t ? ' · posted ' + esc(agoStr(t)) : ''}</figcaption></figure>`; }).join('')}</div>`;
+  box.hidden = false; return have;
+}
+// lightbox
+let lbBack = null;
+function openLB(src, alt) { lbBack = document.activeElement; $('lbImg').src = src; $('lbImg').alt = alt || ''; $('lb').hidden = false; $('lbX').focus(); }
+function closeLB() { $('lb').hidden = true; $('lbImg').src = ''; if (lbBack) lbBack.focus(); }
+$('lbX').addEventListener('click', closeLB);
+$('lb').addEventListener('click', e => { if (e.target.id === 'lb') closeLB(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lb').hidden) closeLB(); });
+document.addEventListener('click', e => { const b = e.target.closest('button[data-src]'); if (b) openLB(b.dataset.src, (b.querySelector('img') || {}).alt); });
+
+// ---------- tabs ----------
+const TABS = ['days', 'maps', 'snowday', 'allergy', 'lakes', 'activities', 'space', 'cams'];
+const loaded = {};
+function showTab(id, focus) {
+  if (!TABS.includes(id)) id = 'days';
+  TABS.forEach(t => { const b = $('t-' + t), on = t === id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $(t).hidden = !on; });
+  if (focus) $('t-' + id).focus();
+  if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+  if (!loaded[id]) { loaded[id] = true; LOAD[id](); }
+}
+TABS.forEach((t, i) => { const b = $('t-' + t); b.addEventListener('click', () => showTab(t)); b.addEventListener('keydown', e => { let j = null; if (e.key === 'ArrowRight') j = (i + 1) % TABS.length; else if (e.key === 'ArrowLeft') j = (i + TABS.length - 1) % TABS.length; else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = TABS.length - 1; if (j !== null) { e.preventDefault(); showTab(TABS[j], true); } }); });
+window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+
+// ================= 7 DAY =================
+const SLOT_DAYS = [['img_today', 'Today'], ['img_tonight', 'Tonight'], ['img_tomorrow', 'Tomorrow'], ['img_tomnight', 'Tomorrow Night'], ['img_day3', 'Day 3'], ['img_day4', 'Day 4'], ['img_day5', 'Day 5'], ['img_day6', 'Day 6'], ['img_day7', 'Day 7']];
+async function loadDays() {
+  const fc = await forecastJSON();
+  if (fc.narrative && String(fc.narrative).trim()) { $('narr').textContent = String(fc.narrative).replace(/<[^>]*>/g, '').trim(); $('narrBox').hidden = false; }
+  await posted('p-days', [['img_24', 'Today\'s forecast'], ['img_10', 'Extended outlook']], 'Dr. Nick\'s latest forecast');
+  townSelect($('dTown'), drawDays); drawDays(savedTown);
+}
+async function drawDays(town) {
+  const out = $('dOut'); out.innerHTML = '<p class="status">Getting the forecast for ' + esc(town) + '…</p>';
+  let d; try { d = await nws(gridURL(town, '/forecast')); } catch (e) { out.innerHTML = '<p class="status err">The National Weather Service forecast is not answering right now. Try again in a minute.</p>'; return; }
+  const fc = await forecastJSON(), P = (d && d.properties && d.properties.periods) || [];
+  if (!P.length) { out.innerHTML = '<p class="status err">No forecast came back. Try again in a minute.</p>'; return; }
+  // map NWS periods onto Today / Tonight / Tomorrow / Tomorrow Night / Day 3-7
+  const seq = []; let i = 0;
+  if (P[0].isDaytime) { seq.push(['img_today', 'Today', P[0]]); i = 1; } else seq.push(['img_today', 'Today', null]);
+  seq.push(['img_tonight', 'Tonight', P[i]]); seq.push(['img_tomorrow', 'Tomorrow', P[i + 1]]); seq.push(['img_tomnight', 'Tomorrow Night', P[i + 2]]);
+  const days = []; for (let n = 3, j = i + 3; n <= 7 && j < P.length; n++, j += 2) days.push(['img_day' + n, 'Day ' + n, P[j], P[j + 1]]);
+  const mine = k => okPath(fc[k]) ? `<div class="mine"><button type="button" data-src="${esc(fc[k])}" aria-label="Enlarge Dr. Nick's graphic"><img src="${esc(fc[k])}" alt="Dr. Nick's graphic" loading="lazy"></button></div>` : '';
+  const pop = p => p && p.probabilityOfPrecipitation && p.probabilityOfPrecipitation.value >= 10 ? `<span class="pp">💧 ${p.probabilityOfPrecipitation.value}% chance of rain or snow</span>` : '';
+  const card = ([k, lab, p]) => {
+    if (!p) return mine(k) ? `<article class="card per"><div class="nm">${lab}</div>${mine(k)}</article>` : '';
+    return `<article class="card per"><div class="top"><img src="${esc(p.icon)}" alt="" width="72" height="72"><div><div class="nm">${lab}</div><div class="dt">${esc(p.name)} · ${esc(dayFmt(p.startTime, {month: 'short', day: 'numeric'}))}</div><div class="tp ${p.isDaytime ? 'hi' : 'lo'}">${p.temperature}°<span style="font-size:1rem;color:var(--text-mid)"> ${p.isDaytime ? 'HIGH' : 'LOW'}</span></div></div></div><div class="sf">${esc(p.shortForecast)}</div>${pop(p)}<p>${esc(p.detailedForecast)}</p>${mine(k)}</article>`;
+  };
+  const dayCard = ([k, lab, a, b]) => !a ? '' : `<article class="card per day"><div class="top"><img src="${esc(a.icon)}" alt="" width="72" height="72"><div><div class="nm">${esc(a.name)}</div><div class="dt">${lab} · ${esc(dayFmt(a.startTime, {month: 'short', day: 'numeric'}))}</div><div class="hl"><span class="tp hi">${a.temperature}°</span>${b ? `<span class="tp lo" style="font-size:1.6rem">${b.temperature}°</span>` : ''}</div></div></div><div class="sf">${esc(a.shortForecast)}</div>${pop(a)}<details class="more"><summary>Details</summary><p>${esc(a.detailedForecast)}</p>${b ? `<p><b>${esc(b.name)}:</b> ${esc(b.detailedForecast)}</p>` : ''}</details>${mine(k)}</article>`;
+  out.innerHTML = `<div class="big4">${seq.map(card).join('')}</div><div class="days">${days.map(dayCard).join('')}</div>`;
+}
+
+// ================= WEATHER MAPS =================
+const WPC = 'https://www.wpc.ncep.noaa.gov/';
+const MAPS = [['now', 'Right now', 'sfc/namussfcwbg.gif', 'Surface analysis: where the highs, lows and fronts are right now.', null],
+  ['d1', 'Today', 'basicwx/92fwbg.gif', 'Today and tonight: forecast highs, lows, fronts and where rain and snow fall.', 'img_map1'],
+  ['d2', 'Tomorrow', 'basicwx/94fwbg.gif', 'Tomorrow: forecast highs, lows, fronts and where rain and snow fall.', 'img_map2'],
+  ['d3', 'Day 3', 'basicwx/96fwbg.gif', 'Day 3: forecast highs, lows, fronts and where rain and snow fall.', 'img_map3'],
+  ['d4', 'Day 4', 'medr/9khwbg_conus.gif', 'Day 4: forecast highs, lows and fronts.', 'img_map4'],
+  ['d5', 'Day 5', 'medr/9lhwbg_conus.gif', 'Day 5: forecast highs, lows and fronts.', 'img_map5'],
+  ['d6', 'Day 6', 'medr/9mhwbg_conus.gif', 'Day 6: forecast highs, lows and fronts.', 'img_map6'],
+  ['d7', 'Day 7', 'medr/9nhwbg_conus.gif', 'Day 7: forecast highs, lows and fronts.', 'img_map7']];
+function loadMaps() {
+  const box = $('mapBtns'), start = new Date();
+  box.innerHTML = MAPS.map(([id, lab], i) => { let l = lab; if (i >= 3) l = dayFmt(new Date(start.getTime() + (i - 1) * 864e5), {weekday: 'short'}) + ' · ' + lab; return `<button type="button" class="chip" data-map="${id}" aria-pressed="${i === 1}">${esc(l)}</button>`; }).join('');
+  box.addEventListener('click', e => { const b = e.target.closest('[data-map]'); if (b) showMap(b.dataset.map); });
+  showMap('d1');
+}
+async function showMap(id) {
+  const m = MAPS.find(x => x[0] === id) || MAPS[1];
+  $('mapBtns').querySelectorAll('[data-map]').forEach(b => b.setAttribute('aria-pressed', b.dataset.map === m[0]));
+  const stamp = Math.floor(Date.now() / 18e5);
+  $('mapImg').src = WPC + m[2] + '?t=' + stamp; $('mapImg').alt = m[1] + ' weather map with highs, lows and fronts';
+  $('mapImg').width = m[2].startsWith('medr') ? 848 : m[2].startsWith('sfc') ? 748 : 1019; $('mapImg').height = m[2].startsWith('medr') ? 638 : m[2].startsWith('sfc') ? 562 : 712;
+  $('mapCap').textContent = m[3] + ' Map: NOAA Weather Prediction Center.';
+  if (m[4]) await posted('p-map', [[m[4], 'Dr. Nick\'s ' + m[1] + ' map']], 'Dr. Nick\'s ' + m[1] + ' setup'); else { $('p-map').hidden = true; }
+}
+
+// ================= SNOW DAY =================
+const SD_MAIN = ['St. Louis', 'St. Charles', 'Chesterfield', 'Arnold', 'Wentzville', 'Washington MO', 'Columbia', 'Jefferson City', 'Rolla', 'Farmington', 'Cape Girardeau', 'Poplar Bluff', 'Hannibal', 'Belleville', 'Edwardsville', 'Alton', 'Carbondale', 'Mount Vernon IL'];
+const SD = {}; let sdAll = false;
+function nextSchoolDay() {
+  const now = new Date(); let d = new Date(now); const h = hourOf(now);
+  const wd = x => dayFmt(x, {weekday: 'short'});
+  if (h >= 9 || ['Sat', 'Sun'].includes(wd(d))) d = new Date(d.getTime() + 864e5);
+  while (['Sat', 'Sun'].includes(wd(d))) d = new Date(d.getTime() + 864e5);
+  return d;
+}
+function sumWindow(vals, t0, t1) { // NWS raw values with ISO durations, amount spread evenly through each period
+  let s = 0; for (const v of vals || []) { if (v.value == null) continue; const [st, du] = v.validTime.split('/'); const a = Date.parse(st), m = du.match(/P(?:(\d+)D)?T?(?:(\d+)H)?/), hrs = (+(m[1] || 0)) * 24 + (+(m[2] || 0)) || 1, b = a + hrs * 36e5; const ov = Math.max(0, Math.min(b, t1) - Math.max(a, t0)); s += v.value * ov / (b - a); }
+  return s;
+}
+function atTime(vals, t) { for (const v of vals || []) { const [st, du] = v.validTime.split('/'); const a = Date.parse(st), m = du.match(/P(?:(\d+)D)?T?(?:(\d+)H)?/), hrs = (+(m[1] || 0)) * 24 + (+(m[2] || 0)) || 1; if (t >= a && t < a + hrs * 36e5) return v.value; } return null; }
+function minWindow(vals, t0, t1) { let m = null; for (let t = t0; t <= t1; t += 36e5) { const v = atTime(vals, t); if (v != null && (m == null || v < m)) m = v; } return m; }
+const interp = (x, T) => { if (x <= T[0][0]) return x < T[0][0] * 0.5 ? 0 : T[0][1]; for (let i = 1; i < T.length; i++) if (x <= T[i][0]) return T[i - 1][1] + (T[i][1] - T[i - 1][1]) * (x - T[i - 1][0]) / (T[i][0] - T[i - 1][0]); return T[T.length - 1][1]; };
+function localTime(day, h) { // epoch ms for hour h (local Chicago) on calendar day of `day`
+  const ds = ymd(day); const guess = Date.parse(ds + 'T' + String(h).padStart(2, '0') + ':00:00Z'); return guess + ((h - hourOf(guess) + 24) % 24) * 36e5;
+}
+function snowChance(p, sday) {
+  const day = sday.getTime(), prev = day - 864e5;
+  const n0 = localTime(new Date(prev), 18), m9 = localTime(sday, 9), d0 = localTime(new Date(prev), 6);
+  const snow = (sumWindow(p.snowfallAmount && p.snowfallAmount.values, n0, m9) + 0.5 * sumWindow(p.snowfallAmount && p.snowfallAmount.values, d0, n0)) / 25.4;
+  const ice = sumWindow(p.iceAccumulation && p.iceAccumulation.values, d0, m9) / 25.4;
+  const wcC = minWindow(p.windChill && p.windChill.values, localTime(sday, 5), localTime(sday, 9));
+  const wc = wcC == null ? null : C2F(wcC), t7 = C2F(atTime(p.temperature && p.temperature.values, localTime(sday, 7)));
+  let ps = interp(snow, [[0.25, 3], [0.5, 8], [1, 20], [2, 40], [3, 58], [4, 72], [6, 88], [8, 94]]) / 100;
+  const pi = (ice >= 0.01 ? interp(ice, [[0.01, 12], [0.05, 32], [0.1, 52], [0.25, 78], [0.5, 92]]) : 0) / 100;
+  const pc = (wc == null ? 0 : wc <= -30 ? 70 : wc <= -25 ? 55 : wc <= -20 ? 35 : wc <= -15 ? 12 : 0) / 100;
+  if (t7 != null && t7 >= 35 && snow < 3) ps *= 0.6;
+  let pct = Math.round(100 * (1 - (1 - ps) * (1 - pi) * (1 - pc))); pct = clamp(pct, 0, 95);
+  const why = []; if (snow >= 0.3) why.push('snow'); if (ice >= 0.01) why.push('ice'); if (pc > 0) why.push('dangerous wind chills');
+  return {pct, snow, ice, wc, t7, why};
+}
+const sdLevel = p => p >= 85 ? ['Very likely', 'l5'] : p >= 70 ? ['Likely', 'l4'] : p >= 50 ? ['Good chance', 'l3'] : p >= 30 ? ['Some chance', 'l2'] : p >= 10 ? ['Small chance', 'l1'] : ['School as usual', 'l0'];
+async function loadSnowday() {
+  posted('p-snowday', [['img_snowday', 'Snow Day Forecast']], 'Dr. Nick\'s Snow Day Forecast');
+  const sday = nextSchoolDay(), sname = dayFmt(sday, {weekday: 'long', month: 'long', day: 'numeric'});
+  const md = dayFmt(sday, {month: 'numeric', day: 'numeric'}).split('/').map(Number), brk = (md[0] === 12 && md[1] >= 21) || (md[0] === 1 && md[1] <= 2);
+  $('sdHead').innerHTML = `<div class="card" style="margin-bottom:1rem"><h3>Next school day: ${esc(sname)}</h3>${brk ? '<p class="sub" style="margin:.3rem 0 0">Many schools are on winter break this week. If yours is, enjoy the snow!</p>' : ''}</div>`;
+  $('sdMore').addEventListener('click', () => { sdAll = !sdAll; $('sdMore').setAttribute('aria-pressed', sdAll); $('sdMore').textContent = sdAll ? 'Show main towns' : 'Show all towns'; drawSD(sday); });
+  $('sdFind').addEventListener('input', () => drawSD(sday));
+  drawSD(sday);
+}
+async function drawSD(sday) {
+  const q = $('sdFind').value.trim().toLowerCase(), list = (sdAll || q ? TOWN_NAMES : SD_MAIN).filter(t => !q || t.toLowerCase().includes(q));
+  const out = $('sdOut');
+  const paint = () => { out.innerHTML = list.length ? list.map(t => { const r = SD[t]; if (!r) return `<article class="card"><div class="town"><h3>${esc(t)}</h3></div><p class="status">Checking…</p></article>`; if (r.err) return `<article class="card"><div class="town"><h3>${esc(t)}</h3></div><p class="status err">Forecast not available right now.</p></article>`;
+    const [lv, cl] = sdLevel(r.pct), col = getComputedStyle(document.documentElement).getPropertyValue('--' + ({l0: 'g', l1: 'g', l2: 'y', l3: 'o', l4: 'r', l5: 'p'}[cl]));
+    return `<article class="card"><div class="town"><div><h3>${esc(t)}</h3><span class="lvl ${cl}">${lv}</span></div><div class="pct" aria-label="${r.pct} percent chance">${r.pct < 5 ? '&lt;5' : r.pct}%</div></div><div class="meter" aria-hidden="true"><i style="width:${Math.max(3, r.pct)}%;background:${col}"></i></div><div class="facts"><div>Snow<b>${r.snow < 0.1 ? '0"' : r.snow < 1 ? '<1"' : r.snow.toFixed(1) + '"'}</b></div><div>Ice<b>${r.ice < 0.01 ? 'None' : r.ice.toFixed(2) + '"'}</b></div><div>Wind chill<b>${r.wc == null ? '—' : Math.round(r.wc) + '°'}</b></div></div>${r.pct >= 30 && r.pct < 70 && r.why.includes('snow') && r.snow < 3 ? '<p class="note" style="margin-top:.5rem">A late start is more likely than a full day off.</p>' : ''}</article>`; }).join('') : '<p class="status">No town by that name. Try another.</p>'; };
+  paint();
+  await pool(list.filter(t => !SD[t]), 4, async t => { try { const d = await nws(gridURL(t, '')); SD[t] = snowChance(d.properties, sday); } catch (e) { SD[t] = {err: true}; } paint(); });
+}
+
+// ================= ALLERGY & AIR =================
+const AQ_TOWNS = [['St. Louis', 38.627, -90.199, '63101', 'MO'], ['St. Charles', 38.788, -90.497, '63301', 'MO'], ['Columbia', 38.951, -92.334, '65201', 'MO'], ['Jefferson City', 38.577, -92.173, '65101', 'MO'], ['Rolla', 37.951, -91.771, '65401', 'MO'], ['Farmington', 37.781, -90.422, '63640', 'MO'], ['Cape Girardeau', 37.306, -89.518, '63701', 'MO'], ['Poplar Bluff', 36.757, -90.393, '63901', 'MO'], ['Hannibal', 39.708, -91.358, '63401', 'MO'], ['Alton', 38.891, -90.184, '62002', 'IL'], ['Belleville', 38.520, -89.984, '62220', 'IL'], ['Carbondale', 37.727, -89.217, '62901', 'IL'], ['Mount Vernon', 38.317, -88.903, '62864', 'IL'], ['Quincy', 39.936, -91.410, '62301', 'IL']];
+const aqCat = v => v == null ? ['—', 'l0'] : v <= 50 ? ['Good', 'l1'] : v <= 100 ? ['Moderate', 'l2'] : v <= 150 ? ['Unhealthy for sensitive groups', 'l3'] : v <= 200 ? ['Unhealthy', 'l4'] : v <= 300 ? ['Very unhealthy', 'l5'] : ['Hazardous', 'l6'];
+const SEASON = [ // month: [headline, detail]
+  ['Winter: pollen is at its lowest', 'Outdoor pollen is about done for the season. Indoor allergens (dust mites, pet dander and indoor mold) cause most winter sneezing. Mild, damp spells can stir up outdoor mold.'],
+  ['Winter: pollen is at its lowest', 'Pollen stays low, but a warm stretch late in the month can wake up early trees like cedar, elm and maple. Indoor allergens are the main trouble.'],
+  ['Early spring: tree pollen is starting', 'Maple, elm, cedar and juniper pollen starts rising on mild, windy, dry days. Rain washes it out of the air for a little while.'],
+  ['Spring: tree pollen season', 'Oak, birch, sycamore, hickory and walnut pollen peaks. Expect the highest counts on warm, breezy, dry afternoons.'],
+  ['Spring: tree and grass pollen', 'Oak and other trees are still high early in the month, and grass pollen takes over late in the month.'],
+  ['Early summer: grass pollen season', 'Grass pollen peaks. Mold spores rise after storms and on humid days.'],
+  ['Summer: grass pollen and mold', 'Grass pollen slowly comes down. Mold spores are high in the heat and humidity, especially after rain. Ozone can also bother lungs on hot afternoons.'],
+  ['Late summer: ragweed is starting', 'Ragweed starts in mid-August and climbs fast. Mold stays high. Hot days can bring ozone alerts.'],
+  ['Fall: ragweed season', 'Ragweed peaks in early to mid-September, the worst stretch of the year for many people. Mold is high, too.'],
+  ['Fall: ragweed fades, leaf mold rises', 'Ragweed fades after the first frost. Damp, falling leaves make outdoor mold climb.'],
+  ['Late fall: leaf mold', 'Pollen is nearly gone after the freeze. Mold from wet leaves can still be high on mild days.'],
+  ['Winter: pollen is at its lowest', 'Outdoor pollen is done for the season. Indoor allergens (dust, pets and mold) cause most winter symptoms. Holiday trees can carry mold indoors, too.']];
+async function loadAllergy() {
+  posted('p-allergy', [['img_allergy', 'Allergy Outlook']], 'Dr. Nick\'s Allergy Outlook');
+  const mo = +dayFmt(new Date(), {month: 'numeric'}) - 1, s = SEASON[mo];
+  $('season').innerHTML = `<h3>What's in the air in ${esc(dayFmt(new Date(), {month: 'long'}))}</h3><p style="font-weight:700;margin-top:.3rem">${esc(s[0])}</p><p class="sub" style="margin:.2rem 0 0">${esc(s[1])}</p>`;
+  $('pollenLinks').innerHTML = AQ_TOWNS.map(([n, , , z]) => `<a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="https://www.pollen.com/forecast/current/pollen/${z}" target="_blank" rel="noopener">${esc(n)} · ${z}</a>`).join('');
+  const out = $('aqOut');
+  try {
+    const u = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + AQ_TOWNS.map(t => t[1]).join(',') + '&longitude=' + AQ_TOWNS.map(t => t[2]).join(',') + '&hourly=us_aqi,pm2_5,ozone&forecast_days=4&timezone=America%2FChicago';
+    let d = await getJSON(u); if (!Array.isArray(d)) d = [d];
+    const nowKey = ymd(new Date()) + 'T' + String(hourOf(new Date())).padStart(2, '0') + ':00';
+    out.innerHTML = d.map((r, i) => {
+      const [n, , , , st] = AQ_TOWNS[i], H = r.hourly, idx = Math.max(0, H.time.indexOf(nowKey)), now = H.us_aqi[idx];
+      const byDay = {}; H.time.forEach((t, k) => { const dd = t.slice(0, 10); if (H.us_aqi[k] != null) byDay[dd] = Math.max(byDay[dd] || 0, H.us_aqi[k]); });
+      const days = Object.keys(byDay).sort().slice(0, 4), [cat, cl] = aqCat(now);
+      return `<article class="card"><div class="town"><div><h3>${esc(n)}</h3><span class="lvl ${cl}">${esc(cat)}</span></div><div style="text-align:right"><div class="pct">${now == null ? '—' : Math.round(now)}</div><small style="color:var(--text-mid)">AQI now</small></div></div><div class="facts" style="grid-template-columns:repeat(${days.length},1fr)">${days.map((dd, k) => { const v = Math.round(byDay[dd]), [c2, cl2] = aqCat(v); return `<div title="${esc(c2)}">${k === 0 ? 'Today' : esc(dayFmt(dd + 'T12:00:00', {weekday: 'short'}))}<b><span class="lvl ${cl2}" style="font-size:.85rem;padding:0 .35rem">${v}</span></b></div>`; }).join('')}</div><p style="margin-top:.5rem;font-size:.85rem"><a href="https://www.airnow.gov/?city=${encodeURIComponent(n)}&state=${st}&country=USA" target="_blank" rel="noopener">Official AirNow reading →</a></p></article>`;
+    }).join('');
+  } catch (e) { out.innerHTML = '<p class="status err">The air quality forecast is not answering right now. Try again in a few minutes.</p>'; }
+}
+
+// ================= LAKES & RIVERS =================
+const LAKES = [['Lake of the Ozarks', 'LKSM7', 'SGF', 90, 80], ['Truman Lake', 'TKZM7', 'SGF', 63, 82], ['Table Rock Lake', 'FORM7', 'SGF', 67, 8], ['Mark Twain Lake', 'CPZM7', 'LSX', 43, 113], ['Carlyle Lake', 'CAYI2', 'LSX', 125, 75], ['Rend Lake', 'RNDI2', 'PAH', 117, 98], ['Crab Orchard Lake', 'CODI2', 'PAH', 111, 83], ['Wappapello Lake', 'WPPM7', 'PAH', 72, 46], ['Clearwater Lake', 'CLRM7', 'LSX', 77, 6]];
+const RIVERS = [['Mississippi', 'Quincy', 'UINI2'], ['Mississippi', 'Hannibal', 'HNNM7'], ['Mississippi', 'Louisiana', 'LUSM7'], ['Mississippi', 'Grafton', 'GRFI2'], ['Mississippi', 'St. Louis', 'EADM7'], ['Mississippi', 'Chester', 'CHSI2'], ['Mississippi', 'Cape Girardeau', 'CPGM7'], ['Mississippi', 'Thebes', 'THBI2'], ['Ohio', 'Cairo', 'CIRI2'], ['Missouri', 'Kansas City', 'KCDM7'], ['Missouri', 'Glasgow', 'GLZM7'], ['Missouri', 'Boonville', 'BOZM7'], ['Missouri', 'Jefferson City', 'JFFM7'], ['Missouri', 'Hermann', 'HRNM7'], ['Missouri', 'Washington', 'WHGM7'], ['Missouri', 'St. Charles', 'SCLM7'], ['Illinois', 'Meredosia', 'MROI2'], ['Illinois', 'Valley City', 'VALI2'], ['Illinois', 'Hardin', 'HARI2'], ['Meramec', 'Sullivan', 'SLLM7'], ['Meramec', 'Eureka', 'ERKM7'], ['Meramec', 'Valley Park', 'VLLM7'], ['Meramec', 'Arnold', 'ARNM7'], ['Big River', 'Byrnesville', 'BYRM7'], ['Bourbeuse', 'Union', 'UNNM7'], ['Gasconade', 'Jerome', 'JRMM7'], ['Gasconade', 'Rich Fountain', 'RIFM7'], ['Osage', 'St. Thomas', 'STTM7'], ['Salt', 'New London', 'NLDM7'], ['Cuivre', 'Troy', 'TRYM7'], ['Grand', 'Sumner', 'SNZM7'], ['Chariton', 'Prairie Hill', 'PRIM7'], ['Black', 'Poplar Bluff', 'PPBM7'], ['Current', 'Van Buren', 'VNBM7'], ['St. Francis', 'Fisk', 'FSKM7'], ['Kaskaskia', 'Vandalia', 'VNDI2'], ['Kaskaskia', 'New Athens', 'NASI2'], ['Silver Creek', 'Mascoutah', 'MTHI2'], ['Big Muddy', 'Plumfield', 'PLMI2'], ['Big Muddy', 'Murphysboro', 'MURI2']];
+const NWPS = 'https://api.water.noaa.gov/nwps/v1/gauges/';
+const ft1 = v => (Math.round(v * 10) / 10).toFixed(1);
+const whenStr = t => dayFmt(t, {weekday: 'short'}) + ' ' + dayFmt(t, {hour: 'numeric'}).replace(' ', '');
+const CATS = {normal: ['Normal', 'l1'], action: ['Near flood', 'l2'], minor: ['Minor flood', 'l3'], moderate: ['Moderate flood', 'l4'], major: ['Major flood', 'l5'], none: ['No flood stage', 'l0']};
+let RV = [], rvFilter = 'all';
+function windMax(p) { const s = (p.windSpeed || ''); const nums = [...s.matchAll(/(\d+)\s*(?:to\s*(\d+)\s*)?mph/g)].map(m => +(m[2] || m[1])); const g = (p.detailedForecast || '').match(/gusts? (?:as high as |up to )?(\d+)/i); return {w: nums.length ? Math.max(...nums) : 0, g: g ? +g[1] : 0}; }
+function boating(p) { const {w, g} = windMax(p), storm = /thunder/i.test(p.shortForecast + p.detailedForecast); if (storm) return ['Storms possible', 'l4']; const m = Math.max(w, g * 0.8); return m >= 25 ? ['Rough: stay off', 'l4'] : m >= 15 ? ['Choppy: use caution', 'l2'] : ['Good boating', 'l1']; }
+async function loadLakes() {
+  posted('p-lakes', [['img_lakes', 'Lake Forecast'], ['img_rivers', 'River Outlook']], 'Dr. Nick\'s Lake and River Outlook');
+  const lk = $('lkOut'), L = {};
+  const paintL = () => { lk.innerHTML = LAKES.map(([n]) => { const r = L[n]; if (!r) return `<article class="card"><h3>${esc(n)}</h3><p class="status">Checking…</p></article>`;
+    const lvl = r.level != null ? `<div class="facts" style="grid-template-columns:1fr 1fr"><div>Lake level<b>${ft1(r.level)} ft</b></div><div>Last 24 hours<b>${r.chg == null ? '—' : (Math.abs(r.chg) < 0.05 ? 'No change' : (r.chg > 0 ? '▲ +' : '▼ ') + r.chg.toFixed(1) + ' ft')}</b></div></div>` : '<p class="note">Lake level not reporting right now.</p>';
+    const wx = (r.per || []).slice(0, 2).map(p => { const [b, cl] = boating(p), {w, g} = windMax(p); return `<div style="margin-top:.6rem"><div style="display:flex;justify-content:space-between;gap:.5rem;align-items:center"><b>${esc(p.name)}</b><span class="lvl ${cl}" style="font-size:.85rem">${esc(b)}</span></div><div style="color:var(--text-mid);font-size:.9rem">${p.temperature}° · ${esc(p.shortForecast)} · Wind ${w ? 'up to ' + w + ' mph' : 'light'}${g ? ', gusts ' + g : ''}</div></div>`; }).join('');
+    return `<article class="card"><h3>${esc(n)}</h3>${lvl}${wx || '<p class="note">Lake weather not available right now.</p>'}</article>`; }).join(''); };
+  paintL();
+  pool(LAKES, 3, async ([n, lid, o, x, y]) => { const r = L[n] = {};
+    try { const sf = await getJSON(NWPS + lid + '/stageflow', 2); const obs = (sf && sf.observed && sf.observed.data || []).filter(d => d.primary > -999); if (obs.length) { const last = obs[obs.length - 1]; r.level = last.primary; const t0 = Date.parse(last.validTime) - 864e5, prev = [...obs].reverse().find(d => Date.parse(d.validTime) <= t0); if (prev) r.chg = last.primary - prev.primary; } } catch (e) {}
+    try { const f = await nws(`/gridpoints/${o}/${x},${y}/forecast`); r.per = f.properties.periods; } catch (e) {}
+    paintL(); });
+  // rivers
+  document.querySelectorAll('[data-rf]').forEach(b => b.addEventListener('click', () => { rvFilter = b.dataset.rf; document.querySelectorAll('[data-rf]').forEach(x => x.setAttribute('aria-pressed', x === b)); paintR(); }));
+  RV = RIVERS.map(([r, n, id]) => ({r, n, id, st: 'wait'})); paintR();
+  await pool(RV, 6, async g => {
+    try { const [meta, sf] = await Promise.all([getJSON(NWPS + g.id, 2), getJSON(NWPS + g.id + '/stageflow', 2)]);
+      const C = meta && meta.flood && meta.flood.categories || {}, stg = k => C[k] && C[k].stage > -999 ? C[k].stage : null;
+      g.fs = stg('minor'); const obs = (sf && sf.observed && sf.observed.data || []).filter(d => d.primary > -999);
+      if (obs.length) { const last = obs[obs.length - 1]; g.now = last.primary; const t6 = Date.parse(last.validTime) - 6 * 36e5, prev = [...obs].reverse().find(d => Date.parse(d.validTime) <= t6) || obs[0], dl = last.primary - prev.primary; g.trend = dl > 0.3 ? 'Rising' : dl < -0.3 ? 'Falling' : 'Steady'; }
+      const f = (sf && sf.forecast && sf.forecast.data || []).filter(d => d.primary > -999);
+      if (f.length) { const mx = f.reduce((a, b) => b.primary > a.primary ? b : a); if (g.now == null || mx.primary > g.now + 0.2) { g.crest = mx.primary; g.when = whenStr(mx.validTime); } }
+      const v = Math.max(g.now ?? -1e9, g.crest ?? -1e9);
+      g.cat = stg('minor') == null || v < -1e8 ? 'none' : stg('major') != null && v >= stg('major') ? 'major' : stg('moderate') != null && v >= stg('moderate') ? 'moderate' : v >= stg('minor') ? 'minor' : stg('action') != null && v >= stg('action') ? 'action' : 'normal';
+      g.st = g.now == null && g.crest == null ? 'off' : 'ok';
+    } catch (e) { g.st = 'off'; }
+    paintR(); });
+}
+function paintR() {
+  const rows = RV.filter(g => rvFilter === 'all' || ['action', 'minor', 'moderate', 'major'].includes(g.cat));
+  $('rvOut').innerHTML = rows.length ? rows.map(g => { const c = CATS[g.cat] || CATS.none;
+    return `<tr><td>${esc(g.r)}</td><td><a href="https://water.noaa.gov/gauges/${g.id}" target="_blank" rel="noopener">${esc(g.n)}</a></td>${g.st === 'wait' ? '<td colspan="5" class="status">Checking…</td>' : g.st === 'off' ? '<td colspan="5" class="status">Not reporting right now</td>' : `<td class="num">${g.now == null ? '—' : ft1(g.now) + ' ft'}</td><td>${g.trend ? (g.trend === 'Rising' ? '▲ ' : g.trend === 'Falling' ? '▼ ' : '● ') + g.trend : '—'}</td><td class="num">${g.fs == null ? '—' : ft1(g.fs) + ' ft'}</td><td class="num">${g.crest == null ? '—' : ft1(g.crest) + ' ft <span style="font-weight:500;color:var(--text-mid)">' + esc(g.when) + '</span>'}</td><td><span class="lvl ${c[1]}" style="font-size:.85rem">${c[0]}</span></td>`}</tr>`; }).join('') : '<tr><td colspan="7" class="status">No rivers are near flood stage right now. 👍</td></tr>';
+}
+
+// ================= ACTIVITIES =================
+const ACTS = [
+  ['🏃', 'Running & walking', [5, 21], {lo: 40, hi: 65, wind: 18, rain: true}],
+  ['⛳', 'Golf', [8, 18], {lo: 60, hi: 82, wind: 13, rain: true}],
+  ['🎣', 'Fishing', [5, 20], {lo: 50, hi: 82, wind: 12, rain: false}],
+  ['🚴', 'Biking', [7, 20], {lo: 55, hi: 80, wind: 12, rain: true}],
+  ['🐕', 'Dog walking', [6, 21], {lo: 35, hi: 80, wind: 20, rain: true, pave: 85}],
+  ['🌱', 'Yard work', [8, 18], {lo: 50, hi: 80, wind: 18, rain: true}],
+  ['🍔', 'Grilling & patio', [11, 21], {lo: 62, hi: 85, wind: 14, rain: true}],
+  ['🔭', 'Stargazing', [20, 26], {lo: 25, hi: 85, wind: 15, rain: true, sky: true}],
+  ['🚗', 'Car wash', [9, 17], {lo: 40, hi: 95, wind: 25, rain: true, wash: true}]];
+function hourScore(h, o) {
+  const T = h.temperature, pop = (h.probabilityOfPrecipitation && h.probabilityOfPrecipitation.value) || 0, sf = h.shortForecast || '', dpC = h.dewpoint && h.dewpoint.value, dp = dpC == null ? null : C2F(dpC);
+  const w = Math.max(0, ...((h.windSpeed || '0').match(/\d+/g) || [0]).map(Number));
+  let s = 100;
+  if (T < o.lo) s -= (o.lo - T) * 3; if (T > o.hi) s -= (T - o.hi) * 3.5; if (o.pave && T > o.pave) s -= 30;
+  if (w > o.wind) s -= (w - o.wind) * 4;
+  if (pop > 15) s -= (pop - 15) * (o.rain ? 1 : 0.6);
+  if (/thunder/i.test(sf)) s -= 60;
+  if (/snow|sleet|freezing|ice/i.test(sf)) s -= 40;
+  if (dp != null && dp > 65) s -= (dp - 65) * 2.5;
+  if (o.sky) { if (/mostly cloudy|cloudy|overcast|fog|rain|snow/i.test(sf) && !/partly cloudy/i.test(sf)) s -= 70; else if (/partly/i.test(sf)) s -= 30; else if (!/clear|sunny/i.test(sf)) s -= 15; }
+  return s;
+}
+async function loadActivities() {
+  posted('p-activities', [['img_activities', 'Activities Forecast']], 'Dr. Nick\'s Lifestyle Forecast');
+  townSelect($('aTown'), drawAct); drawAct(savedTown);
+}
+async function drawAct(town) {
+  $('aOut').innerHTML = '<tr><td class="status">Rating the week for ' + esc(town) + '…</td></tr>'; $('aHead').innerHTML = '';
+  let H; try { H = (await nws(gridURL(town, '/forecast/hourly'))).properties.periods; } catch (e) { $('aOut').innerHTML = '<tr><td class="status err">The hourly forecast is not answering right now. Try again in a minute.</td></tr>'; return; }
+  const days = []; const byDay = {}; H.forEach(h => { const k = ymd(h.startTime); (byDay[k] = byDay[k] || []).push(h); if (!days.includes(k)) days.push(k); });
+  const D = days.slice(0, 7), today = ymd(new Date());
+  $('aHead').innerHTML = '<tr><th scope="col">Activity</th>' + D.map(k => `<th scope="col">${k === today ? 'Today' : esc(dayFmt(k + 'T12:00:00', {weekday: 'short'}))}<br><span style="font-weight:600;font-size:.8rem;color:var(--text-mid)">${esc(dayFmt(k + 'T12:00:00', {month: 'numeric', day: 'numeric'}))}</span></th>`).join('') + '</tr>';
+  const rate = s => s >= 80 ? ['great', 'Great'] : s >= 60 ? ['good', 'Good'] : s >= 40 ? ['fair', 'Fair'] : ['poor', 'Poor'];
+  $('aOut').innerHTML = ACTS.map(([ic, name, [h0, h1], o]) => '<tr><th scope="row">' + ic + ' ' + esc(name) + '</th>' + D.map((k, di) => {
+    // hours in this activity's window (stargazing runs past midnight into the next day)
+    const hrs = H.filter(h => { const hk = ymd(h.startTime), hr = hourOf(h.startTime); return (hk === k && hr >= h0 && hr <= Math.min(h1, 23)) || (h1 > 23 && days[di + 1] && hk === days[di + 1] && hr <= h1 - 24); });
+    if (hrs.length < 2) return '<td><span style="color:var(--text-mid)">—</span></td>';
+    let sc = hrs.map(h => hourScore(h, o));
+    if (o.wash) { const next = H.filter(h => Date.parse(h.startTime) >= Date.parse(hrs[0].startTime) && Date.parse(h.startTime) < Date.parse(hrs[0].startTime) + 48 * 36e5); const pmax = Math.max(0, ...next.map(h => (h.probabilityOfPrecipitation && h.probabilityOfPrecipitation.value) || 0)); sc = sc.map(s => s - Math.max(0, pmax - 20) * 1.1); }
+    const win = Math.min(3, hrs.length); let best = -1e9, bi = 0; for (let i = 0; i + win <= sc.length; i++) { const a = sc.slice(i, i + win).reduce((x, y) => x + y, 0) / win; if (a > best) { best = a; bi = i; } }
+    const [cl, lab] = rate(best), s0 = hourOf(hrs[bi].startTime), s1 = (hourOf(hrs[bi + win - 1].startTime) + 1) % 24;
+    return `<td><span class="rt ${cl}">${lab}${best >= 40 && !o.wash ? `<small>${hrLabel(s0).replace(' ', '')}–${hrLabel(s1).replace(' ', '')}</small>` : ''}</span></td>`;
+  }).join('') + '</tr>').join('');
+}
+
+// ================= SPACE WEATHER =================
+const SW = 'https://services.swpc.noaa.gov/';
+const kpCol = k => k >= 8 ? '#8e3bbf' : k >= 7 ? '#d62828' : k >= 6 ? '#f08c00' : k >= 5 ? '#e6b800' : k >= 4 ? '#8fce3f' : '#2f9e44';
+async function loadSpace() {
+  posted('p-space', [['img_space', 'Space Weather']], 'Dr. Nick\'s Space Weather Update');
+  const pics = [['Northern lights forecast (next 30–90 minutes)', SW + 'images/animations/ovation/north/latest.jpg'], ['The sun right now: active regions and coronal holes', SW + 'images/animations/suvi/primary/195/latest.png'], ['The sun right now: flares and eruptions', SW + 'images/animations/suvi/primary/304/latest.png'], ['Solar eruptions leaving the sun (SOHO)', 'https://soho.nascom.nasa.gov/data/realtime/c3/512/latest.jpg']];
+  const st = Math.floor(Date.now() / 6e5);
+  $('spPics').innerHTML = pics.map(([c, u]) => `<figure><button type="button" data-src="${esc(u)}?t=${st}" aria-label="Enlarge ${esc(c)}" style="display:block;width:100%;border:0;padding:0;background:#000;cursor:zoom-in"><img src="${esc(u)}?t=${st}" alt="${esc(c)}" loading="lazy" onerror="this.closest('figure').hidden=true"></button><figcaption>${esc(c)}</figcaption></figure>`).join('');
+  const top = $('spTop');
+  try {
+    const [scales, kp, kpf, plasma, mag] = await Promise.all([getJSON(SW + 'products/noaa-scales.json'), getJSON(SW + 'products/noaa-planetary-k-index.json'), getJSON(SW + 'products/noaa-planetary-k-index-forecast.json').catch(() => null), getJSON(SW + 'products/summary/solar-wind-speed.json').catch(() => null), getJSON(SW + 'products/summary/solar-wind-mag-field.json').catch(() => null)]);
+    // NOAA changed these files from arrays of arrays to arrays of objects; read both
+    const rows = a => !Array.isArray(a) ? [] : Array.isArray(a[0]) ? a.slice(1).map(r => Object.fromEntries(a[0].map((h, i) => [h, r[i]]))) : a;
+    const KP = rows(kp).map(r => ({t: r.time_tag, k: +(r.Kp ?? r.kp ?? r.kp_index)})).filter(r => !isNaN(r.k));
+    const KF = rows(kpf).map(r => ({t: r.time_tag, k: +(r.kp ?? r.Kp), obs: r.observed})).filter(r => !isNaN(r.k));
+    const kNow = KP.length ? KP[KP.length - 1].k : null;
+    const fut = KF.filter(r => Date.parse(r.t + (r.t.endsWith('Z') ? '' : 'Z')) > Date.now()), kMax = fut.length ? Math.max(...fut.map(r => r.k)) : kNow;
+    const sNow = scales && scales['0'] || {}, gTxt = g => g && g.Scale && g.Scale !== '0' ? (g.Scale.startsWith('G') ? g.Scale : 'G' + g.Scale) : 'None';
+    const aur = kMax == null ? ['Unknown', 'l0', ''] : kMax >= 8 ? ['Good chance', 'l4', 'A strong storm is forecast. Get away from city lights, look north after dark, and try your phone camera.'] : kMax >= 7 ? ['Possible', 'l3', 'Northern lights may glow low on the northern horizon away from city lights. Phone cameras see it best.'] : kMax >= 6 ? ['Low chance', 'l2', 'A faint glow might show up in long-exposure camera photos from very dark places north of St. Louis.'] : ['Not expected', 'l1', 'No northern lights expected in St. Louis.'];
+    const pl = rows(plasma).filter(r => r.proton_speed != null), mg = rows(mag).filter(r => r.bz_gsm != null);
+    const spd = pl.length ? Math.round(+pl[pl.length - 1].proton_speed) : null, bz = mg.length ? +mg[mg.length - 1].bz_gsm : null;
+    const scaleCard = (lab, g, desc) => `<article class="card"><h3>${lab}</h3><div class="big">${gTxt(g)}</div><p class="sub" style="margin:.2rem 0 0">${desc}</p></article>`;
+    top.innerHTML = `<article class="card"><h3>Northern lights in St. Louis</h3><div style="margin:.4rem 0"><span class="lvl ${aur[1]}" style="font-size:1.2rem">${aur[0]}</span></div><p class="sub" style="margin:0">${esc(aur[2])} Highest Kp forecast in the next 3 days: <b>${kMax == null ? '—' : kMax.toFixed(1)}</b>.</p></article>
+      <article class="card"><h3>Geomagnetic activity now</h3><div class="big" style="color:${kNow == null ? '#fff' : kpCol(kNow)}">Kp ${kNow == null ? '—' : kNow.toFixed(kNow % 1 ? 2 : 0)}</div><p class="sub" style="margin:.2rem 0 0">Storm level: <b>${esc(gTxt(sNow.G))}</b>${sNow.G && sNow.G.Text && sNow.G.Text !== 'none' ? ' (' + esc(sNow.G.Text) + ')' : ''}. Kp runs from 0 (quiet) to 9 (extreme storm).</p></article>
+      <article class="card"><h3>Solar wind</h3><div class="big">${spd == null ? '—' : spd}<span style="font-size:1.2rem"> km/s</span></div><p class="sub" style="margin:.2rem 0 0">${spd == null ? '' : spd > 600 ? 'Fast. ' : spd > 450 ? 'A little fast. ' : 'Normal speed. '}${bz == null ? '' : 'Magnetic field (Bz) ' + bz.toFixed(1) + ' nT' + (bz <= -10 ? ': strongly south, which feeds storms.' : bz < 0 ? ': pointing south.' : ': pointing north, which keeps things quieter.')}</p></article>
+      ${scaleCard('Radio blackouts (solar flares)', sNow.R, 'Flares can cut out shortwave and ham radio on the daytime side of Earth.')}
+      ${scaleCard('Solar radiation storms', sNow.S, 'Mostly a concern for satellites, astronauts and polar flights.')}`;
+    // Kp chart: last 24 hours observed plus the 3-day forecast
+    const past = KP.slice(-8).map(r => ({...r, obs: 'observed'})), bars = [...past, ...fut.slice(0, 24)];
+    $('kpBars').innerHTML = bars.map(b => `<div title="${esc(dayFmt(b.t + (b.t.endsWith('Z') ? '' : 'Z'), {weekday: 'short', hour: 'numeric'}))}: Kp ${b.k}${b.obs === 'observed' ? '' : ' (forecast)'}" style="height:${Math.max(4, b.k / 9 * 100)}%;background:${kpCol(b.k)};opacity:${b.obs === 'observed' ? 1 : .75}"></div>`).join('');
+    $('kpBars').setAttribute('aria-label', 'Kp index: now ' + (kNow ?? 'unknown') + ', highest forecast ' + (kMax ?? 'unknown'));
+    const d0 = bars[0], d1 = bars[bars.length - 1];
+    $('kpLab').innerHTML = d0 ? `<span>${esc(dayFmt(d0.t + (d0.t.endsWith('Z') ? '' : 'Z'), {weekday: 'short', hour: 'numeric'}))}</span><span>Now →</span><span>${esc(dayFmt(d1.t + (d1.t.endsWith('Z') ? '' : 'Z'), {weekday: 'short', hour: 'numeric'}))}</span>` : '';
+  } catch (e) { top.innerHTML = '<p class="status err">NOAA\'s space weather data is not answering right now. Try again in a few minutes.</p>'; }
+  try { const a = await getJSON(SW + 'products/alerts.json'); const m = (Array.isArray(a) ? a : []).slice(0, 3).map(x => String(x.message || '').replace(/\r/g, '').split('\n').filter(l => l.trim() && !/^(Space Weather Message Code|Serial Number|NOAA Space Weather Scale descriptions)/i.test(l)).slice(0, 8).join('\n')); $('spMsg').textContent = m.length ? m.join('\n\n— — —\n\n') : 'No recent alerts.'; } catch (e) { $('spMsg').textContent = 'Alerts are not available right now.'; }
+}
+
+// ================= CAMERAS =================
+const CAM_GROUPS = [['metro', 'Metro East', [-90.3, 38.35, -89.75, 39.0]], ['i64', 'I-64 / I-57 / I-70', [-89.75, 38.2, -88.4, 39.2]], ['south', 'Southern Illinois', [-89.9, 36.95, -88.4, 38.2]], ['west', 'West-central Illinois', [-91.6, 39.0, -89.6, 40.1]]];
+let CAMS = [], camGroup = 'metro';
+async function loadCams() {
+  $('camGroups').innerHTML = CAM_GROUPS.map(([id, lab]) => `<button type="button" class="chip" data-cg="${id}" aria-pressed="${id === camGroup}">${esc(lab)}</button>`).join('');
+  $('camGroups').addEventListener('click', e => { const b = e.target.closest('[data-cg]'); if (!b) return; camGroup = b.dataset.cg; $('camGroups').querySelectorAll('[data-cg]').forEach(x => x.setAttribute('aria-pressed', x === b)); paintCams(); });
+  $('camFind').addEventListener('input', paintCams);
+  try {
+    const u = 'https://services2.arcgis.com/aIrBD8yn1TDTEXoz/arcgis/rest/services/TrafficCamerasTM_Public/FeatureServer/0/query?where=1%3D1&geometry=-91.6%2C36.95%2C-88.4%2C40.1&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=CameraLocation%2CCameraDirection%2Cy%2Cx%2CImgPath%2CTooOld%2CAgeInMinutes&returnGeometry=false&resultRecordCount=2000&f=json';
+    const d = await getJSON(u);
+    CAMS = ((d && d.features) || []).map(f => f.attributes).filter(a => a && a.ImgPath && /^https:\/\/(www\.)?travelmidwest\.com\//.test(a.ImgPath) && String(a.TooOld) !== 'true');
+    paintCams();
+  } catch (e) { $('camOut').innerHTML = '<p class="status err">The Illinois camera list is not answering right now. Try again in a few minutes.</p>'; }
+}
+const DIRS = {N: 'north', S: 'south', E: 'east', W: 'west', NE: 'northeast', NW: 'northwest', SE: 'southeast', SW: 'southwest'};
+function paintCams() {
+  const q = $('camFind').value.trim().toLowerCase(), g = CAM_GROUPS.find(x => x[0] === camGroup), [x0, y0, x1, y1] = g[2];
+  // one card per camera spot, with a link for each direction it can look
+  const spots = new Map();
+  CAMS.filter(c => q ? String(c.CameraLocation).toLowerCase().includes(q) : (c.x >= x0 && c.x < x1 && c.y >= y0 && c.y < y1)).forEach(c => { const k = String(c.CameraLocation); if (!spots.has(k)) spots.set(k, []); spots.get(k).push(c); });
+  const list = [...spots.entries()].slice(0, 150);
+  $('camOut').innerHTML = list.length ? list.map(([loc, cs]) => `<article class="cam"><div><b>${esc(loc)}</b><br><small>${cs.length} view${cs.length > 1 ? 's' : ''} · picture ${esc(cs[0].AgeInMinutes)} min old</small><div class="row" style="margin:.5rem 0 0;gap:.4rem">${cs.map(c => `<a class="chip" style="text-decoration:none;display:inline-flex;align-items:center;font-size:.9rem" href="${esc(c.ImgPath)}" target="_blank" rel="noopener" aria-label="${esc(loc)} looking ${esc(DIRS[c.CameraDirection] || 'ahead')} (opens Travel Midwest)">${DIRS[c.CameraDirection] ? 'Look ' + esc(DIRS[c.CameraDirection]) : 'View'} ↗</a>`).join('')}</div></div></article>`).join('') : '<p class="status">No cameras found there. Try another area or search.</p>';
+}
+
+const LOAD = {days: loadDays, maps: loadMaps, snowday: loadSnowday, allergy: loadAllergy, lakes: loadLakes, activities: loadActivities, space: loadSpace, cams: loadCams};
+showTab(location.hash.slice(1) || 'days');
+
+})();
+
+</script>
+</body>
+</html>
