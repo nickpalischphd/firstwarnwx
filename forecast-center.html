@@ -168,6 +168,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
       <button role="tab" id="t-climate" aria-controls="climate" aria-selected="false" tabindex="-1">Climate</button>
       <button role="tab" id="t-sky" aria-controls="sky" aria-selected="false" tabindex="-1">Night Sky</button>
       <button role="tab" id="t-space" aria-controls="space" aria-selected="false" tabindex="-1">Space Weather</button>
+      <button role="tab" id="t-quakes" aria-controls="quakes" aria-selected="false" tabindex="-1">Earthquakes</button>
     </div>
   </div>
 </header>
@@ -337,6 +338,23 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
   <p class="note">Data: NOAA Space Weather Prediction Center. Sun images: NOAA GOES SUVI and NASA/ESA SOHO.</p>
 </section>
 
+<section class="tab" id="quakes" role="tabpanel" aria-labelledby="t-quakes" hidden>
+  <h2>Earth<span>quakes</span></h2>
+  <p class="sub">Earthquakes near St. Louis and the New Madrid Seismic Zone, and the biggest around the world. Updated every few minutes.</p>
+  <div class="posted" id="p-quakes" hidden></div>
+  <div class="grid g3" id="eqTop" aria-live="polite"><p class="status">Getting the latest earthquakes…</p></div>
+  <h3 style="margin:1.4rem 0 .6rem">Within 500 miles of St. Louis · past 30 days</h3>
+  <div class="tbl"><table><thead><tr><th>Size</th><th>Where</th><th>When</th><th>From St. Louis</th></tr></thead><tbody id="eqNear"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
+  <h3 style="margin:1.4rem 0 .6rem">Biggest around the world · past 7 days</h3>
+  <div class="tbl"><table><thead><tr><th>Size</th><th>Where</th><th>When</th><th></th></tr></thead><tbody id="eqWorld"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
+  <div class="grid g3" style="margin-top:1.4rem">
+    <div class="card"><h3>The New Madrid Seismic Zone</h3><p style="margin:.4rem 0 0;color:var(--text-mid);line-height:1.55">It runs from northeast Arkansas through the Missouri Bootheel into western Tennessee, Kentucky and southern Illinois, about 150 miles south of St. Louis. Small quakes happen there most weeks and are rarely felt. It produced some of the strongest earthquakes in U.S. history in 1811 and 1812, so it is watched closely.</p></div>
+    <div class="card"><h3>Did you feel it?</h3><p style="margin:.4rem 0 .6rem;color:var(--text-mid);line-height:1.55">Tell the U.S. Geological Survey. Your report helps map how strongly the ground shook.</p><a class="chip" href="https://earthquake.usgs.gov/data/dyfi/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex">Report shaking →</a></div>
+    <div class="card"><h3>When the shaking starts</h3><p style="margin:.4rem 0 0;color:var(--text-mid);line-height:1.55"><b style="color:#fff">Drop</b> to your hands and knees, <b style="color:#fff">cover</b> your head and neck under a sturdy table, and <b style="color:#fff">hold on</b> until the shaking stops. Stay away from windows. If you are outside, move away from buildings and power lines.</p></div>
+  </div>
+  <p class="note">Data: U.S. Geological Survey. Sizes are magnitudes; times are Central.</p>
+</section>
+
 </div></main>
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Enlarged graphic"><button type="button" id="lbX">Close ✕</button><img id="lbImg" alt=""></div>
 <footer>© First Warn Weather · Dr. Nick Palisch · NWS Weather-Ready Nation Ambassador · <a href="/">firstwarnwx.com</a></footer>
@@ -401,7 +419,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lb').h
 document.addEventListener('click', e => { const b = e.target.closest('button[data-src]'); if (b) openLB(b.dataset.src, (b.querySelector('img') || {}).alt); });
 
 // ---------- tabs ----------
-const TABS = ['days', 'maps', 'alerts', 'severe', 'rainsnow', 'snowday', 'allergy', 'uv', 'lakes', 'activities', 'balloon', 'aviation', 'almanac', 'climate', 'sky', 'space'];
+const TABS = ['days', 'maps', 'alerts', 'severe', 'rainsnow', 'snowday', 'allergy', 'uv', 'lakes', 'activities', 'balloon', 'aviation', 'almanac', 'climate', 'sky', 'space', 'quakes'];
 const loaded = {};
 function showTab(id, focus) {
   if (!TABS.includes(id)) id = 'days';
@@ -677,6 +695,35 @@ async function drawAct(town) {
   }).join('') + '</tr>').join('');
 }
 
+// ================= EARTHQUAKES =================
+const EQ = 'https://earthquake.usgs.gov/', STLL = [38.627, -90.199];
+const eqCol = m => m == null ? '#7d8da3' : m < 2.5 ? '#2f9e44' : m < 4 ? '#e6b800' : m < 5 ? '#f08c00' : m < 6 ? '#e03131' : m < 7 ? '#b0123a' : '#6a1b9a';
+const eqMi = (la, lo) => { const r = Math.PI / 180, a = Math.sin((la - STLL[0]) * r / 2) ** 2 + Math.cos(la * r) * Math.cos(STLL[0] * r) * Math.sin((lo - STLL[1]) * r / 2) ** 2; return 3958.8 * 2 * Math.asin(Math.sqrt(a)); };
+const eqDir = (la, lo) => { const r = Math.PI / 180, y = Math.sin((lo - STLL[1]) * r) * Math.cos(la * r), x = Math.cos(STLL[0] * r) * Math.sin(la * r) - Math.sin(STLL[0] * r) * Math.cos(la * r) * Math.cos((lo - STLL[1]) * r); return ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(((Math.atan2(y, x) / r + 360) % 360) / 45) % 8]; };
+const eqWord = m => m == null ? '' : m < 2.5 ? 'Minor, usually not felt' : m < 4 ? 'Minor, sometimes felt' : m < 5 ? 'Light, often felt' : m < 6 ? 'Moderate' : m < 7 ? 'Strong' : m < 8 ? 'Major' : 'Great';
+const eqBadge = m => `<span style="display:inline-block;min-width:3rem;text-align:center;border-radius:6px;padding:.2rem .35rem;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.05rem;background:${eqCol(m)};color:${m != null && m >= 2.5 && m < 4 ? '#0b2547' : '#fff'}">${m == null ? '?' : m.toFixed(1)}</span>`;
+const eqWhen = t => dayFmt(t, {weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+const eqPlace = p => String(p || 'Unknown location').replace(/^(\d+(?:\.\d+)?)\s*km\s+([NSEW]{1,3})\s+of\s+/i, (s, k, d) => Math.max(1, Math.round(k / 1.609)) + ' mi ' + d.toUpperCase() + ' of ');
+let eqTimer = 0;
+async function loadQuakes() {
+  posted('p-quakes', [['img_quake', 'Earthquake Report']], 'Dr. Nick\'s Earthquake Report');
+  clearTimeout(eqTimer); eqTimer = setTimeout(() => { if (!$('quakes').hidden) loadQuakes(); }, 5 * 60e3);
+  const since = d => new Date(Date.now() - d * 864e5).toISOString().slice(0, 19);
+  try {
+    const [near, world] = await Promise.all([
+      getJSON(EQ + 'fdsnws/event/1/query?format=geojson&eventtype=earthquake&orderby=time&limit=300&minmagnitude=1&latitude=' + STLL[0] + '&longitude=' + STLL[1] + '&maxradiuskm=805&starttime=' + since(30), 2),
+      getJSON(EQ + 'earthquakes/feed/v1.0/summary/4.5_week.geojson', 2)]);
+    const N = ((near && near.features) || []).map(f => ({m: f.properties.mag, p: f.properties.place, t: f.properties.time, u: f.properties.url, f: f.properties.felt, la: f.geometry.coordinates[1], lo: f.geometry.coordinates[0], dp: f.geometry.coordinates[2]}));
+    const Wd = ((world && world.features) || []).map(f => ({m: f.properties.mag, p: f.properties.place, t: f.properties.time, u: f.properties.url, ts: f.properties.tsunami}));
+    const day = N.filter(q => Date.now() - q.t < 864e5), newest = N[0], big = N.slice().sort((x, y) => (y.m ?? 0) - (x.m ?? 0))[0], wbig = Wd.slice().sort((x, y) => (y.m ?? 0) - (x.m ?? 0))[0];
+    const card = (lab, q, extra) => `<div class="card"><h3>${lab}</h3>${q ? `<div style="display:flex;gap:.7rem;align-items:center;margin-top:.5rem">${eqBadge(q.m)}<div><b>${esc(eqPlace(q.p))}</b><br><span style="color:var(--text-mid);font-size:.9rem">${esc(eqWhen(q.t))}${extra ? ' · ' + extra(q) : ''}</span></div></div><p style="margin:.5rem 0 0;color:var(--text-mid);font-size:.9rem">${esc(eqWord(q.m))}</p>` : '<p style="color:var(--text-mid)">None in this period.</p>'}</div>`;
+    const near1 = q => Math.round(eqMi(q.la, q.lo)) + ' mi ' + eqDir(q.la, q.lo) + ' of St. Louis';
+    $('eqTop').innerHTML = card('Latest near us', newest, near1) + card('Biggest near us · 30 days', big, near1) + `<div class="card"><h3>Near us lately</h3><p style="font-family:'Barlow Condensed',sans-serif;font-size:2.4rem;font-weight:800;margin:.2rem 0 0;color:#fff">${day.length} <span style="font-size:1.1rem;color:var(--text-mid)">in the past day</span></p><p style="margin:.2rem 0 0;color:var(--text-mid)">${N.length} in the past 30 days within 500 miles. Biggest in the world this week: ${wbig ? 'M' + wbig.m.toFixed(1) + ', ' + esc(eqPlace(wbig.p)) : 'none'}.</p></div>`;
+    $('eqNear').innerHTML = N.length ? N.slice(0, 40).map(q => `<tr><td>${eqBadge(q.m)}</td><td><a href="${esc(q.u)}" target="_blank" rel="noopener" style="color:#fff">${esc(eqPlace(q.p))}</a>${q.f ? `<br><span style="color:var(--text-mid);font-size:.85rem">${q.f} felt it</span>` : ''}</td><td class="num">${esc(eqWhen(q.t))}</td><td class="num">${Math.round(eqMi(q.la, q.lo))} mi ${eqDir(q.la, q.lo)}</td></tr>`).join('') : '<tr><td colspan="4">No earthquakes within 500 miles in the past 30 days.</td></tr>';
+    $('eqWorld').innerHTML = Wd.length ? Wd.sort((x, y) => (y.m ?? 0) - (x.m ?? 0)).slice(0, 15).map(q => `<tr><td>${eqBadge(q.m)}</td><td><a href="${esc(q.u)}" target="_blank" rel="noopener" style="color:#fff">${esc(eqPlace(q.p))}</a>${q.ts ? ' <span title="Tsunami information issued">🌊</span>' : ''}</td><td class="num">${esc(eqWhen(q.t))}</td><td>${esc(eqWord(q.m))}</td></tr>`).join('') : '<tr><td colspan="4">No magnitude 4.5 or larger quakes this week.</td></tr>';
+  } catch (e) { $('eqTop').innerHTML = '<p class="status err">The earthquake data is not answering right now. Try again in a few minutes.</p>'; }
+}
+
 // ================= SPACE WEATHER =================
 const SW = 'https://services.swpc.noaa.gov/';
 const kpCol = k => k >= 8 ? '#8e3bbf' : k >= 7 ? '#d62828' : k >= 6 ? '#f08c00' : k >= 5 ? '#e6b800' : k >= 4 ? '#8fce3f' : '#2f9e44';
@@ -921,7 +968,7 @@ async function loadSky() {
   $('skyEvents').innerHTML = soon.map(([d, n, note]) => `<tr><td class="num" style="white-space:nowrap">${esc(dayFmt(d, {weekday: 'short', month: 'short', day: 'numeric'}))}</td><td><b>${esc(n)}</b>${note ? `<br><span style="color:var(--text-mid);font-size:.9rem">${esc(note)}</span>` : ''}</td></tr>`).join('');
 }
 
-const LOAD = {days: loadDays, maps: loadMaps, snowday: loadSnowday, allergy: loadAllergy, lakes: loadLakes, activities: loadActivities, balloon: loadBalloon, aviation: loadAviation, space: loadSpace, alerts: loadAlerts, severe: loadSevere, rainsnow: loadRainSnow, uv: loadUV, almanac: loadAlmanac, climate: loadClimate, sky: loadSky};
+const LOAD = {days: loadDays, maps: loadMaps, snowday: loadSnowday, allergy: loadAllergy, lakes: loadLakes, activities: loadActivities, balloon: loadBalloon, aviation: loadAviation, space: loadSpace, quakes: loadQuakes, alerts: loadAlerts, severe: loadSevere, rainsnow: loadRainSnow, uv: loadUV, almanac: loadAlmanac, climate: loadClimate, sky: loadSky};
 showTab(location.hash.slice(1) || 'days');
 
 })();
