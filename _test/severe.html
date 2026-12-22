@@ -501,6 +501,7 @@ async function loadSpc(day) {
     // day, valid, credit
     const a = spcTime(st.spc.valid), b = spcTime(st.spc.expire);
     if (a) { st.day = ctTime(new Date(+a + 6 * 36e5), {weekday: 'long'}).toUpperCase(); $('day').value = st.day; }
+    else if (day >= 4) { const m = /(\d{4})(\d{2})(\d{2})/.exec(String(meta.idp_source || '')), base = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(); const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + day - 1); st.day = d.toLocaleDateString('en-US', {weekday: 'long'}).toUpperCase(); $('day').value = st.day; st.valid = ('DAY ' + day + ' · ' + d.toLocaleDateString('en-US', {month: 'short', day: 'numeric'})).toUpperCase(); $('valid').value = st.valid; }
     if (a && b) { const h = d => ctTime(d, {hour: 'numeric'}).replace(':00', '') + ' ' + ctTime(d, {weekday: 'short'}).toUpperCase(); st.valid = (h(a) + ' – ' + h(b)).slice(0, 40); $('valid').value = st.valid; }
     if (!st.credit.trim()) { st.credit = 'NOAA Storm Prediction Center'; $('credit').value = st.credit; }
     persist(); redraw();
