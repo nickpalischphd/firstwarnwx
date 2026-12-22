@@ -544,6 +544,7 @@ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)ret
 <div class="stripe"></div>
 
 <!-- COVERAGE AREA -->
+<div data-fw-sponsor="home"></div>
 <section class="coverage-section" id="coverage">
   <div class="container">
     <p class="sec-label">Coverage Area</p>
@@ -929,6 +930,8 @@ fetch(u).then(function(r){return r.json()}).then(function(d){if(!Array.isArray(d
         <a href="forecast.html">Full Forecast Page</a>
         <a href="email-alerts.html">Email Weather Alerts</a>
         <a href="about.html">About Dr. Nick</a>
+        <a href="advertise.html">Advertise / Sponsor</a>
+        <a href="privacy.html">Privacy Policy</a>
         <a href="#coverage">Coverage Area</a>
         <a href="#pollen">Pollen & Air Quality</a>
         <a href="#shop">Shop</a>
@@ -1278,6 +1281,7 @@ function fgClose(){const box=document.getElementById('fgBox');box.classList.remo
   document.addEventListener('keydown',e=>{if(!box.classList.contains('on'))return;if(e.key==='Escape')fgClose();else if(e.key==='ArrowRight')fgOpen(fgI+1);else if(e.key==='ArrowLeft')fgOpen(fgI-1);});
   let x0=null;box.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});box.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)fgOpen(fgI+(dx<0?1:-1));x0=null;});})();
 </script>
+<script src="/sponsors.js" defer></script>
 </body>
 </html>
 

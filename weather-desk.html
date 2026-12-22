@@ -327,6 +327,7 @@ footer{border-top-color:var(--gold)}
   </div>
 </div>
 <main class="desk">
+  <div data-fw-sponsor="desk"></div>
   <section class="desk-sec" id="stories">
     <h2>From <span>Dr. Nick</span></h2>
     <p class="desk-sub">Forecast stories and updates, newest first.</p>
@@ -445,5 +446,6 @@ loadNews('local');
  el.innerHTML=rs.map(x=>{const nm=String(x.name||'').trim().split(/\s+/),who=nm[0]?nm[0]+(nm[1]?' '+nm[1][0]+'.':''):'A Watcher';return`<div class="row"><div class="ico">🌩️</div><div><h4>${esc(x.town)}: ${esc(x.cond||x.event||'Report')}${x.temp?' · '+esc(x.temp)+'°':''}</h4>${amt(x)||x.note?`<p>${esc([amt(x),x.note].filter(Boolean).join(' — '))}</p>`:''}<div class="when">${esc(fmtWhen(+x.ot||+x.t))} · Weather Watcher ${esc(who)}</div></div></div>`;}).join('');
 }catch(e){el.innerHTML='<p class="empty">Watcher reports could not load right now.</p>';}})();
 </script>
+<script src="/sponsors.js" defer></script>
 </body>
 </html>

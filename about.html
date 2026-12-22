@@ -468,7 +468,7 @@ footer{border-top-color:var(--gold)}
       <p>© <span id="yr"></span> First Warn Weather · Nicholas G. Palisch · PhD · EJD · Meteorologist · NWS WRN Ambassador</p>
       <span class="footer-tagline">First. Accurate. Trusted.</span>
     </div>
-    <p style="font-size:0.74rem;color:var(--text-mid);margin-top:0.8rem;line-height:1.6">This site uses Google Analytics to count visits and see which pages are most useful. It does not use advertising features, and the web address sent to Google leaves off any extra details after it.</p>
+    <p style="font-size:0.74rem;color:var(--text-mid);margin-top:0.8rem;line-height:1.6">This site uses Google Analytics to count visits. See the <a href="/privacy.html" style="color:var(--gold)">privacy policy</a> · <a href="/advertise.html" style="color:var(--gold)">Advertise with First Warn Weather</a></p>
   </div>
 </footer>
 <script>
@@ -476,5 +476,6 @@ function toggleMenu(){const m=document.getElementById('mobileMenu');m.style.disp
 document.getElementById('yr').textContent=new Date().getFullYear();
 (function(){const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:0.08});document.querySelectorAll('.fade-up').forEach(el=>o.observe(el));})();
 </script>
+<script src="/sponsors.js" defer></script>
 </body>
 </html>
