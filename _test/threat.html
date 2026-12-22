@@ -356,7 +356,7 @@ function ringsOf(g, proj) { // projected outer rings, thinned to about one point
 }
 function areaLevelOverMap(areas) { // highest level touching Missouri or Illinois counties
   const c = document.createElement('canvas'); c.width = Math.ceil(GEO.w); c.height = Math.ceil(GEO.h); const x = c.getContext('2d', {willReadFrequently: true});
-  const clip = new Path2D(); GEO.counties.forEach(k => clip.addPath(new Path2D(k.d))); x.save(); x.clip(clip);
+  const clip = new Path2D(); GEO.counties.forEach(k => clip.addPath(new Path2D(k.d))); x.save(); x.beginPath(); x.rect(vb[0], vb[1], vb[2], vb[3]); x.clip(); x.clip(clip);
   areas.slice().sort((a, b) => RANK[a.k] - RANK[b.k]).forEach(a => { x.fillStyle = `rgb(${(RANK[a.k] + 1) * 30},0,0)`; x.beginPath(); a.p.forEach((q, j) => j ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); x.fill(); });
   x.restore(); const px = x.getImageData(0, 0, c.width, c.height).data; let best = -1; for (let p = 0; p < px.length; p += 4) if (px[p + 3] > 200) best = Math.max(best, Math.round(px[p] / 30) - 1);
   return best >= 1 ? LEVELS[best][0] : '';
@@ -382,7 +382,7 @@ async function loadThreatSpc(day) {
     const a = meta && /^(\d{4})(\d{2})(\d{2})(\d{2})/.exec(String(meta.valid || ''));
     if (a) { const d = new Date(Date.UTC(+a[1], +a[2] - 1, +a[3], +a[4] + 6)); st.title = (d.toLocaleDateString('en-US', {weekday: 'long', timeZone: 'America/Chicago'}).toUpperCase() + ' SEVERE THREAT').slice(0, 30); $('title').value = st.title; }
     persist(); st.panels.forEach((P, i) => { $('pn' + i).value = P.name; $('pl' + i).value = P.level; }); drawAll();
-    msg.textContent = `✅ SPC Day ${day} loaded. Over Missouri & Illinois, ${summary.join(', ')}.` + (day === 3 ? ' Day 3 has one combined severe outlook, so it fills the first panel.' : '') + ' Hatching marks significant-severe areas. Draw over it or change anything.';
+    msg.textContent = `✅ SPC Day ${day} loaded. On this map, ${summary.join(', ')}.` + (day === 3 ? ' Day 3 has one combined severe outlook, so it fills the first panel.' : '') + ' Hatching marks significant-severe areas. Draw over it or change anything.';
   } catch (e) { msg.textContent = '⚠️ Could not get the SPC outlooks (' + (e && e.message || 'connection problem') + '). You can still draw by hand.'; }
   finally { document.querySelectorAll('[data-tspc]').forEach(b => b.disabled = false); }
 }
