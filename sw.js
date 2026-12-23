@@ -1,7 +1,7 @@
 // First Warn Weather — Service Worker
 // Caches core assets for offline use and fast loading
 
-const CACHE_NAME = 'firstwarnwx-v8';
+const CACHE_NAME = 'firstwarnwx-v9';
 const OFFLINE_URL = '/offline.html';
 
 // Files to cache immediately on install
@@ -81,6 +81,9 @@ self.addEventListener('fetch', event => {
     );
     return;
   }
+
+  // Videos stream straight from the website; never keep copies of them
+  if (url.pathname.startsWith('/videos/') || /\.(mp4|webm)$/i.test(url.pathname)) return;
 
   // Other websites (radar, models, maps, air quality…): let the browser handle them, never keep old copies
   if (url.origin !== self.location.origin) return;
