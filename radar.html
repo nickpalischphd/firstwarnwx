@@ -386,45 +386,65 @@ footer{border-top-color:var(--gold)}
 </div>
 
 
-<main style="padding-top:64px">
-<style>.radar-frame iframe{height:72vh!important;min-height:520px}</style>
-<!-- LIVE RADAR -->
-<section class="radar-section" id="radar">
-  <div class="container">
-    <p class="sec-label">Live Radar & Satellite</p>
-    <h1 class="sec-title">First Warn <span>Live Radar</span></h1>
-    <p class="sec-body">Interactive live radar for the St. Louis region and full coverage area — updated continuously.</p>
-    <div class="radar-grid ">
-      <div class="radar-frame">
-        <iframe src="https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0F&metricWind=mph&zoom=7&overlay=radar&product=radar&level=surface&lat=38.627&lon=-90.197" title="First Warn Live Radar" allowfullscreen allow="fullscreen" style="width:100%;height:500px;display:block;border:none"></iframe>
-      </div>
-      <div class="radar-sidebar">
-        <a href="https://web.weatherwise.app/#map=3.69/27.46/-109.59&rt=KLSX&rp=REF0" target="_blank" class="radar-card">
-          <h4>📡 St. Louis (KLSX) Radar</h4>
-          <p>Primary radar — full interactive view for St. Louis Metro, Central MO, and Southern IL</p>
-        </a>
-        <a href="https://radar.weather.gov/station/KPAH/standard" target="_blank" class="radar-card">
-          <h4>📡 Paducah (KPAH)</h4>
-          <p>Southeast MO and Southern IL Bootheel region radar coverage</p>
-        </a>
-        <a href="https://radar.weather.gov/station/KSRX/standard" target="_blank" class="radar-card">
-          <h4>📡 Fort Smith (KSRX)</h4>
-          <p>Southern Missouri and Ozarks region supplemental coverage</p>
-        </a>
-        <a href="https://www.star.nesdis.noaa.gov/GOES/sector_band.php?sat=G16&sector=umv&band=11&length=12" target="_blank" class="radar-card">
-          <h4>🛰️ GOES-16 Satellite</h4>
-          <p>Live GOES-16 satellite imagery — cloud cover and storm development for the region</p>
-        </a>
-        <a href="https://www.weather.gov/lsx/warnings" target="_blank" class="radar-card">
-          <h4>⚠️ Active Warnings</h4>
-          <p>Current warnings, watches, and advisories for the St. Louis area</p>
-        </a>
-      </div>
-    </div>
+<main id="radarApp">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+/* LIVE RADAR: map fills the screen, controls in a side panel (a drawer on phones), loop controls along the bottom */
+#radarApp{position:relative;margin-top:64px;display:grid;grid-template-columns:330px minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:calc(100vh - 64px);height:calc(100dvh - 64px);min-height:460px;background:var(--dark);overflow:hidden}
+html.embed nav,html.embed .mobile-menu,html.embed footer{display:none!important}html.embed #radarApp{margin-top:0;height:100vh;height:100dvh;min-height:0}
+#radarApp button,#radarApp select{font-family:'Barlow',sans-serif;font-size:.95rem;font-weight:600;color:var(--text);background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:8px;min-height:44px;padding:0 .8rem;cursor:pointer}
+#radarApp select{width:100%;background:#151d38;font-size:16px}
+#radarApp button:hover{border-color:var(--gold)}#radarApp button[aria-pressed=true]{background:var(--blue-light);border-color:#7f9bff;color:#fff}#radarApp button:disabled{opacity:.35;cursor:default}
+#radarApp :focus-visible{outline:3px solid var(--gold);outline-offset:1px}#radarApp [hidden]{display:none!important}
+.rpanel{overflow-y:auto;background:var(--dark-mid);border-right:1px solid var(--border);padding:1rem;display:flex;flex-direction:column;gap:.9rem;z-index:20}.rpanel>*{flex:none}
+.rpanel h1{font-family:'Oswald',sans-serif;font-size:1.5rem;line-height:1.1;text-transform:uppercase;color:#fff}.rpanel h1 span{color:var(--gold)}
+.rpanel h2,.rpanel h3{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;color:var(--gold);margin-bottom:.35rem}.rpanel h3{margin:.6rem 0 0}
+#rquick,#rtilts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;margin-top:.5rem}#rquick button,#rtilts button{padding:0 .2rem;font-size:.88rem}
+#rprods{display:flex;flex-direction:column;gap:.35rem}#rprods button{text-align:left}
+.rpanel label{display:flex;align-items:center;gap:.6rem;min-height:44px;font-size:.95rem}.rpanel input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}.rpanel input[type=range]{flex:1;min-width:0;accent-color:var(--gold)}
+.rpanel small{color:var(--text-mid);font-size:.85rem;line-height:1.45}#rclose{display:none}
+.rmain{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0}#rmap{flex:1;min-height:0;background:#0a0f1e;z-index:1}
+.rtop{position:absolute;z-index:10;left:.7rem;top:.7rem;max-width:calc(100% - 5rem);background:rgba(8,12,24,.88);border:1px solid var(--border);border-radius:8px;padding:.5rem .8rem;pointer-events:none}
+.rtop b{display:block;font-family:'Oswald',sans-serif;font-size:1.05rem;font-weight:600;color:#fff}.rtop span{font-size:.85rem;color:var(--silver)}
+#rmsg{position:absolute;z-index:11;left:50%;top:5.2rem;transform:translateX(-50%);width:max-content;max-width:min(76%,420px);background:#0a1030;border:1px solid var(--gold);color:#fff;border-radius:8px;padding:.6rem 1rem;font-size:.95rem;text-align:center}
+#rlegend{position:absolute;z-index:9;right:.7rem;bottom:6.4rem;height:min(46%,380px);width:44px;display:flex;flex-direction:column;align-items:center;gap:.3rem;pointer-events:none}
+#rlegend .bar{position:relative;flex:1;width:26px;border:1px solid rgba(255,255,255,.35);border-radius:5px}#rlegend .bar b{position:absolute;left:50%;transform:translate(-50%,50%);font-size:.8rem;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000}#rlegend em{font-style:normal;font-size:.8rem;color:#fff;text-shadow:0 0 3px #000}
+#rlegend.cat{height:auto;width:auto;align-items:flex-start;background:rgba(8,12,24,.85);border-radius:8px;padding:.5rem .6rem;gap:.12rem}#rlegend.cat span{display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:#fff}#rlegend i{width:14px;height:14px;border-radius:3px}
+.rbar{display:flex;align-items:center;gap:.5rem;background:var(--dark-mid);border-top:1px solid var(--border);padding:.5rem .7rem;z-index:10}.rbar button{min-width:46px;flex:none}.rbar input{flex:1;min-width:40px;accent-color:var(--gold)}
+.rwhen{flex:none;line-height:1.25;min-width:122px}.rwhen b{display:block;font-size:.92rem;color:#fff}.rwhen span{font-size:.82rem;color:var(--text-mid)}.rwhen .old{color:#ff9a8a}#rmenu{display:none}
+.rpop .leaflet-popup-content-wrapper,.rpop .leaflet-popup-tip{background:#0e1428;color:#e8eaf0}.rpop .leaflet-popup-content{font:500 14px/1.5 'Barlow',sans-serif}
+@media(max-width:899px){#radarApp{grid-template-columns:minmax(0,1fr)}.rpanel{position:absolute;inset:0 auto 0 0;width:min(88%,350px);transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s}.open .rpanel{transform:none;visibility:visible;box-shadow:0 0 40px #000}#rmenu,#rclose{display:block}#rclose{align-self:flex-end;margin-bottom:-3.4rem;z-index:1}.rbar{flex-wrap:wrap}.rbar input{order:5;flex-basis:100%}.rwhen{flex:1;min-width:0}.rbar button{min-width:42px;padding:0 .5rem!important}#rlegend{bottom:8.6rem}}
+@media(prefers-reduced-motion:reduce){.rpanel{transition:none!important}}
+.footer-grid>*{min-width:0}.footer-brand img{max-width:100%}@media(max-width:420px){.footer-grid{grid-template-columns:minmax(0,1fr)!important}}
+</style>
+<script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed')</script>
+<aside class="rpanel" aria-label="Radar controls">
+  <button type="button" id="rclose" aria-label="Close controls">✕</button>
+  <h1>First Warn <span>Radar</span></h1>
+  <div><h2>Radar site</h2><select id="rsite" aria-label="Radar site"></select><div id="rquick"></div></div>
+  <div><h2>Tilt</h2><div id="rtilts"></div></div>
+  <div><h2>What to show</h2><small id="rhelp"></small><div id="rprods"></div></div>
+  <div id="rmotion" hidden><h2>Storm movement</h2><label>From <input type="range" id="rdir" min="0" max="355" step="5" aria-label="Direction storms come from"><span id="rdirv"></span></label><label>Speed <input type="range" id="rspd" min="0" max="80" step="5" aria-label="Storm speed"><span id="rspdv"></span></label></div>
+  <div><h2>Map</h2>
+    <label><input type="checkbox" id="rwarn"> Warnings <small id="rwcount"></small></label>
+    <label><input type="checkbox" id="rcounty"> County lines</label>
+    <label>Background <select id="rbase"><option value="dark">Dark</option><option value="sat">Satellite photo</option></select></label>
+    <label>Radar strength <input type="range" id="ropac" min="20" max="100" step="5"></label>
   </div>
+  <button type="button" id="rloc">Show my location</button>
+  <button type="button" id="rsave">Save this picture</button>
+  <small>Radar: National Weather Service NEXRAD, usually 5 to 10 minutes behind. Don’t rely on this page alone to stay safe. Get warnings from more than one place.</small>
+</aside>
+<section class="rmain" aria-label="Radar map">
+  <div class="rtop"><b id="rname"></b><span id="rwhere"></span></div>
+  <div id="rmsg" role="status" hidden></div>
+  <div id="rmap"></div>
+  <div id="rlegend" aria-hidden="true"></div>
+  <div class="rbar"><button type="button" id="rmenu" aria-expanded="false">Layers</button><button type="button" id="rback" aria-label="Back one frame">‹</button><button type="button" id="rplay" aria-label="Play loop">▶</button><button type="button" id="rfwd" aria-label="Forward one frame">›</button><input type="range" id="rscrub" min="0" max="0" value="0" aria-label="Loop position"><div class="rwhen"><b id="rtime">--</b><span id="rage"></span></div></div>
 </section>
-
-
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="fw-radar.js?v=1"></script>
 </main>
 <!-- FOOTER -->
 <footer>
