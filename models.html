@@ -522,8 +522,11 @@ const ML_ABOUT = {
   tcdc: 'How much of the sky is covered by clouds. Clear areas are mostly sunny or clear skies.',
   wind: 'Steady wind speed about 33 feet above the ground, not counting gusts.',
   snow10: 'Snow added up from the start of this run at a 10 to 1 ratio: every inch of melted precipitation falling as snow counts as 10 inches. A simple rule of thumb that runs low in very cold, fluffy snow and high in wet snow.',
-  snowk: 'Snow added up from the start of this run using the Kuchera ratio, which changes the snow-to-liquid ratio with the warmest temperature between the ground and about 18,000 feet: fluffier (more snow) when the air is very cold, wetter (less snow) near freezing. Usually the most realistic of the snow maps.'};
-const ML_TOTALS = {apcp: 1, snow: 1, snow10: 1, snowk: 1};
+  snowk: 'Snow added up from the start of this run using the Kuchera ratio, which changes the snow-to-liquid ratio with the warmest temperature between the ground and about 18,000 feet: fluffier (more snow) when the air is very cold, wetter (less snow) near freezing. Usually the most realistic of the snow maps.',
+  slr: 'How many inches of snow one inch of melted precipitation would make right now, using the Kuchera ratio. Low numbers mean wet, heavy snow. High numbers mean light, fluffy snow. Drawn only where snow is falling.',
+  ice: 'Ice buildup on raised flat surfaces from freezing rain, added up from the start of this run with the Freezing Rain Accumulation Model (FRAM). It uses the rain rate, wet-bulb temperature and wind. Ice on wires and branches is thinner, about 40 percent of this amount.',
+  thick: 'How deep the air is between 1000 and 500 mb, in tens of meters. Colder air is thinner. The 540 line, where blue changes to yellow, is a rough guide to where rain changes to snow.'};
+const ML_TOTALS = {apcp: 1, snow: 1, snow10: 1, snowk: 1, ice: 1};
 let mlGeo = null;
 async function mlLoadGeo() {
   if (mlGeo) return mlGeo; const [us, world] = await Promise.all([fetch('https://cdn.jsdelivr.net/npm/us-atlas@3/counties-10m.json').then(r => r.json()), fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json').then(r => r.json())]);
