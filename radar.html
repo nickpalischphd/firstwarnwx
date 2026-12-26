@@ -426,6 +426,7 @@ html.embed nav,html.embed .mobile-menu,html.embed footer{display:none!important}
   <div><h2>What to show</h2><small id="rhelp"></small><div id="rprods"></div></div>
   <div id="rmotion" hidden><h2>Storm movement</h2><label>From <input type="range" id="rdir" min="0" max="355" step="5" aria-label="Direction storms come from"><span id="rdirv"></span></label><label>Speed <input type="range" id="rspd" min="0" max="80" step="5" aria-label="Storm speed"><span id="rspdv"></span></label></div>
   <div><h2>Map</h2>
+    <label><input type="checkbox" id="rfollow"> Switch to the closest radar as I move the map</label>
     <label><input type="checkbox" id="rwarn"> Warnings <small id="rwcount"></small></label>
     <label><input type="checkbox" id="rcounty"> County lines</label>
     <label>Background <select id="rbase"><option value="dark">Dark</option><option value="sat">Satellite photo</option></select></label>
@@ -444,7 +445,7 @@ html.embed nav,html.embed .mobile-menu,html.embed footer{display:none!important}
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-<script src="fw-radar.js?v=2"></script>
+<script src="fw-radar.js?v=3"></script>
 </main>
 <!-- FOOTER -->
 <footer>

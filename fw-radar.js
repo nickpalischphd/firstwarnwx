@@ -272,10 +272,10 @@ const saved = (() => { try { return JSON.parse(localStorage.getItem('fw-radar') 
 const pick = (k, ok, d) => { const a = Q.get(k); if (a !== null && ok(a)) return a; return ok(saved[k]) ? saved[k] : d; };
 const S = {
   site: String(pick('site', v => SITES.some(s => s[0] === String(v).toUpperCase()), 'KLSX')).toUpperCase(), product: pick('product', v => Object.prototype.hasOwnProperty.call(PRODUCTS, v), 'ref'), tilt: +pick('tilt', v => /^[0-5]$/.test(String(v)), 0),
-  frames: 8, base: ['dark', 'sat'].includes(saved.base) ? saved.base : 'dark', warn: saved.warn !== false, county: saved.county !== false, opacity: saved.opacity >= 0.2 && saved.opacity <= 1 ? saved.opacity : 0.85, dir: saved.dir >= 0 && saved.dir <= 360 ? saved.dir : 240, spd: saved.spd >= 0 && saved.spd <= 100 ? saved.spd : 35,
+  frames: 8, base: ['dark', 'sat'].includes(saved.base) ? saved.base : 'dark', warn: saved.warn !== false, county: saved.county !== false, follow: saved.follow !== false, opacity: saved.opacity >= 0.2 && saved.opacity <= 1 ? saved.opacity : 0.85, dir: saved.dir >= 0 && saved.dir <= 360 ? saved.dir : 240, spd: saved.spd >= 0 && saved.spd <= 100 ? saved.spd : 35,
   list: [], at: 0, play: false
 };
-const keep = () => { try { localStorage.setItem('fw-radar', JSON.stringify({site: S.site, product: S.product, tilt: S.tilt, base: S.base, warn: S.warn, county: S.county, opacity: S.opacity, dir: S.dir, spd: S.spd})); } catch (e) {} };
+const keep = () => { try { localStorage.setItem('fw-radar', JSON.stringify({site: S.site, product: S.product, tilt: S.tilt, base: S.base, warn: S.warn, county: S.county, follow: S.follow, opacity: S.opacity, dir: S.dir, spd: S.spd})); } catch (e) {} };
 const siteOf = id => SITES.find(s => s[0] === id);
 const s0 = siteOf(S.site), map = L.map('rmap', {zoomControl: false, preferCanvas: true, center: [s0[2], s0[3]], zoom: innerWidth < 700 ? 7 : 8, minZoom: 4, maxZoom: 14, zoomSnap: 0.5});
 L.control.zoom({position: 'topright'}).addTo(map); map.attributionControl.setPrefix('');
@@ -364,6 +364,7 @@ async function load(quiet) {
   if (!quiet) { S.list.forEach(f => radar.free(f)); S.list = []; S.at = 0; radar.draw(); clock(); say('Loading ' + prod.short.toLowerCase() + ' from ' + siteOf(S.site)[1] + '…'); }
   try {
     const keys = (await listing(prod.codes[S.tilt], 2)).slice(-S.frames); if (me !== token) return;
+    if (!keys.length && auto && !quiet) { if (S.tilt) { S.tilt = 0; load(); return; } down.set(S.site, Date.now()); if (follow()) return; }   // picked for them and it has nothing: try the next closest
     if (!keys.length) { if (!quiet || !S.list.length) say(prod.codes.length > 1 && S.tilt ? 'This radar isn’t scanning that tilt right now. Try 0.5°.' : 'No new pictures from ' + siteOf(S.site)[1] + ' in the last 2 hours. It may be down for service, so try a nearby radar.'); return; }
     const have = new Map(S.list.map(f => [f.key, f])), wasLast = S.at >= S.list.length - 1, got = keys.map(k => have.get(k));
     const show = first => { if (me !== token) return; const cur = S.list[S.at], next = got.filter(Boolean); S.list = next; S.at = first || wasLast && !S.play || !cur ? Math.max(0, next.length - 1) : Math.max(0, next.indexOf(cur)); clock(); radar.draw(); };
@@ -398,7 +399,16 @@ $('rsite').innerHTML = SITES.slice().sort((a, b) => a[1].slice(-2).localeCompare
 $('rquick').innerHTML = [['KLSX', 'St. Louis'], ['KPAH', 'Paducah'], ['KSGF', 'Springfield'], ['KILX', 'Lincoln'], ['KEAX', 'Kansas City'], ['KVWX', 'Evansville']].map(q => `<button type="button" data-s="${q[0]}">${q[1]}</button>`).join('');
 $('rtilts').innerHTML = T.map((t, i) => `<button type="button" data-t="${i}">${t}</button>`).join('');
 { let g = ''; $('rprods').innerHTML = Object.entries(PRODUCTS).map(([k, p]) => (p.group !== g ? `<h3>${g = p.group}</h3>` : '') + `<button type="button" data-p="${k}">${p.name}</button>`).join(''); }
-function go(id, move) { S.site = id; const s = siteOf(id); if (move !== false) map.setView([s[2], s[3]], Math.max(map.getZoom(), innerWidth < 700 ? 7 : 7.5)); dots(); lines(); load(); }
+/* moving the map changes the radar to the closest one that is working, so an area never looks clear just because it is out of range */
+let auto = false, held = false, wait = 0; const down = new Map();
+function follow() {
+  if (!S.follow || held || map.getZoom() < 6) return false; const c = map.getCenter(), far = s => c.distanceTo([s[2], s[3]]) / 1000, bad = id => Date.now() - (down.get(id) || 0) < 6e5;
+  const best = SITES.filter(s => !bad(s[0])).map(s => [far(s), s[0]]).sort((a, b) => a[0] - b[0])[0], now = far(siteOf(S.site));
+  if (!best || best[1] === S.site || best[0] > 460) return false; if (!bad(S.site) && now - best[0] < 50) return false;   // stay put unless the other one is clearly closer
+  auto = true; go(best[1], false, true); return true;
+}
+map.on('dragstart', () => { held = false; }); map.on('moveend', () => { clearTimeout(wait); wait = setTimeout(follow, 450); });
+function go(id, move, self) { if (!self) { auto = false; held = move === false; down.delete(id); } S.site = id; const s = siteOf(id); if (move !== false) map.setView([s[2], s[3]], Math.max(map.getZoom(), innerWidth < 700 ? 7 : 7.5)); dots(); lines(); load(); }
 $('rsite').onchange = e => go(e.target.value); $('rquick').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.s); };
 $('rtilts').onclick = e => { const b = e.target.closest('button'); if (b) { S.tilt = +b.dataset.t; load(); } };
 const panel = on => { $('radarApp').classList.toggle('open', on); $('rmenu').setAttribute('aria-expanded', on); };
@@ -408,7 +418,7 @@ $('rplay').onclick = () => play(!S.play); $('rback').onclick = () => { play(fals
 $('ropac').value = S.opacity * 100; $('ropac').oninput = e => { S.opacity = e.target.value / 100; radar.draw(); keep(); };
 $('rdir').value = S.dir; $('rspd').value = S.spd; $('rdir').oninput = e => { reading(); S.dir = +e.target.value; ui(); radar.draw(); keep(); }; $('rspd').oninput = e => { reading(); S.spd = +e.target.value; ui(); radar.draw(); keep(); };
 $('rbase').value = S.base; $('rbase').onchange = e => { S.base = e.target.value; setBase(); keep(); };
-$('rwarn').checked = S.warn; $('rwarn').onchange = e => { S.warn = e.target.checked; keep(); warnings(); }; $('rcounty').checked = S.county; $('rcounty').onchange = e => { S.county = e.target.checked; keep(); lines(); };
+$('rwarn').checked = S.warn; $('rwarn').onchange = e => { S.warn = e.target.checked; keep(); warnings(); }; $('rfollow').checked = S.follow; $('rfollow').onchange = e => { S.follow = e.target.checked; keep(); held = false; follow(); }; $('rcounty').checked = S.county; $('rcounty').onchange = e => { S.county = e.target.checked; keep(); lines(); };
 $('rloc').onclick = () => { say('Finding you…'); map.locate({setView: false, timeout: 9000}); };
 let me = null; map.on('locationfound', e => { say(''); if (me) me.remove(); me = L.circleMarker(e.latlng, {pane: 'sites', radius: 7, color: '#fff', weight: 2, fillColor: '#2a8cff', fillOpacity: 1}).addTo(map); const near = SITES.map(s => [e.latlng.distanceTo([s[2], s[3]]), s[0]]).sort((a, b) => a[0] - b[0])[0][1]; map.setView(e.latlng, 9); if (near !== S.site) go(near, false); if (innerWidth < 900) panel(false); });
 map.on('locationerror', () => { say('Your location isn’t available. Pick a radar from the list instead.'); setTimeout(() => say(''), 5000); });
