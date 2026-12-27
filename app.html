@@ -308,8 +308,9 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.
 function setRadar(o){
   radarSet=true;
   document.querySelectorAll('#rseg button').forEach(b=>b.classList.toggle('on',b.dataset.r===o));
-  const ov={radar:'radar',satellite:'satellite',wind:'wind',temp:'temp'}[o];
-  $('radarF').src=`https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=in&metricTemp=%C2%B0F&metricWind=mph&zoom=7&overlay=${ov}&product=${ov==='radar'||ov==='satellite'?ov:'ecmwf'}&level=surface&lat=38.4&lon=-90.6&detailLat=38.627&detailLon=-90.197&marker=true`;
+  if(o==='radar'){$('radarF').src='radar.html?embed=1';return} /* First Warn radar; it remembers the visitor's last radar site */
+  const ov={satellite:'satellite',wind:'wind',temp:'temp'}[o];
+  $('radarF').src=`https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=in&metricTemp=%C2%B0F&metricWind=mph&zoom=7&overlay=${ov}&product=${ov==='satellite'?ov:'ecmwf'}&level=surface&lat=38.4&lon=-90.6&detailLat=38.627&detailLon=-90.197&marker=true`;
 }
 document.querySelectorAll('#rseg button').forEach(b=>b.onclick=()=>setRadar(b.dataset.r));
 
