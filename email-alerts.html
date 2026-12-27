@@ -170,11 +170,12 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
     <div id="tl" class="grid g3"></div>
   </div>
   <div class="card" style="margin-bottom:1rem">
-    <h2 style="font-size:1.5rem">3. <span>Your email</span></h2>
-    <div class="row" style="margin-top:.6rem"><label class="sr" for="em">Email address</label><input type="email" id="em" autocomplete="email" required placeholder="you@example.com" style="font:inherit;font-weight:600;border:0;border-radius:8px;padding:.6rem .8rem;min-height:48px;min-width:18rem;color:#0b2547">
+    <h2 style="font-size:1.5rem">3. <span id="h3">Your email</span></h2>
+    <div class="row" id="newrow" style="margin-top:.6rem"><label class="sr" for="em">Email address</label><input type="email" id="em" autocomplete="email" required placeholder="you@example.com" style="font:inherit;font-weight:600;border:0;border-radius:8px;padding:.6rem .8rem;min-height:48px;min-width:18rem;color:#0b2547">
       <button type="submit" class="chip" id="go" style="background:var(--gold);color:#062a5c;min-height:48px;padding:.5rem 1.4rem">Sign me up</button></div>
+    <div class="row" id="myrow" hidden style="margin-top:.6rem"><button type="button" class="chip" id="save" style="background:var(--gold);color:#062a5c;min-height:48px;padding:.5rem 1.4rem">Save my changes</button><button type="button" class="chip" id="tst" style="min-height:48px">Send me a test alert</button><button type="button" class="chip" id="uns" style="min-height:48px">Unsubscribe</button></div>
     <p id="msg" role="status" style="margin-top:.6rem;font-weight:700"></p>
-    <p class="note">We send a confirmation email first, and nothing else until you tap its link. Every alert email has a one-tap unsubscribe link. Your email is used only for First Warn weather alerts. To change your counties or alerts, just sign up again with the same email.</p>
+    <p class="note">We send a confirmation email first, and nothing else until you tap its link. Every alert email has a one-tap unsubscribe link. Your email is used only for First Warn weather alerts. To see or change your counties and alerts, tap “Change my counties and alerts” at the bottom of any alert email, or sign up again with the same email.</p>
   </div>
 </form>
 </div></main>
@@ -266,7 +267,29 @@ $('cq').addEventListener('input', counties);
 $('tl').innerHTML = MA_GROUPS.map(([g, items]) => `<fieldset class="card" style="background:var(--dark-blue)"><legend style="font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:0 .3rem">${esc(g)}</legend>${items.map(([c, n]) => `<label class="check" style="display:flex;gap:.45rem;align-items:center;min-height:34px"><input type="checkbox" data-t="${c}"${types.has(c) ? ' checked' : ''}> ${esc(n)}</label>`).join('')}</fieldset>`).join('');
 $('tl').addEventListener('change', e => { const c = e.target.dataset.t; if (!c) return; e.target.checked ? types.add(c) : types.delete(c); });
 counties();
-fetch(API + '/email/status').then(r => r.json()).then(d => { if (!d.on) { $('msg').textContent = 'Email alerts are almost ready. Sign-ups open soon!'; $('go').disabled = true; } }).catch(() => {});
+const say = t => { $('msg').textContent = t; };
+const call = async (act, b) => { const r = await fetch(API + '/email/' + act, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(b)}); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Something went wrong. Please try again.'); return d; };
+const run = async (btn, f) => { btn.disabled = true; try { await f(); } catch (x) { say('⚠️ ' + (x instanceof TypeError ? 'Could not reach the alert service. Please try again in a minute.' : x.message)); } btn.disabled = false; };
+let mine = '';
+function showMine(t, d) {
+  mine = t; pick.clear(); d.counties.forEach(f => NAME[f] && pick.add(f)); types.clear(); d.types.forEach(c => types.add(c));
+  document.querySelectorAll('[data-t]').forEach(b => { b.checked = types.has(b.dataset.t); }); counties();
+  $('h3').textContent = 'Your alerts are on'; $('newrow').hidden = true; $('newrow').style.display = 'none'; $('myrow').hidden = false; $('myrow').style.display = '';
+}
+$('myrow').style.display = 'none';
+$('save').onclick = () => { if (!pick.size) return say('Pick at least one county.'); if (!types.size) return say('Pick at least one alert.'); run($('save'), async () => { await call('save', {t: mine, counties: [...pick], types: [...types]}); say('✅ Saved. You will get these alerts from now on.'); }); };
+$('tst').onclick = () => run($('tst'), async () => { await call('test', {t: mine}); say('✅ Test sent. Check your email.'); });
+let armed = 0;
+$('uns').onclick = () => { if (Date.now() - armed > 8000) { armed = Date.now(); say('Tap Unsubscribe again to stop all alert emails.'); return; } run($('uns'), async () => { await call('unsubscribe', {t: mine}); mine = ''; $('myrow').hidden = true; $('myrow').style.display = 'none'; $('h3').textContent = 'You are unsubscribed'; say('✅ Done. You will not get any more alert emails.'); }); };
+const link = /^#(confirm|manage|unsubscribe)=([\w-]{32})$/.exec(location.hash);
+if (link) {
+  const [, act, t] = link; history.replaceState(null, '', location.pathname); say('One moment…'); $('go').disabled = true;
+  call(act === 'confirm' ? 'confirm' : 'prefs', {t}).then(d => { showMine(d.token || t, d);
+    if (act === 'unsubscribe') { armed = Date.now() + 600000; say('To stop all alert emails for ' + d.email + ', tap Unsubscribe.'); }
+    else say((act === 'confirm' ? '✅ You are all set! ' : '') + 'Alerts go to ' + d.email + '. These are your counties and alerts. Change anything you like, then tap Save my changes.');
+    $('h3').scrollIntoView({block: 'center'}); })
+    .catch(x => { $('go').disabled = false; say('⚠️ ' + (x instanceof TypeError ? 'Could not reach the alert service. Please open the link again in a minute.' : x.message + (act === 'unsubscribe' ? ' You may already be unsubscribed.' : ' You can sign up again here.'))); });
+} else fetch(API + '/email/status').then(r => r.json()).then(d => { if (d.on) return; if (d.testing && /[?&]test\b/.test(location.search)) { say('Test mode: only Dr. Nick’s email address works until sign-ups open.'); return; } say('Email alerts are almost ready. Sign-ups open soon!'); $('go').disabled = true; }).catch(() => {});
 $('f').addEventListener('submit', async e => {
   e.preventDefault(); const em = $('em').value.trim(), msg = $('msg');
   if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)) { msg.textContent = 'Please enter a valid email address.'; $('em').focus(); return; }
