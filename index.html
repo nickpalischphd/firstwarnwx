@@ -1151,24 +1151,26 @@ function updateWindowWeather(narrative){
 }
 
 // ── CONTACT FORM ──
+// Sends a form to First Warn's own Cloudflare service. Until that service emails the message itself, Formspree is the backup.
+async function fwForm(kind,backup,subject,fields){
+  const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(b)});
+  let saved=false;
+  try{const r=await post('https://firstwarn-alerts.nickpalischphd.workers.dev/form',{kind,fields}),d=await r.json();if(r.status===429)return{ok:false,error:d.error};if(r.ok&&d.emailed)return{ok:true};saved=!!(r.ok&&d.saved);}catch(e){}
+  try{const r=await post('https://formspree.io/f/'+backup,{_subject:subject,...fields});if(r.ok)return{ok:true};}catch(e){}
+  return{ok:saved};
+}
+const fwFormFail=r=>alert(r.error||'Your message did not go through. Please email Dr. Nick directly at nickpalischphd@gmail.com.');
+
 async function submitContact(){
-  const name=document.getElementById('cName').value.trim();
-  const email=document.getElementById('cEmail').value.trim();
-  const msg=document.getElementById('cMsg').value.trim();
+  const v=id=>document.getElementById(id).value.trim(),name=v('cName'),email=v('cEmail'),msg=v('cMsg');
   if(!name||!email){alert('Please fill in your name and email.');return;}
-  try{
-    const res=await fetch('https://formspree.io/f/xjglwdbw',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify({_subject:'First Warn WX Contact',Name:name,Email:email,Subject:document.getElementById('cSubject').value,Message:msg})
-    });
-    if(res.ok){
-      document.getElementById('contactSuccess').style.display='block';
-      document.getElementById('cName').value='';document.getElementById('cEmail').value='';
-      document.getElementById('cSubject').value='';document.getElementById('cMsg').value='';
-      setTimeout(()=>document.getElementById('contactSuccess').style.display='none',6000);
-    }
-  }catch(e){alert('Something went wrong. Please email Dr. Nick directly.');}
+  const b=document.querySelector('[onclick="submitContact()"]');if(b.disabled)return;b.disabled=true;
+  const r=await fwForm('contact','xjglwdbw','First Warn WX Contact',{Name:name,Email:email,Subject:v('cSubject'),Message:msg});
+  b.disabled=false;
+  if(!r.ok){fwFormFail(r);return;}
+  document.getElementById('contactSuccess').style.display='block';
+  ['cName','cEmail','cSubject','cMsg'].forEach(id=>document.getElementById(id).value='');
+  setTimeout(()=>document.getElementById('contactSuccess').style.display='none',6000);
 }
 
 // ── ALERT DATA & DETAIL MODAL ──

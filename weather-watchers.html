@@ -683,6 +683,16 @@ function loadLiveFeed(){
 // ── SUBMIT STORM REPORT ──
 function fwPhoto(file){return new Promise(res=>{if(!file)return res('');const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>880000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q);}res(d.length>880000?'':d);};img.onerror=()=>{URL.revokeObjectURL(u);res('');};img.src=u;});}
 document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('rLocBtn');if(!b)return;b.onclick=()=>{const n=document.getElementById('rLocNote');if(!navigator.geolocation){n.textContent='Location is not available on this device.';return;}n.textContent='Finding you…';navigator.geolocation.getCurrentPosition(p=>{document.getElementById('rLat').value=p.coords.latitude.toFixed(2);document.getElementById('rLon').value=p.coords.longitude.toFixed(2);n.textContent='✓ Location added.';},()=>{n.textContent='Location not shared. That is OK — we will place your report by town.';},{timeout:10000,maximumAge:600000});};});
+// Sends a form to First Warn's own Cloudflare service. Until that service emails the message itself, Formspree is the backup.
+async function fwForm(kind,backup,subject,fields){
+  const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(b)});
+  let saved=false;
+  try{const r=await post('https://firstwarn-alerts.nickpalischphd.workers.dev/form',{kind,fields}),d=await r.json();if(r.status===429)return{ok:false,error:d.error};if(r.ok&&d.emailed)return{ok:true};saved=!!(r.ok&&d.saved);}catch(e){}
+  try{const r=await post('https://formspree.io/f/'+backup,{_subject:subject,...fields});if(r.ok)return{ok:true};}catch(e){}
+  return{ok:saved};
+}
+const fwFormFail=r=>alert(r.error||'Your message did not go through. Please email Dr. Nick directly at nickpalischphd@gmail.com.');
+
 async function submitReport(){
   const name=document.getElementById('rName').value.trim();
   const county=document.getElementById('rCounty').value;
@@ -691,6 +701,7 @@ async function submitReport(){
   const g=id=>document.getElementById(id).value.trim(),hs=document.getElementById('rHail'),amt={snow:g('rSnow'),rain:g('rRain'),ice:g('rIce'),gust:g('rGust'),hail:hs.selectedIndex>0?hs.options[hs.selectedIndex].dataset.in:''},whenV=g('rWhen'),ot=whenV?new Date(whenV).getTime():'';
   const hasAmt=Object.values(amt).some(v=>v!=='');
   if(!name||!county||!event||(!desc&&!hasAmt)){alert('Please fill in your name, county and event type, plus an amount or a short description.');return;}
+  const btn=document.querySelector('[onclick="submitReport()"]');if(btn.disabled)return;btn.disabled=true;
 
   const report={
     id:Date.now(),timestamp:Date.now(),
@@ -711,22 +722,15 @@ async function submitReport(){
 
   // Send to First Warn so it can go on the Weather Watcher graphic
   const photo=await fwPhoto((document.getElementById('rPhoto').files||[])[0]);
-  fetch('https://firstwarn-alerts.nickpalischphd.workers.dev/watch',{
+  const watchOk=fetch('https://firstwarn-alerts.nickpalischphd.workers.dev/watch',{
     method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({...amt,ot,event:event.replace(/^[^A-Za-z]+/,''),photo,lat:document.getElementById('rLat').value,lon:document.getElementById('rLon').value,name,town:report.city?(report.city+(/,\s*(MO|IL)$/i.test(report.city)?'':', '+(/ IL$/.test(county)?'IL':'MO'))):(county.replace(/ IL$/,'')+' County, '+(/ IL$/.test(county)?'IL':'MO')),county,cond:document.getElementById('rCond').value||event.replace(/^[^A-Za-z]+/,''),temp:report.temp,note:desc,email:report.email})
-  }).catch(()=>{});
+  }).then(r=>r.ok).catch(()=>false);
 
-  // Also send via Formspree
-  fetch('https://formspree.io/f/mkoybrrg',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','Accept':'application/json'},
-    body:JSON.stringify({
-      _subject:`⚡ Storm Report — ${event} in ${county}`,
-      Name:name, County:county, City:report.city,
-      Event:event, Temp:report.temp+'°F', Hail:report.hail, Snow:amt.snow, Rain:amt.rain, Ice:amt.ice, Gust:amt.gust,
-      Description:desc, Email:report.email
-    })
-  }).catch(()=>{});
+  // Email it to Dr. Nick as well
+  const mail=await fwForm('report','mkoybrrg',`⚡ Storm Report — ${event} in ${county}`,{Name:name,County:county,City:report.city,Event:event,Temp:report.temp?report.temp+'°F':'',Hail:report.hail,Snow:amt.snow,Rain:amt.rain,Ice:amt.ice,Gust:amt.gust,Description:desc,Email:report.email});
+  const kept=await watchOk;btn.disabled=false;
+  if(!mail.ok&&!kept){fwFormFail(mail);return;}
 
   document.getElementById('reportSuccess').style.display='block';
   document.getElementById('rName').value='';document.getElementById('rCounty').value='';
@@ -752,20 +756,11 @@ async function submitApplication(){
   if(document.getElementById('aMet').checked)certs.push('Meteorology');
   if(document.getElementById('aNone').checked)certs.push('None yet — willing to train');
 
-  try{
-    await fetch('https://formspree.io/f/mkoybrrg',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify({
-        _subject:`🌩️ Watcher Application — ${name} (${county})`,
-        Name:name,Email:email,
-        Phone:document.getElementById('aPhone').value,
-        County:county,City:document.getElementById('aCity').value,
-        Certifications:certs.join(', '),
-        Specialties:document.getElementById('aSpecialty').value,
-        Why:why
-      })
-    });
+  const btn=document.querySelector('[onclick="submitApplication()"]');if(btn.disabled)return;btn.disabled=true;
+  const v=id=>document.getElementById(id).value;
+  const r=await fwForm('apply','mkoybrrg',`🌩️ Watcher Application — ${name} (${county})`,{Name:name,Email:email,Phone:v('aPhone'),County:county,City:v('aCity'),Certifications:certs.join(', '),Specialties:v('aSpecialty'),Why:why});
+  btn.disabled=false;
+  if(!r.ok){fwFormFail(r);return;}
     document.getElementById('applySuccess').style.display='block';
     document.getElementById('aName').value='';document.getElementById('aEmail').value='';
     document.getElementById('aPhone').value='';document.getElementById('aCounty').value='';
@@ -773,7 +768,6 @@ async function submitApplication(){
     document.getElementById('aWhy').value='';
     ['aSky','aHam','aEms','aMet','aNone'].forEach(id=>document.getElementById(id).checked=false);
     setTimeout(()=>document.getElementById('applySuccess').style.display='none',10000);
-  }catch(e){alert('Something went wrong — please email Dr. Nick directly at nickpalischphd@gmail.com');}
 }
 
 // ── FADE UPS ──
