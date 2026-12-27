@@ -299,9 +299,9 @@ class HRRR(Model):
         hourly, ext = [], None
         for back in range(1, 13):
             run = now - dt.timedelta(hours=back)
-            if len(hourly) < 6 and get(self.url(run, 18, True), text=True): hourly.append(run)
+            if len(hourly) < 4 and get(self.url(run, 18, True), text=True): hourly.append(run)
             if ext is None and run.hour % 6 == 0 and get(self.url(run, 48, True), text=True): ext = run
-            if len(hourly) >= 6 and ext: break
+            if len(hourly) >= 4 and ext: break
         out = [(r, list(range(0, 19)), r.strftime('%Y%m%d%H')) for r in hourly]
         if ext: out.append((ext, list(range(0, 49)), ext.strftime('%Y%m%d%H') + 'x'))
         return out
