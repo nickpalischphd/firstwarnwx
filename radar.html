@@ -414,10 +414,15 @@ html.embed nav,html.embed .mobile-menu,html.embed footer{display:none!important}
 .rwhen{flex:none;line-height:1.25;min-width:122px}.rwhen b{display:block;font-size:.92rem;color:#fff}.rwhen span{font-size:.82rem;color:var(--text-mid)}.rwhen .old{color:#ff9a8a}#rmenu{display:none}
 .rpop .leaflet-popup-content-wrapper,.rpop .leaflet-popup-tip{background:#0e1428;color:#e8eaf0}.rpop .leaflet-popup-content{font:500 14px/1.5 'Barlow',sans-serif}
 @media(max-width:899px){#radarApp{grid-template-columns:minmax(0,1fr)}.rpanel{position:absolute;inset:0 auto 0 0;width:min(88%,350px);transform:translateX(-102%);visibility:hidden;transition:transform .2s,visibility .2s}.open .rpanel{transform:none;visibility:visible;box-shadow:0 0 40px #000}#rmenu,#rclose{display:block}#rclose{align-self:flex-end;margin-bottom:-3.4rem;z-index:1}.rbar{flex-wrap:wrap}.rbar input{order:5;flex-basis:100%}.rwhen{flex:1;min-width:0}.rbar button{min-width:42px;padding:0 .5rem!important}#rlegend{bottom:8.6rem}}
+/* small box on the homepage */
+html.mini .rtop{left:.4rem;top:.4rem;padding:.25rem .55rem}html.mini .rtop b{font-size:.9rem}html.mini .rtop span{font-size:.75rem}
+html.mini .rbar{flex-wrap:nowrap;padding:.3rem .5rem;gap:.35rem}html.mini .rbar input,html.mini #rback,html.mini #rfwd{display:none}html.mini .rwhen{text-align:right}
+html.mini #rlegend{bottom:5rem;right:.35rem;height:calc(100% - 11rem);max-height:260px;width:34px;gap:.1rem}html.mini #rlegend .bar{width:20px}html.mini #rlegend .bar b{font-size:.7rem}html.mini #rlegend .bar b:nth-child(odd){display:none}html.mini #rlegend em{font-size:.7rem}
+html.mini #rlegend.cat{display:none}html.mini #rmsg{top:3.4rem;font-size:.85rem;padding:.4rem .7rem}
 @media(prefers-reduced-motion:reduce){.rpanel{transition:none!important}}
 .footer-grid>*{min-width:0}.footer-brand img{max-width:100%}@media(max-width:420px){.footer-grid{grid-template-columns:minmax(0,1fr)!important}}
 </style>
-<script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed')</script>
+<script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed');if(new URLSearchParams(location.search).has('mini'))document.documentElement.classList.add('mini')</script>
 <aside class="rpanel" aria-label="Radar controls">
   <button type="button" id="rclose" aria-label="Close controls">✕</button>
   <h1>First Warn <span>Radar</span></h1>
@@ -445,7 +450,7 @@ html.embed nav,html.embed .mobile-menu,html.embed footer{display:none!important}
 </section>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-<script src="fw-radar.js?v=3"></script>
+<script src="fw-radar.js?v=4"></script>
 </main>
 <!-- FOOTER -->
 <footer>

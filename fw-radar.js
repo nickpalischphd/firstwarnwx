@@ -275,7 +275,7 @@ const S = {
   frames: 8, base: ['dark', 'sat'].includes(saved.base) ? saved.base : 'dark', warn: saved.warn !== false, county: saved.county !== false, follow: saved.follow !== false, opacity: saved.opacity >= 0.2 && saved.opacity <= 1 ? saved.opacity : 0.85, dir: saved.dir >= 0 && saved.dir <= 360 ? saved.dir : 240, spd: saved.spd >= 0 && saved.spd <= 100 ? saved.spd : 35,
   list: [], at: 0, play: false
 };
-const keep = () => { try { localStorage.setItem('fw-radar', JSON.stringify({site: S.site, product: S.product, tilt: S.tilt, base: S.base, warn: S.warn, county: S.county, follow: S.follow, opacity: S.opacity, dir: S.dir, spd: S.spd})); } catch (e) {} };
+const keep = () => { if (Q.has('mini')) return; /* the homepage box never changes a visitor's saved radar settings */ try { localStorage.setItem('fw-radar', JSON.stringify({site: S.site, product: S.product, tilt: S.tilt, base: S.base, warn: S.warn, county: S.county, follow: S.follow, opacity: S.opacity, dir: S.dir, spd: S.spd})); } catch (e) {} };
 const siteOf = id => SITES.find(s => s[0] === id);
 const s0 = siteOf(S.site), map = L.map('rmap', {zoomControl: false, preferCanvas: true, center: [s0[2], s0[3]], zoom: innerWidth < 700 ? 7 : 8, minZoom: 4, maxZoom: 14, zoomSnap: 0.5});
 L.control.zoom({position: 'topright'}).addTo(map); map.attributionControl.setPrefix('');

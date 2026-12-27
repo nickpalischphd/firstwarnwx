@@ -11,6 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Barlow:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="fw-basemap.js?v=1"></script>
 <style>
 :root{
   --red:#cc1a1a;--red-dark:#9e0e0e;--red-bright:#e82222;
@@ -357,14 +359,12 @@ const matchMO=(desc,c)=>desc.includes(c+', MO')||desc.includes(c+' County, MO')|
 const matchIL=(desc,c)=>desc.includes(c+', IL')||desc.includes(c+' County, IL')||desc.includes(c+'; ')||desc.includes(c+' County; ')||desc.endsWith(c)||desc.endsWith(c+' County');
 
 // ── LEAFLET MAP SETUP ──
-const TILE='https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-const TILE_ATTR='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
 const CENTER=[37.9,-90.5];
 const ZOOM=6;
 
 function makeMap(id){
-  const m=L.map(id,{zoomControl:true,scrollWheelZoom:false}).setView(CENTER,ZOOM);
-  L.tileLayer(TILE,{attribution:TILE_ATTR,maxZoom:18,subdomains:'abcd'}).addTo(m);
+  const m=L.map(id,{zoomControl:true,scrollWheelZoom:false,minZoom:4,maxZoom:14}).setView(CENTER,ZOOM);
+  FWBASE.add(m);
   return m;
 }
 
@@ -569,9 +569,9 @@ async function loadAllAlerts(){
     document.getElementById('watchMapCount').textContent=watches.length+' Active';
     document.getElementById('advMapCount').textContent=advisories.length+' Active';
 
-    // Clear old layers (remove all non-tile layers)
+    // Clear old layers (keep the base map)
     [warnMap,watchMap,advMap].forEach(m=>{
-      m.eachLayer(l=>{if(!(l instanceof L.TileLayer))m.removeLayer(l);});
+      m.eachLayer(l=>{if(!l.fwBase)m.removeLayer(l);});
     });
 
     // Render polygons

@@ -74,6 +74,7 @@ section{padding:3rem 2rem}
 .tab-pane.active{display:block}
 
 /* MAP */
+.live-map-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:1.5rem;align-items:start}@media(max-width:800px){.live-map-grid{grid-template-columns:minmax(0,1fr)}}
 #weatherMap{height:500px;border-radius:4px;border:1px solid var(--border)}
 .leaflet-container{background:#0a1030!important}
 .leaflet-tile{filter:brightness(0.7) saturate(0.5) hue-rotate(180deg)}
@@ -244,7 +245,7 @@ footer{border-top-color:var(--gold)}
     <h2 class="sec-title">First Warn <span>Coverage Area</span></h2>
     <p style="font-size:0.9rem;color:var(--text-mid);margin-bottom:1.5rem">Real-time weather watcher reports plotted across your First Warn coverage area. Reports shown for the last 24 hours. Click any marker to see details.</p>
 
-    <div style="display:grid;grid-template-columns:1fr 320px;gap:1.5rem;align-items:start">
+    <div class="live-map-grid">
       <!-- LEAFLET MAP -->
       <div>
         <div id="weatherMap"></div>
@@ -797,21 +798,21 @@ setInterval(() => { renderLiveReports(); updateHeroStats(); }, 120000);
 </script>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="fw-basemap.js?v=1"></script>
 <script>
 // ── LEAFLET MAP ──
 const map = L.map('weatherMap', {
   center: [37.5, -91.5],
   zoom: 7,
   zoomControl: true,
-  scrollWheelZoom: false
+  scrollWheelZoom: false,
+  minZoom: 4,
+  maxZoom: 14
 });
 
-// Dark tile layer
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
-  subdomains: 'abcd',
-  maxZoom: 19
-}).addTo(map);
+// Dark map with county lines and city names
+FWBASE.add(map);
 
 // Missouri coverage counties
 const MO_COUNTIES = ['Audrain','Bollinger','Boone','Butler','Callaway','Cape Girardeau','Carter','Cole','Crawford','Dent','Dunklin','Franklin','Gasconade','Iron','Jefferson','Lincoln','Madison','Maries','Mississippi','Montgomery','New Madrid','Osage','Perry','Phelps','Pike','Reynolds','Ripley','Saint Charles','Sainte Genevieve','Saint Francois','Saint Louis','Scott','Stoddard','Warren','Washington','Wayne'];
