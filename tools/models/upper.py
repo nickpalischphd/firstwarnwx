@@ -92,12 +92,15 @@ def main():
         run = newest(m, now)
         if run is None: ml.log('upper', m.key, 'no run found'); continue
         rid = run.strftime('%Y%m%d%H')
-        if man['models'].get(m.key, {}).get('run') == rid: continue
-        with ThreadPoolExecutor(4) as ex: res = list(ex.map(lambda h: hour(m, run, h, rid), HOURS))
-        hrs = [h for h, r in zip(HOURS, res) if r]
+        have = man['models'].get(m.key, {}); have = have if have.get('run') == rid else {}
+        got = {int(h): v for h, v in have.get('hl', {}).items()}; need = [h for h in HOURS if h not in got]   # an hour that failed last time is tried again
+        if not need: continue
+        with ThreadPoolExecutor(4 if m.key == 'gfs' else 2) as ex: res = list(ex.map(lambda h: hour(m, run, h, rid), need))
+        fresh = {h: r for h, r in zip(need, res) if r}; got.update(fresh); hrs = sorted(got)
+        if not fresh: ml.log('upper', m.key, rid, 'nothing new'); continue
         ml.log('upper', m.key, rid, len(hrs), 'of', len(HOURS), 'hours')
         if len(hrs) < 8: continue
-        man['models'][m.key] = {'name': name, 'run': rid, 'hours': hrs, 'hl': {str(h): r for h, r in zip(HOURS, res) if r}}; changed = True
+        man['models'][m.key] = {'name': name, 'run': rid, 'hours': hrs, 'hl': {str(h): got[h] for h in hrs}}; changed = True
         for p in LEVELS:
             d = os.path.join(OUT, m.key, str(p))
             for f in os.listdir(d):
