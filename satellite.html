@@ -402,6 +402,7 @@ a.sbtn{display:inline-flex;align-items:center;text-decoration:none}
 <main class="lab">
   <div class="regions" id="sectors" role="group" aria-label="Area"></div>
   <div class="chips" id="prods" role="tablist" aria-label="Satellite view"></div>
+  <div class="tg" id="moreWrap" hidden style="margin:.2rem 0 .7rem"><select id="moreCh" aria-label="More satellite channels" style="font:inherit;font-size:16px;font-weight:700;max-width:100%"></select></div>
   <div class="satwrap"><img id="satimg" alt="Latest satellite image"><div class="badge"><b id="sTitle">GOES-East</b><span id="sTime">Loading…</span></div><div class="buffer" id="buffer" hidden>Loading pictures <span id="bufN">0/0</span></div><div class="loading" id="loading">Loading the latest satellite pictures…</div></div>
   <div class="controls">
     <button type="button" class="nbtn" id="prev" aria-label="Earlier picture">◀</button>
@@ -460,7 +461,10 @@ function toggleMenu(){const m=document.getElementById('mobileMenu');m.style.disp
 document.getElementById('yr').textContent=new Date().getFullYear();
 // ---------- First Warn Satellite page ----------
 const $ = id => document.getElementById(id);
-const ABOUT = {GEOCOLOR: 'GeoColor: what your eyes would see from space by day; at night, infrared clouds over city lights.', '13': 'Infrared: brighter and more colorful means colder, higher cloud tops — the strongest storms stand out.', '09': 'Water vapor: dark is dry air, white and blue is moisture in the middle of the atmosphere. Great for spotting storm systems.', AirMass: 'Air mass: green and yellow is warm, moist air; blues and purples are colder, drier air behind fronts; reds and oranges mark sinking dry air near jet streams.', Sandwich: 'Storm tops: sharp visible detail with infrared colors on top, so bubbling thunderstorm tops jump out.'};
+const ABOUT = {GEOCOLOR: 'GeoColor: what your eyes would see from space by day; at night, infrared clouds over city lights.', '13': 'Infrared: brighter and more colorful means colder, higher cloud tops — the strongest storms stand out.', '09': 'Water vapor: dark is dry air, white and blue is moisture in the middle of the atmosphere. Great for spotting storm systems.', AirMass: 'Air mass: green and yellow is warm, moist air; blues and purples are colder, drier air behind fronts; reds and oranges mark sinking dry air near jet streams.', Sandwich: 'Storm tops: sharp visible detail with infrared colors on top, so bubbling thunderstorm tops jump out.',
+  '01': 'Channel 1, blue light: shows haze and smoke by day. Dark at night.', '02': 'Channel 2, red light: the sharpest daytime view of clouds. Dark at night.', '03': 'Channel 3, "veggie": plants and land stand out by day, which helps show burn scars and flooding. Dark at night.', '04': 'Channel 4, cirrus: picks out thin, high clouds by day. Dark at night.', '05': 'Channel 5, snow and ice: snow and icy clouds look dark, water clouds look bright. Daytime only.', '06': 'Channel 6, cloud particle size: helps tell small cloud droplets from large ones by day.',
+  '07': 'Channel 7, shortwave infrared: fog and low clouds at night, and hot spots from fires.', '08': 'Channel 8, upper-level water vapor: moisture near jet stream level.', '10': 'Channel 10, lower-level water vapor: moisture lower down, closest to the weather we feel.', '11': 'Channel 11, cloud-top phase: helps tell icy cloud tops from water ones.', '12': 'Channel 12, ozone: used to follow the jet stream and the air high above storms.', '14': 'Channel 14, standard infrared: cloud-top temperatures day and night.', '15': 'Channel 15, dirty infrared: like regular infrared, but dimmed by moisture near the ground.', '16': 'Channel 16, CO2 infrared: used to work out how high the clouds are.',
+  DayNightCloudMicroCombo: 'Cloud types and fog: colors separate low clouds and fog from high, icy clouds, day and night.', Dust: 'Dust: blowing dust shows up in pink and magenta.', FireTemperature: 'Fire temperature: fires show from red to yellow to white as they get hotter.'};
 const S = {sector: 'umv', prod: 'GEOCOLOR', n: 36, speed: 200, i: 0};
 let data = null, frames = [], timer = null; const cache = {};
 const tOf = u => { const m = u.match(/\/(\d{4})(\d{3})(\d{2})(\d{2})_GOES/); if (!m) return null; const d = new Date(Date.UTC(+m[1], 0, 1, +m[3], +m[4])); d.setUTCDate(+m[2]); return d; };
@@ -469,7 +473,11 @@ function sector() { return data.sectors.find(s => s.key === S.sector) || data.se
 function build() {
   const sc = sector(); S.sector = sc.key; if (!sc.products[S.prod]) S.prod = Object.keys(sc.products)[0];
   $('sectors').innerHTML = data.sectors.map(s => `<button type="button" data-k="${s.key}" aria-pressed="${s.key === S.sector}">${s.name}</button>`).join('');
-  $('prods').innerHTML = data.products.filter(p => sc.products[p.key]).map(p => `<button type="button" role="tab" data-p="${p.key}" aria-selected="${p.key === S.prod}">${p.name.replace(/ \(.*\)/, '')}</button>`).join('');
+  const has = data.products.filter(p => sc.products[p.key]), more = [...new Set(has.map(p => p.group || 'Popular'))].filter(g => g !== 'Popular');
+  $('prods').innerHTML = has.filter(p => (p.group || 'Popular') === 'Popular').map(p => `<button type="button" role="tab" data-p="${p.key}" aria-selected="${p.key === S.prod}">${p.name.replace(/ \(.*\)/, '')}</button>`).join('');
+  $('moreWrap').hidden = !more.length;
+  $('moreCh').innerHTML = '<option value="">More satellite channels…</option>' + more.map(g => `<optgroup label="${g}">${has.filter(p => p.group === g).map(p => `<option value="${p.key}"${p.key === S.prod ? ' selected' : ''}>${p.name}</option>`).join('')}</optgroup>`).join('');
+  $('moreCh').onchange = e => { if (e.target.value) { S.prod = e.target.value; load(); } };
   document.querySelectorAll('#sectors button').forEach(b => b.addEventListener('click', () => { S.sector = b.dataset.k; load(); }));
   document.querySelectorAll('#prods button').forEach(b => b.addEventListener('click', () => { S.prod = b.dataset.p; load(); }));
 }

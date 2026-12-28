@@ -6,7 +6,12 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else 'out'
 CDN = 'https://cdn.star.nesdis.noaa.gov/GOES19/ABI/'
 SECTORS = [('conus', 'CONUS', 'United States', '1250x750'), ('umv', 'SECTOR/umv', 'Upper Mississippi Valley', '1200x1200'), ('smv', 'SECTOR/smv', 'Southern Mississippi Valley', '1200x1200'),
            ('cgp', 'SECTOR/cgp', 'Central Great Plains', '1200x1200'), ('cgl', 'SECTOR/cgl', 'Central Great Lakes', '1200x1200')]
-PRODUCTS = [('GEOCOLOR', 'GeoColor (true color by day)'), ('13', 'Infrared (cloud-top temperature)'), ('09', 'Water vapor (mid levels)'), ('AirMass', 'Air mass'), ('Sandwich', 'Storm tops (sandwich)')]
+# key on NOAA's server, name, group on the page
+PRODUCTS = [('GEOCOLOR', 'GeoColor (true color by day)', 'Popular'), ('13', 'Infrared (cloud-top temperature)', 'Popular'), ('09', 'Water vapor (mid levels)', 'Popular'), ('AirMass', 'Air mass', 'Popular'), ('Sandwich', 'Storm tops (sandwich)', 'Popular'),
+            ('01', 'Ch 1 Blue', 'Visible and near-infrared'), ('02', 'Ch 2 Red', 'Visible and near-infrared'), ('03', 'Ch 3 Veggie', 'Visible and near-infrared'), ('04', 'Ch 4 Cirrus', 'Visible and near-infrared'), ('05', 'Ch 5 Snow/ice', 'Visible and near-infrared'), ('06', 'Ch 6 Cloud particle size', 'Visible and near-infrared'),
+            ('08', 'Ch 8 Upper-level water vapor', 'Water vapor'), ('10', 'Ch 10 Lower-level water vapor', 'Water vapor'),
+            ('07', 'Ch 7 Shortwave infrared', 'Infrared'), ('11', 'Ch 11 Cloud-top phase', 'Infrared'), ('12', 'Ch 12 Ozone', 'Infrared'), ('14', 'Ch 14 Standard infrared', 'Infrared'), ('15', 'Ch 15 Dirty infrared', 'Infrared'), ('16', 'Ch 16 CO2 infrared', 'Infrared'),
+            ('DayNightCloudMicroCombo', 'Cloud types and fog', 'Color mixes'), ('Dust', 'Dust', 'Color mixes'), ('FireTemperature', 'Fire temperature', 'Color mixes')]
 def listing(path, prod, size):
     url = CDN + path + '/' + prod + '/'
     try:
@@ -16,7 +21,7 @@ def listing(path, prod, size):
     return [url + n for n in names[-36:]]
 jobs = [(s, p) for s in SECTORS for p in PRODUCTS]
 with ThreadPoolExecutor(8) as ex: res = list(ex.map(lambda sp: listing(sp[0][1], sp[1][0], sp[0][3]), jobs))
-out = {'made': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'products': [{'key': k, 'name': n} for k, n in PRODUCTS], 'sectors': []}
+out = {'made': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'products': [{'key': k, 'name': n, 'group': g} for k, n, g in PRODUCTS], 'sectors': []}
 for s in SECTORS:
     prods = {}
     for (s2, p), frames in zip(jobs, res):

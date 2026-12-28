@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: [rtma, hrrr, rrfs, hrdps, rap, nbm, rdps, gfs, ecmwf, aifs, gdps, icon, ukmet, gefs]
+        model: [rtma, hrrr, rrfs, hrdps, rap, nbm, rdps, gfs, ecmwf, aifs, gdps, icon, ukmet, gefs, upper]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,7 +54,8 @@ jobs:
         run: |
           pip install --quiet pygrib numpy pillow contourpy scipy netCDF4
           mkdir -p out && rm -f out/SKIP
-          MODELS=${{ matrix.model }} timeout 45m python3 tools/models/modellab.py out || true
+          if [ "${{ matrix.model }}" = "upper" ]; then timeout 30m python3 tools/models/upper.py out || true
+          else MODELS=${{ matrix.model }} timeout 45m python3 tools/models/modellab.py out || true; fi
           tail -5 out/log.txt || true
           if [ -f out/SKIP ]; then echo "changed=no" >> "$GITHUB_ENV"; else echo "changed=yes" >> "$GITHUB_ENV"; fi
           du -sh "out/${{ matrix.model }}" || true
