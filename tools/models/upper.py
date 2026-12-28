@@ -14,7 +14,7 @@ W, E, S, N, RES = -180.0, -44.0, 10.0, 74.0, 0.5
 NX, NY = int(round((E - W) / RES)) + 1, int(round((N - S) / RES)) + 1
 SCALE = 0.8                                   # meters per second in one step
 LEVELS = (250, 300, 500)
-HOURS = list(range(0, 73, 6)) + list(range(84, 169, 12))
+HOURS = list(range(0, 169, 6))
 VER = 1
 lon = W + np.arange(NX) * RES; lat = N - np.arange(NY) * RES   # rows run north to south
 
