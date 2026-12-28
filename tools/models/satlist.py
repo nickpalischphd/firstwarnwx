@@ -19,13 +19,18 @@ def listing(path, prod, size):
     except Exception as e: return []
     names = sorted(set(re.findall(r'href="(\d{11}_GOES19-ABI-[A-Za-z]+-%s-%s\.jpg)"' % (re.escape(prod), size), html)))
     return [url + n for n in names[-36:]]
-jobs = [(s, p) for s in SECTORS for p in PRODUCTS]
+# Every channel comes from the same scan, so the extra channels share infrared's picture times. Listing only the popular
+# ones keeps website updates (and Post Live) quick; the newest two are left off in case a channel is still arriving.
+jobs = [(s, p) for s in SECTORS for p in PRODUCTS if p[2] == 'Popular']
 with ThreadPoolExecutor(8) as ex: res = list(ex.map(lambda sp: listing(sp[0][1], sp[1][0], sp[0][3]), jobs))
 out = {'made': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'products': [{'key': k, 'name': n, 'group': g} for k, n, g in PRODUCTS], 'sectors': []}
 for s in SECTORS:
     prods = {}
     for (s2, p), frames in zip(jobs, res):
         if s2 == s and frames: prods[p[0]] = {'frames': frames, 'latest': CDN + s[1] + '/' + p[0] + '/' + s[3] + '.jpg'}
+    ir = prods.get('13', {}).get('frames', [])[:-2]
+    for k, n, g in PRODUCTS:
+        if g != 'Popular' and ir: prods[k] = {'frames': [u.replace('/13/', '/' + k + '/').replace('-13-', '-' + k + '-') for u in ir], 'latest': CDN + s[1] + '/' + k + '/' + s[3] + '.jpg'}
     if prods: out['sectors'].append({'key': s[0], 'name': s[2], 'size': s[3], 'products': prods})
 os.makedirs(os.path.join(OUT, 'sat'), exist_ok=True)
 json.dump(out, open(os.path.join(OUT, 'sat', 'frames.json'), 'w'), separators=(',', ':'))
