@@ -368,35 +368,34 @@ footer{border-top-color:var(--gold)}
     <div class="nav-brand-text">First Warn Weather<span>First. Accurate. Trusted.</span></div>
   </a>
   <ul class="nav-links">
-    <li><a href="#forecast">Forecast</a></li>
+    <li><a href="forecast-center.html">Forecast</a></li>
     <li><a href="radar.html">Radar</a></li>
     <li><a href="satellite.html">Satellite</a></li>
+    <li><a href="alerts.html" class="nav-alert-btn">⚡ Alerts</a></li>
+    <li><a href="weather-desk.html">News</a></li>
+    <li><a href="models.html">Models</a></li>
     <li><a href="space-weather.html">Space</a></li>
     <li><a href="weather-school.html">School</a></li>
-    <li><a href="alerts.html" class="nav-alert-btn">⚡ Alerts</a></li>
-    <li><a href="forecast-center.html">Forecast Center</a></li>
-    <li><a href="models.html">Model Lab</a></li>
-    <li><a href="weather-desk.html">Weather Desk</a></li>
-    <li><a href="weather-watchers.html">Weather Watchers</a></li>
+    <li><a href="weather-watchers.html">Watchers</a></li>
     <li><a href="about.html">About</a></li>
     <li><a href="#connect">Contact</a></li>
   </ul>
   <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
 </nav>
 <div class="mobile-menu" id="mobileMenu">
-  <a href="#forecast" onclick="toggleMenu()">⛅ Today's Forecast</a>
-  <a href="radar.html">📡 Radar</a>
-  <a href="satellite.html">🌎 Satellite</a>
-  <a href="space-weather.html">☀️ Space Weather</a>
-  <a href="weather-school.html">🎓 Weather School</a>
-  <a href="alerts.html">⚡ Alerts &amp; Sign-up</a>
-  <a href="forecast-center.html">🗂️ Forecast Center</a>
-  <a href="forecast.html">📋 Full Daily Forecast</a>
-  <a href="models.html">🛰️ Model Lab</a>
-  <a href="weather-desk.html">📰 Weather Desk</a>
-  <a href="weather-watchers.html">🌩️ Weather Watchers</a>
-  <a href="about.html">👤 About Dr. Nick</a>
+  <a href="/" onclick="toggleMenu()">🏠 Home</a>
+  <a href="forecast-center.html" onclick="toggleMenu()">⛅ Forecast</a>
+  <a href="radar.html" onclick="toggleMenu()">📡 Radar</a>
+  <a href="satellite.html" onclick="toggleMenu()">🌎 Satellite</a>
+  <a href="alerts.html" onclick="toggleMenu()">⚡ Alerts &amp; Sign-up</a>
+  <a href="weather-desk.html" onclick="toggleMenu()">📰 Weather News</a>
+  <a href="models.html" onclick="toggleMenu()">🛰️ Model Maps</a>
+  <a href="space-weather.html" onclick="toggleMenu()">☀️ Space Weather</a>
+  <a href="weather-school.html" onclick="toggleMenu()">🎓 Weather School</a>
+  <a href="weather-watchers.html" onclick="toggleMenu()">🌩️ Weather Watchers</a>
+  <a href="about.html" onclick="toggleMenu()">👤 About Dr. Nick</a>
   <a href="#connect" onclick="toggleMenu()">📧 Contact</a>
+  <a href="newsletter.html" onclick="toggleMenu()">💌 Weekly Newsletter</a>
 </div>
 
 <!-- NWS ACTIVE ALERTS BANNER -->
@@ -431,7 +430,7 @@ footer{border-top-color:var(--gold)}
     <p class="hero-desc">Your source for clear, timely, and reliable weather forecasts. From sunshine to severe storms — Dr. Nick keeps you prepared before weather impacts your day.</p>
     <div class="hero-btns">
       <a href="#forecast" class="btn-red">⛅ Today's Forecast</a>
-      <a href="forecast.html" class="btn-outline-w">📋 Full Forecast Page</a>
+      <a href="forecast-center.html" class="btn-outline-w">📋 All Forecasts</a>
       <a href="https://www.facebook.com/nickswx" target="_blank" class="btn-outline-w">📘 Follow on Facebook</a>
     </div>
   </div>
@@ -554,7 +553,7 @@ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)ret
       </div>
     </div>
     <div style="margin-top:1.2rem;text-align:center">
-      <a href="forecast.html" class="btn-red">View Full Forecast Page →</a>
+      <a href="forecast-center.html" class="btn-red">See All Forecasts →</a>
     </div>
   </div>
 </section>
@@ -591,12 +590,12 @@ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)ret
 <section id="forecast-center" style="background:var(--dark-blue);padding:3rem 2rem">
   <div class="container">
     <p class="sec-label">More Forecasts</p>
-    <h2 class="sec-title">First Warn <span>Forecast Center</span></h2>
+    <h2 class="sec-title">Every <span>Forecast</span></h2>
     <p class="sec-body">Dr. Nick's 10 day forecast and weather maps, plus snow day chances, allergies, lakes and rivers, activities, hot air balloon and aviation weather, and space weather.</p>
     <div class="fade-up fw-fcgrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1.5rem">
       <a href="forecast-center.html#days" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
         <div style="font-size:1.8rem">📅</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">10 Day</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Today &amp; 10 Day</div>
         <div style="font-size:0.8rem;color:var(--text-mid)">Dr. Nick's day-by-day forecast</div>
       </a>
       <a href="forecast-center.html#maps" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
@@ -944,8 +943,7 @@ fetch(u).then(function(r){return r.json()}).then(function(d){if(!Array.isArray(d
         <h4>Quick Links</h4>
         <a href="#radar">Live Radar</a>
         <a href="#forecast">Today's Forecast</a>
-        <a href="forecast-center.html">Forecast Center</a>
-        <a href="forecast.html">Full Forecast Page</a>
+        <a href="forecast-center.html">All Forecasts</a>
         <a href="email-alerts.html">Email Weather Alerts</a>
         <a href="newsletter.html">Weekly Newsletter</a>
         <a href="about.html">About Dr. Nick</a>

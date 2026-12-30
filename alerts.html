@@ -149,13 +149,14 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
 .tick:hover .run,.tick:focus-within .run{animation-play-state:paused}
 @keyframes tk{to{transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){.tick .run{animation:none;padding-left:8rem;white-space:normal}}
+@media(max-width:1250px){.navl{gap:.8rem;flex-wrap:nowrap}.navl a{font-size:.88rem;letter-spacing:.03em;white-space:nowrap}nav .brand small{display:none}}@media(max-width:900px){nav .navl li{display:none}nav .navl li:not(.opt):not(:first-child){display:block}nav .navl a{font-size:1rem}}
 </style>
 </head>
 <body>
 <a class="sr" href="#main">Skip to the alerts</a>
 <nav aria-label="Main">
   <a class="brand" href="/"><img src="/fw-logo.png" alt="First Warn Weather home"><span><small>Weather Alerts</small></span></a>
-  <ul class="navl"><li><a href="/">Home</a></li><li class="opt"><a href="/#forecast">Forecast</a></li><li class="opt"><a href="/radar.html">Radar</a></li><li class="opt"><a href="/satellite.html">Satellite</a></li><li class="opt"><a href="/space-weather.html">Space</a></li><li class="opt"><a href="/weather-school.html">School</a></li><li><a href="/alerts.html" aria-current="page">Alerts</a></li><li><a href="/forecast-center.html">Forecast Center</a></li><li class="opt"><a href="/models.html">Model Lab</a></li></ul>
+  <ul class="navl"><li><a href="/">Home</a></li><li><a href="/forecast-center.html">Forecast</a></li><li class="opt"><a href="/radar.html">Radar</a></li><li class="opt"><a href="/satellite.html">Satellite</a></li><li><a href="/alerts.html" aria-current="page">Alerts</a></li><li class="opt"><a href="/weather-desk.html">News</a></li><li class="opt"><a href="/models.html">Models</a></li><li class="opt"><a href="/space-weather.html">Space</a></li><li class="opt"><a href="/weather-school.html">School</a></li></ul>
 </nav>
 <div class="tick" id="tick" role="region" aria-label="Active alerts scroller"><span class="lab">⚠️ Alerts</span><div class="run" id="tickRun"><span>Checking for alerts…</span></div></div>
 <header class="hero"><div class="wrap" style="padding-bottom:1.6rem">

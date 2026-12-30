@@ -6,7 +6,7 @@
   <!-- Google Analytics (visit counts only: no ad features; web addresses sent without their ?… part) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-WPRQY4TVQ0"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-WPRQY4TVQ0',{allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname,page_referrer:document.referrer?document.referrer.split(/[?#]/)[0]:''});</script>
-<title>The Weather Desk — First Warn Weather</title>
+<title>Weather News — First Warn Weather</title>
   <meta name="description" content="Weather news for Missouri and Illinois from Dr. Nick and First Warn Weather: stories, active warnings, records and storm reports.">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#cc1a1a">
@@ -196,6 +196,8 @@ footer{background:var(--dark-blue);border-top:3px solid var(--red);padding:2.5re
 .desk-sec{margin-bottom:2.6rem;scroll-margin-top:84px}
 .desk-sec h2{font-size:clamp(1.5rem,3vw,2.1rem);color:#fff;margin:0 0 .3rem;text-transform:uppercase}
 .desk-sec h2 span{color:var(--gold)}
+.desk-sec[hidden],.jump a[hidden]{display:none}
+.desk-quiet{color:#dbe7f7;font-size:1.02rem;margin:0 0 1.6rem;padding:.9rem 1.1rem;background:rgba(255,255,255,.07);border-radius:10px}.desk-quiet a{color:var(--gold)}
 .ntabs{display:flex;gap:.5rem;margin:.6rem 0 1rem;flex-wrap:wrap}
 .ntabs button{font:inherit;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.04em;padding:.55rem 1.3rem;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}
 .ntabs button[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:#0b2547}
@@ -285,37 +287,35 @@ footer{border-top-color:var(--gold)}
     <div class="nav-brand-text">First Warn Weather<span>First. Accurate. Trusted.</span></div>
   </a>
   <ul class="nav-links">
-    <li><a href="index.html#radar">Radar</a></li>
-    <li><a href="index.html#forecast">Forecast</a></li>
-    <li><a href="alerts.html" class="nav-alert-btn">⚡ Alerts</a></li>
-    <li><a href="index.html#window">Dr. Nick's Window</a></li>
-    <li><a href="weather-desk.html" class="active">Weather Desk</a></li>
-    <li><a href="models.html">Model Lab</a></li>
+    <li><a href="forecast-center.html">Forecast</a></li>
+    <li><a href="radar.html">Radar</a></li>
     <li><a href="satellite.html">Satellite</a></li>
+    <li><a href="alerts.html" class="nav-alert-btn">⚡ Alerts</a></li>
+    <li><a href="weather-desk.html" class="active">News</a></li>
+    <li><a href="models.html">Models</a></li>
     <li><a href="space-weather.html">Space</a></li>
     <li><a href="weather-school.html">School</a></li>
-    <li><a href="weather-watchers.html">🌩️ Watchers</a></li>
-    <li><a href="index.html#about">About</a></li>
-    <li><a href="index.html#pollen">Pollen</a></li>
-    <li><a href="index.html#connect">Contact</a></li>
-    <li><a href="https://inspirewithdrnick.com" target="_blank">Inspire</a></li>
+    <li><a href="weather-watchers.html">Watchers</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="/#connect">Contact</a></li>
   </ul>
   <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
 </nav>
 
 <div class="mobile-menu" id="mobileMenu">
-  <a href="index.html" onclick="toggleMenu()">🏠 Home</a>
-  <a href="index.html#radar" onclick="toggleMenu()">📡 Radar</a>
-  <a href="index.html#forecast" onclick="toggleMenu()">⛅ Forecast</a>
-  <a href="forecast.html" onclick="toggleMenu()">⚡ Full Forecast & Alerts</a>
-  <a href="index.html#about" onclick="toggleMenu()">👤 About Dr. Nick</a>
-  <a href="weather-desk.html" onclick="toggleMenu()">📰 Weather Desk</a>
-  <a href="models.html" onclick="toggleMenu()">🛰️ Model Lab</a>
+  <a href="/" onclick="toggleMenu()">🏠 Home</a>
+  <a href="forecast-center.html" onclick="toggleMenu()">⛅ Forecast</a>
+  <a href="radar.html" onclick="toggleMenu()">📡 Radar</a>
   <a href="satellite.html" onclick="toggleMenu()">🌎 Satellite</a>
+  <a href="alerts.html" onclick="toggleMenu()">⚡ Alerts &amp; Sign-up</a>
+  <a href="weather-desk.html" onclick="toggleMenu()">📰 Weather News</a>
+  <a href="models.html" onclick="toggleMenu()">🛰️ Model Maps</a>
   <a href="space-weather.html" onclick="toggleMenu()">☀️ Space Weather</a>
   <a href="weather-school.html" onclick="toggleMenu()">🎓 Weather School</a>
   <a href="weather-watchers.html" onclick="toggleMenu()">🌩️ Weather Watchers</a>
-  <a href="index.html#connect" onclick="toggleMenu()">📧 Contact</a>
+  <a href="about.html" onclick="toggleMenu()">👤 About Dr. Nick</a>
+  <a href="/#connect" onclick="toggleMenu()">📧 Contact</a>
+  <a href="newsletter.html" onclick="toggleMenu()">💌 Weekly Newsletter</a>
 </div>
 
 <!-- PAGE HERO -->
@@ -325,17 +325,32 @@ footer{border-top-color:var(--gold)}
   <div class="page-hero-inner">
     <div class="page-hero-text">
       <p class="eyebrow">Missouri &amp; Illinois weather news</p>
-      <h1>The <span>Weather</span> <em>Desk</em></h1>
-      <p>Stories and updates from Dr. Nick, weather and climate headlines, plus what is happening in our area right now: active alerts, records and storm reports, updated automatically.</p>
-      <div class="jump"><a href="#stories">From Dr. Nick</a><a href="#headlines">Headlines</a><a href="#now">Alerts now</a><a href="#records">Records</a><a href="#reports">Storm reports</a><a href="#watchers">Watcher reports</a></div>
+      <h1>Weather <span>News</span></h1>
+      <p>What is happening around Missouri and Illinois right now: alerts, storm reports, news from Dr. Nick and weather headlines. Looking for the forecast? <a href="forecast-center.html" style="color:#fff;font-weight:700">Go to Forecast</a>.</p>
+      <div class="jump"><a href="#now">Alerts now</a><a href="#reports">Storm reports</a><a href="#watchers">Watcher reports</a><a href="#stories">From Dr. Nick</a><a href="#headlines">Headlines</a><a href="#records">Records</a></div>
     </div>
   </div>
 </div>
 <main class="desk">
   <div data-fw-sponsor="desk"></div>
+  <section class="desk-sec" id="now">
+    <h2>Alerts <span>right now</span></h2>
+    <p class="desk-sub">Active warnings, watches and advisories for our area.</p>
+    <div class="list" id="alertList"><p class="empty">Checking for alerts…</p></div>
+  </section>
+  <section class="desk-sec" id="reports">
+    <h2>Storm reports, <span>last 24 hours</span></h2>
+    <p class="desk-sub">Snow, ice, rain, hail, wind and damage reports in our area.</p>
+    <div class="list" id="lsrList"><p class="empty">Checking storm reports…</p></div>
+  </section>
+  <section class="desk-sec" id="watchers">
+    <h2>From our <span>Weather Watchers</span></h2>
+    <p class="desk-sub">What our Weather Watchers are seeing. <a href="weather-watchers.html#report">Send your own report.</a></p>
+    <div class="list" id="watchList"><p class="empty">Loading reports…</p></div>
+  </section>
   <section class="desk-sec" id="stories">
     <h2>From <span>Dr. Nick</span></h2>
-    <p class="desk-sub">Forecast stories and updates, newest first.</p>
+    <p class="desk-sub">Stories and updates, newest first.</p>
     <div class="lead" id="storyList"><p class="empty">Loading stories…</p></div>
   </section>
   <section class="desk-sec" id="headlines">
@@ -344,26 +359,12 @@ footer{border-top-color:var(--gold)}
     <div class="ntabs" role="tablist" aria-label="Headlines"><button type="button" role="tab" data-cat="local" aria-selected="true">Local</button><button type="button" role="tab" data-cat="national" aria-selected="false">National</button><button type="button" role="tab" data-cat="world" aria-selected="false">World</button></div>
     <div class="list" id="newsList" role="tabpanel"><p class="empty">Loading headlines…</p></div>
   </section>
-  <section class="desk-sec" id="now">
-    <h2>Alerts <span>right now</span></h2>
-    <p class="desk-sub">Active warnings, watches and advisories for our area.</p>
-    <div class="list" id="alertList"><p class="empty">Checking for alerts…</p></div>
-  </section>
   <section class="desk-sec" id="records">
     <h2>Records &amp; <span>milestones</span></h2>
     <p class="desk-sub">Record temperatures, rainfall and snowfall reported in the St. Louis area.</p>
     <div class="list" id="recordList"><p class="empty">Checking for record reports…</p></div>
   </section>
-  <section class="desk-sec" id="reports">
-    <h2>Storm reports, <span>last 24 hours</span></h2>
-    <p class="desk-sub">Snow, ice, rain, hail, wind and damage reports in our area.</p>
-    <div class="list" id="lsrList"><p class="empty">Checking storm reports…</p></div>
-  </section>
-  <section class="desk-sec" id="watchers">
-    <h2>Weather <span>Watcher</span> reports</h2>
-    <p class="desk-sub">What our Weather Watchers are seeing. <a href="weather-watchers.html#report">Send your own report.</a></p>
-    <div class="list" id="watchList"><p class="empty">Loading reports…</p></div>
-  </section>
+  <p class="desk-quiet" id="quiet" hidden></p>
   <p class="desk-note">Alerts, records and storm reports update each time you open this page. Stories are written by Dr. Nick.</p>
 </main>
 
@@ -376,7 +377,7 @@ footer{border-top-color:var(--gold)}
         <div style="margin-top:1rem"><img src="wrn-logo.jpg" alt="Weather-Ready Nation Ambassador" style="height:40px;object-fit:contain;background:#fff;padding:4px;border-radius:3px"></div>
       </div>
       <div class="footer-col">
-        <h4>The Weather Desk</h4>
+        <h4>Weather News</h4>
         <a href="#stories">From Dr. Nick</a>
         <a href="#now">Active Alerts</a>
         <a href="#records">Records &amp; Milestones</a>
@@ -389,7 +390,7 @@ footer{border-top-color:var(--gold)}
         <a href="index.html">Home</a>
         <a href="index.html#radar">Live Radar</a>
         <a href="index.html#forecast">Today's Forecast</a>
-        <a href="forecast.html">Full Forecast Page</a>
+        <a href="forecast-center.html">All Forecasts</a>
         <a href="index.html#connect">Contact Dr. Nick</a>
         <a href="mailto:nickpalischphd@gmail.com">📧 nickpalischphd@gmail.com</a>
       </div>
@@ -438,12 +439,17 @@ const CATS={forecast:'Forecast',severe:'Severe weather',winter:'Winter weather',
 // ---- weather & climate headlines (Google News, through the First Warn relay) ----
 const newsCache={};
 async function loadNews(cat){const el=$('newsList');document.querySelectorAll('.ntabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.cat===cat));
- try{const j=newsCache[cat]||(newsCache[cat]=await fetch('https://firstwarn-alerts.nickpalischphd.workers.dev/news?cat='+cat).then(r=>{if(!r.ok)throw 0;return r.json();}));const it=(j.items||[]).filter(x=>/^https:\/\//.test(x.link)).slice(0,10);
+ try{const j=newsCache[cat]||(newsCache[cat]=await fetch('https://firstwarn-alerts.nickpalischphd.workers.dev/news?cat='+cat).then(r=>{if(!r.ok)throw 0;return r.json();}));const it=(j.items||[]).filter(x=>/^https:\/\//.test(x.link)&&(!x.t||Date.now()-new Date(x.t)<14*864e5)).slice(0,10);
   if(!it.length){el.innerHTML='<p class="empty">No headlines right now. Check back soon.</p>';return;}
   el.innerHTML=it.map(x=>`<a class="row news" href="${esc(x.link)}" target="_blank" rel="noopener"><div class="ico">${cat==='local'?'📍':cat==='national'?'🇺🇸':'🌎'}</div><div><h4>${esc(x.title)}</h4><div class="when">${esc(x.src)}${x.t?' · '+esc(fmtWhen(x.t)):''}</div></div></a>`).join('')+'<p class="desk-note">Headlines link to other news sites.</p>';
  }catch(e){delete newsCache[cat];el.innerHTML='<p class="empty">Headlines could not load right now.</p>';}}
 document.querySelectorAll('.ntabs button').forEach(b=>b.addEventListener('click',()=>loadNews(b.dataset.cat)));
 loadNews('local');
+// ---- a section with nothing in it folds into one quiet line at the bottom ----
+(()=>{const S={reports:['lsrList','storm reports in the last 24 hours'],watchers:['watchList','Weather Watcher reports in the last two days'],records:['recordList','new records in the last three days']};
+ const go=()=>{const q=[];for(const id in S){const el=$(S[id][0]),e=el.querySelector('.empty'),t=e?e.textContent:'',none=!!e&&/^No\b/.test(t.trim());document.getElementById(id).hidden=none;const j=document.querySelector('.jump a[href="#'+id+'"]');if(j)j.hidden=none;if(none)q.push(S[id][1]);}
+  const n=$('quiet');n.hidden=!q.length;n.innerHTML=q.length?'All quiet: no '+(q.length>1?q.slice(0,-1).join(', ')+' or '+q[q.length-1]:q[0])+'. <a href="weather-watchers.html#report">Send a report</a>':'';};
+ const o=new MutationObserver(go);for(const id in S)o.observe($(S[id][0]),{childList:true});go();})();
 // ---- Weather Watcher reports (approved) ----
 (async()=>{const el=$('watchList');try{const r=await fetch('https://firstwarn-alerts.nickpalischphd.workers.dev/watch?hours=48');if(!r.ok)throw 0;const rs=((await r.json()).reports||[]).slice(0,10);
  if(!rs.length){el.innerHTML='<p class="empty">No Weather Watcher reports in the last two days. <a href="weather-watchers.html#report">Be the first!</a></p>';return;}

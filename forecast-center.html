@@ -6,7 +6,7 @@
 <!-- Google Analytics (visit counts only: no ad features; web addresses sent without their ?… part) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-WPRQY4TVQ0"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-WPRQY4TVQ0',{allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname,page_referrer:document.referrer?document.referrer.split(/[?#]/)[0]:''});</script>
-<title>Forecast Center — First Warn Weather</title>
+<title>Forecast — First Warn Weather</title>
 <meta name="description" content="First Warn Weather Forecast Center for St. Louis, Missouri and Southern Illinois: 7 day forecast, weather maps with highs, lows and fronts, snow day chances, allergy and air quality, lakes and rivers, activities, space weather.">
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#062a5c">
@@ -37,10 +37,15 @@ header.hero:after{content:"";position:absolute;right:-60px;top:-40px;width:420px
 .kick{font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-light);font-size:.85rem}
 h1{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:clamp(2.2rem,5vw,3.4rem);line-height:1;text-transform:uppercase;margin:.2rem 0 .4rem}
 .lede{color:#e6efff;max-width:760px;font-size:1.05rem}
-.tabs{display:flex;flex-wrap:wrap;gap:.35rem;overflow-x:auto;margin-top:1.4rem;padding-bottom:0;scrollbar-width:thin}
-.tabs button{flex:0 0 auto;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-style:italic;font-size:1.05rem;letter-spacing:.04em;text-transform:uppercase;background:rgba(4,31,71,.55);color:#fff;border:0;border-radius:8px 8px 0 0;padding:.75rem 1rem;min-height:48px;cursor:pointer;white-space:nowrap}
-.tabs button:hover{background:rgba(4,31,71,.8)}
-.tabs button[aria-selected=true]{background:var(--dark-blue);color:var(--gold-light);box-shadow:inset 0 3px 0 var(--gold)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:1.3rem;padding-bottom:1.3rem}
+.tl{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.05rem;color:#fff;margin-bottom:.45rem;padding-bottom:.3rem;border-bottom:3px solid var(--gold)}
+.tg>div{display:flex;flex-wrap:wrap;gap:.4rem}
+.tabs button{font-family:'Barlow',sans-serif;font-weight:700;font-size:1rem;background:rgba(4,31,71,.6);color:#fff;border:0;border-radius:8px;padding:.55rem .85rem;min-height:44px;cursor:pointer;white-space:nowrap}
+.tabs button:hover{background:rgba(4,31,71,.9)}
+.tabs button[aria-selected=true]{background:var(--gold);color:#062a5c}
+@media(max-width:1000px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.tabs{grid-template-columns:minmax(0,1fr);gap:.8rem}.tl{margin-bottom:.35rem;font-size:1rem}.tabs:not(.open){display:none}#tbtn{display:flex}}
+#tbtn{display:none;width:100%;align-items:center;gap:.5rem;margin:1.1rem 0 1.2rem;background:var(--dark-blue);color:#fff;border:0;border-radius:10px;min-height:52px;padding:.6rem 1rem;font:500 1.02rem Barlow,sans-serif;cursor:pointer;text-align:left}#tbtn b{color:var(--gold-light)}#tbtn span{margin-left:auto}@media(max-width:620px){#tbtn{display:flex}}
 main{padding:1.6rem 1.2rem 3rem}
 section.tab[hidden]{display:none}
 h2{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:1.9rem;text-transform:uppercase;line-height:1.05}
@@ -141,37 +146,26 @@ pre.msg{white-space:pre-wrap;font:500 .88rem/1.45 'Barlow',sans-serif;color:var(
 .cam small{color:var(--text-mid)}
 footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text-mid);font-size:.88rem;text-align:center}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media(max-width:1250px){.navl{gap:.8rem;flex-wrap:nowrap}.navl a{font-size:.88rem;letter-spacing:.03em;white-space:nowrap}nav .brand small{display:none}}@media(max-width:900px){nav .navl li{display:none}nav .navl li:not(.opt):not(:first-child){display:block}nav .navl a{font-size:1rem}}
 </style>
 </head>
 <body>
 <a class="sr" href="#main">Skip to the forecast</a>
 <nav aria-label="Main">
-  <a class="brand" href="/"><img src="/fw-logo.png" alt=""><span><small>Forecast Center</small></span></a>
-  <ul class="navl"><li><a href="/">Home</a></li><li class="opt"><a href="/#forecast">Forecast</a></li><li class="opt"><a href="/radar.html">Radar</a></li><li class="opt"><a href="/satellite.html">Satellite</a></li><li class="opt"><a href="/space-weather.html">Space</a></li><li class="opt"><a href="/weather-school.html">School</a></li><li><a href="/alerts.html">Alerts</a></li><li><a href="/forecast-center.html" aria-current="page">Forecast Center</a></li><li class="opt"><a href="/models.html">Model Lab</a></li></ul>
+  <a class="brand" href="/"><img src="/fw-logo.png" alt=""><span><small>Forecast</small></span></a>
+  <ul class="navl"><li><a href="/">Home</a></li><li><a href="/forecast-center.html" aria-current="page">Forecast</a></li><li class="opt"><a href="/radar.html">Radar</a></li><li class="opt"><a href="/satellite.html">Satellite</a></li><li><a href="/alerts.html">Alerts</a></li><li class="opt"><a href="/weather-desk.html">News</a></li><li class="opt"><a href="/models.html">Models</a></li><li class="opt"><a href="/space-weather.html">Space</a></li><li class="opt"><a href="/weather-school.html">School</a></li></ul>
 </nav>
 <header class="hero">
   <div class="wrap">
     <p class="kick">St. Louis · Missouri · Southern Illinois</p>
-    <h1>Forecast Center</h1>
-    <p class="lede">Dr. Nick's forecasts plus snow day chances, allergies and air quality, lakes and rivers, outdoor activities and space weather, all in one place.</p>
-    <div class="tabs" role="tablist" aria-label="Forecast Center sections">
-      <button role="tab" id="t-days" aria-controls="days" aria-selected="true">10 Day</button>
-      <button role="tab" id="t-maps" aria-controls="maps" aria-selected="false" tabindex="-1">Weather Maps</button>
-      <button role="tab" id="t-alerts" aria-controls="alerts" aria-selected="false" tabindex="-1">Alerts</button>
-      <button role="tab" id="t-severe" aria-controls="severe" aria-selected="false" tabindex="-1">Severe Weather</button>
-      <button role="tab" id="t-rainsnow" aria-controls="rainsnow" aria-selected="false" tabindex="-1">Rain &amp; Snow</button>
-      <button role="tab" id="t-snowday" aria-controls="snowday" aria-selected="false" tabindex="-1">Snow Day</button>
-      <button role="tab" id="t-allergy" aria-controls="allergy" aria-selected="false" tabindex="-1">Allergy &amp; Air</button>
-      <button role="tab" id="t-uv" aria-controls="uv" aria-selected="false" tabindex="-1">UV Index</button>
-      <button role="tab" id="t-lakes" aria-controls="lakes" aria-selected="false" tabindex="-1">Lakes &amp; Rivers</button>
-      <button role="tab" id="t-activities" aria-controls="activities" aria-selected="false" tabindex="-1">Activities</button>
-      <button role="tab" id="t-balloon" aria-controls="balloon" aria-selected="false" tabindex="-1">Hot Air Balloons</button>
-      <button role="tab" id="t-aviation" aria-controls="aviation" aria-selected="false" tabindex="-1">Aviation &amp; Travel</button>
-      <button role="tab" id="t-almanac" aria-controls="almanac" aria-selected="false" tabindex="-1">Almanac</button>
-      <button role="tab" id="t-climate" aria-controls="climate" aria-selected="false" tabindex="-1">Climate</button>
-      <button role="tab" id="t-sky" aria-controls="sky" aria-selected="false" tabindex="-1">Night Sky</button>
-      <button role="tab" id="t-space" aria-controls="space" aria-selected="false" tabindex="-1">Space Weather</button>
-      <button role="tab" id="t-quakes" aria-controls="quakes" aria-selected="false" tabindex="-1">Earthquakes</button>
+    <h1>Forecast</h1>
+    <p class="lede">Every First Warn forecast is on this page. Today and the next 10 days are below. Tap a topic to see something else.</p>
+    <button type="button" id="tbtn" aria-expanded="false" aria-controls="tabs">Choose a forecast: <b id="tnow">Today &amp; 10 Day</b> <span aria-hidden="true">▾</span></button>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Forecasts">
+      <div class="tg" role="presentation"><span class="tl" aria-hidden="true">Forecast</span><div role="presentation"><button role="tab" id="t-days" aria-controls="days" aria-selected="true">Today &amp; 10 Day</button><button role="tab" id="t-maps" aria-controls="maps" aria-selected="false" tabindex="-1">Weather Maps</button><button role="tab" id="t-rainsnow" aria-controls="rainsnow" aria-selected="false" tabindex="-1">Rain &amp; Snow</button><button role="tab" id="t-snowday" aria-controls="snowday" aria-selected="false" tabindex="-1">Snow Day</button></div></div>
+      <div class="tg" role="presentation"><span class="tl" aria-hidden="true">Alerts &amp; storms</span><div role="presentation"><button role="tab" id="t-alerts" aria-controls="alerts" aria-selected="false" tabindex="-1">Alerts</button><button role="tab" id="t-severe" aria-controls="severe" aria-selected="false" tabindex="-1">Severe Weather</button></div></div>
+      <div class="tg" role="presentation"><span class="tl" aria-hidden="true">Health &amp; outdoors</span><div role="presentation"><button role="tab" id="t-allergy" aria-controls="allergy" aria-selected="false" tabindex="-1">Allergy &amp; Air</button><button role="tab" id="t-uv" aria-controls="uv" aria-selected="false" tabindex="-1">UV Index</button><button role="tab" id="t-activities" aria-controls="activities" aria-selected="false" tabindex="-1">Activities</button><button role="tab" id="t-lakes" aria-controls="lakes" aria-selected="false" tabindex="-1">Lakes &amp; Rivers</button><button role="tab" id="t-balloon" aria-controls="balloon" aria-selected="false" tabindex="-1">Hot Air Balloons</button><button role="tab" id="t-aviation" aria-controls="aviation" aria-selected="false" tabindex="-1">Aviation &amp; Travel</button></div></div>
+      <div class="tg" role="presentation"><span class="tl" aria-hidden="true">Sky &amp; records</span><div role="presentation"><button role="tab" id="t-almanac" aria-controls="almanac" aria-selected="false" tabindex="-1">Almanac</button><button role="tab" id="t-climate" aria-controls="climate" aria-selected="false" tabindex="-1">Climate</button><button role="tab" id="t-sky" aria-controls="sky" aria-selected="false" tabindex="-1">Night Sky</button><button role="tab" id="t-space" aria-controls="space" aria-selected="false" tabindex="-1">Space Weather</button><button role="tab" id="t-quakes" aria-controls="quakes" aria-selected="false" tabindex="-1">Earthquakes</button></div></div>
     </div>
   </div>
 </header>
@@ -179,11 +173,11 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
 <div data-fw-sponsor="forecast"></div>
 
 <section class="tab" id="days" role="tabpanel" aria-labelledby="t-days">
-  <h2>Your <span>10 Day</span> Forecast</h2>
-  <p class="sub">Dr. Nick's forecast for today, tonight, tomorrow and the days ahead.</p>
+  <h2>Today and the next <span>10 days</span></h2>
+  <p class="sub">Dr. Nick's forecast. Tap a picture to make it bigger.</p>
   <div class="posted" id="p-days" hidden></div>
+  <div class="card" id="narrBox" hidden style="margin-bottom:1.2rem"><h3>In Dr. Nick's words</h3><p class="narr" id="narr"></p></div>
   <div class="posted" id="p-days2" hidden></div>
-  <div class="card" id="narrBox" hidden style="margin-bottom:1.2rem"><h3>Dr. Nick's Forecast</h3><p class="narr" id="narr"></p></div>
   <div id="dOut" aria-live="polite"></div>
 </section>
 
@@ -404,8 +398,12 @@ function townSelect(sel, onChange) {
 let FCP = null;
 const forecastJSON = () => FCP || (FCP = fetch('/forecast.json?v=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.json() : {}).catch(() => ({})));
 const okPath = p => typeof p === 'string' && /^(graphics\/|https:\/\/firstwarnwx\.com\/)[\w\-./]+\.(png|jpe?g|webp|gif)$/i.test(p);
-function postedTime(fc, key) { const l = (Array.isArray(fc.live) ? fc.live : []).find(x => x && x.slot === key && x.file === fc[key]); return l && l.time ? new Date(l.time) : null; }
+function postedTime(fc, key) { const l = (Array.isArray(fc.live) ? fc.live : []).find(x => x && x.slot === key && x.file === fc[key]); return l && l.time ? new Date(l.time) : stampOf(fc[key]); }
 const agoStr = d => { if (!d || isNaN(d)) return ''; const m = (Date.now() - d) / 60000; return m < 60 ? Math.max(1, Math.round(m)) + ' min ago' : m < 1440 ? Math.round(m / 60) + ' hr ago' : dayFmt(d, {weekday: 'short', month: 'short', day: 'numeric'}); };
+// the time in a posted file's name, and whether a day-to-day graphic is too old to show as current
+const stampOf = p => { const m = /(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)/.exec(p || ''); return m ? new Date(Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5])) : null; };
+const fresh = p => { const t = stampOf(p); return !t || Date.now() - t < 36 * 36e5; };
+const nameOf = p => { const t = String(p).split('/').pop().replace(/-\d{8}T.*$/, '').replace(/\.\w+$/, '').replace(/-builder$/, '').replace(/^weather-history-/, '').replace(/-/g, ' '); return t.charAt(0).toUpperCase() + t.slice(1); };
 async function posted(boxId, items, title) {
   const fc = await forecastJSON(), box = $(boxId); if (!box) return [];
   const have = items.filter(([k]) => okPath(fc[k]));
@@ -423,11 +421,14 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lb').h
 document.addEventListener('click', e => { const b = e.target.closest('button[data-src]'); if (b) openLB(b.dataset.src, (b.querySelector('img') || {}).alt); });
 
 // ---------- tabs ----------
-const TABS = ['days', 'maps', 'alerts', 'severe', 'rainsnow', 'snowday', 'allergy', 'uv', 'lakes', 'activities', 'balloon', 'aviation', 'almanac', 'climate', 'sky', 'space', 'quakes'];
+const TABS = ['days', 'maps', 'rainsnow', 'snowday', 'alerts', 'severe', 'allergy', 'uv', 'activities', 'lakes', 'balloon', 'aviation', 'almanac', 'climate', 'sky', 'space', 'quakes'];
 const loaded = {};
+function openTabs(on) { $('tabs').classList.toggle('open', on); $('tbtn').setAttribute('aria-expanded', on); }
+$('tbtn').addEventListener('click', () => openTabs(!$('tabs').classList.contains('open')));
 function showTab(id, focus) {
   if (!TABS.includes(id)) id = 'days';
   TABS.forEach(t => { const b = $('t-' + t), on = t === id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $(t).hidden = !on; });
+  $('tnow').textContent = $('t-' + id).textContent; if (!focus) openTabs(false);
   if (focus) $('t-' + id).focus();
   if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
   if (!loaded[id]) { loaded[id] = true; LOAD[id](); }
@@ -441,11 +442,12 @@ async function loadDays() {
   const fc = await forecastJSON();
   if (fc.narrative && String(fc.narrative).trim()) { $('narr').textContent = String(fc.narrative).replace(/<[^>]*>/g, '').trim(); $('narrBox').hidden = false; }
   await posted('p-days', [['img_24', 'Today\'s forecast'], ['img_10', 'Extended outlook']], 'Dr. Nick\'s latest forecast');
-  posted('p-days2', [['img_headlines', 'Weather headlines'], ['img_hourly', 'Hour by hour'], ['img_timeline', 'Weather timeline'], ['img_story', 'Weather story']], 'More from Dr. Nick');
+  const extra = Array.from({length: 12}, (_, i) => 'img_extra' + (i + 1)).filter(k => okPath(fc[k])).map(k => [k, nameOf(fc[k])]);
+  posted('p-days2', [['img_headlines', 'Weather headlines'], ['img_hourly', 'Hour by hour'], ['img_timeline', 'Weather timeline'], ['img_story', 'Weather story'], ...extra].filter(([k]) => fresh(fc[k])), 'More from Dr. Nick');
   // Dr. Nick's day-by-day graphics, labeled with the day they are for
   const now = new Date(), day = n => dayFmt(new Date(now.getTime() + n * 864e5), {weekday: 'long', month: 'short', day: 'numeric'});
   const labels = {img_today: 'Today · ' + day(0), img_tonight: 'Tonight', img_tomorrow: 'Tomorrow · ' + day(1), img_tomnight: 'Tomorrow night', img_day3: 'Day 3 · ' + day(2), img_day4: 'Day 4 · ' + day(3), img_day5: 'Day 5 · ' + day(4), img_day6: 'Day 6 · ' + day(5), img_day7: 'Day 7 · ' + day(6), img_day8: 'Day 8 · ' + day(7), img_day9: 'Day 9 · ' + day(8), img_day10: 'Day 10 · ' + day(9)};
-  const have = SLOT_DAYS.filter(([k]) => okPath(fc[k]));
+  const have = SLOT_DAYS.filter(([k]) => okPath(fc[k]) && fresh(fc[k]));
   const out = $('dOut');
   if (!have.length) { out.innerHTML = $('p-days').hidden && $('narrBox').hidden ? '<p class="status">Dr. Nick\'s day-by-day forecast will show here when he posts it.</p>' : ''; return; }
   out.innerHTML = '<div class="big4">' + have.map(([k]) => { const t = postedTime(fc, k); return `<article class="card per"><div class="nm">${esc(labels[k])}</div><div class="mine"><button type="button" data-src="${esc(fc[k])}" aria-label="Enlarge ${esc(labels[k])} forecast"><img src="${esc(fc[k])}" alt="${esc(labels[k])} forecast from First Warn Weather" loading="lazy"></button></div>${t ? `<div class="dt">Posted ${esc(agoStr(t))}</div>` : ''}</article>`; }).join('') + '</div>';

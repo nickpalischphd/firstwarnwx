@@ -402,37 +402,35 @@ a.sbtn{display:inline-flex;align-items:center;text-decoration:none}
     <div class="nav-brand-text">First Warn Weather<span>First. Accurate. Trusted.</span></div>
   </a>
   <ul class="nav-links">
-    <li><a href="index.html#radar">Radar</a></li>
-    <li><a href="index.html#forecast">Forecast</a></li>
-    <li><a href="alerts.html" class="nav-alert-btn">⚡ Alerts</a></li>
-    <li><a href="index.html#window">Dr. Nick's Window</a></li>
-    <li><a href="weather-desk.html">Weather Desk</a></li>
-    <li><a href="models.html">Model Lab</a></li>
+    <li><a href="forecast-center.html">Forecast</a></li>
+    <li><a href="radar.html">Radar</a></li>
     <li><a href="satellite.html">Satellite</a></li>
+    <li><a href="alerts.html" class="nav-alert-btn">⚡ Alerts</a></li>
+    <li><a href="weather-desk.html">News</a></li>
+    <li><a href="models.html">Models</a></li>
     <li><a href="space-weather.html">Space</a></li>
     <li><a href="weather-school.html" class="active">School</a></li>
-    <li><a href="weather-watchers.html">🌩️ Watchers</a></li>
-    <li><a href="index.html#about">About</a></li>
-    <li><a href="index.html#pollen">Pollen</a></li>
-    <li><a href="index.html#connect">Contact</a></li>
-    <li><a href="https://inspirewithdrnick.com" target="_blank">Inspire</a></li>
+    <li><a href="weather-watchers.html">Watchers</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="/#connect">Contact</a></li>
   </ul>
   <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
 </nav>
 
 <div class="mobile-menu" id="mobileMenu">
-  <a href="index.html" onclick="toggleMenu()">🏠 Home</a>
-  <a href="index.html#radar" onclick="toggleMenu()">📡 Radar</a>
-  <a href="index.html#forecast" onclick="toggleMenu()">⛅ Forecast</a>
-  <a href="forecast.html" onclick="toggleMenu()">⚡ Full Forecast & Alerts</a>
-  <a href="index.html#about" onclick="toggleMenu()">👤 About Dr. Nick</a>
-  <a href="weather-desk.html" onclick="toggleMenu()">📰 Weather Desk</a>
-  <a href="models.html" onclick="toggleMenu()">🛰️ Model Lab</a>
+  <a href="/" onclick="toggleMenu()">🏠 Home</a>
+  <a href="forecast-center.html" onclick="toggleMenu()">⛅ Forecast</a>
+  <a href="radar.html" onclick="toggleMenu()">📡 Radar</a>
   <a href="satellite.html" onclick="toggleMenu()">🌎 Satellite</a>
+  <a href="alerts.html" onclick="toggleMenu()">⚡ Alerts &amp; Sign-up</a>
+  <a href="weather-desk.html" onclick="toggleMenu()">📰 Weather News</a>
+  <a href="models.html" onclick="toggleMenu()">🛰️ Model Maps</a>
   <a href="space-weather.html" onclick="toggleMenu()">☀️ Space Weather</a>
   <a href="weather-school.html" onclick="toggleMenu()">🎓 Weather School</a>
   <a href="weather-watchers.html" onclick="toggleMenu()">🌩️ Weather Watchers</a>
-  <a href="index.html#connect" onclick="toggleMenu()">📧 Contact</a>
+  <a href="about.html" onclick="toggleMenu()">👤 About Dr. Nick</a>
+  <a href="/#connect" onclick="toggleMenu()">📧 Contact</a>
+  <a href="newsletter.html" onclick="toggleMenu()">💌 Weekly Newsletter</a>
 </div>
 
 <div class="page-hero">
@@ -472,7 +470,7 @@ a.sbtn{display:inline-flex;align-items:center;text-decoration:none}
         <a href="satellite.html">GOES-East satellite</a>
         <a href="space-weather.html">Space weather</a>
         <a href="models.html">Model Lab</a>
-        <a href="weather-desk.html">The Weather Desk</a>
+        <a href="weather-desk.html">Weather News</a>
         <a href="https://www.star.nesdis.noaa.gov/GOES/" target="_blank">NOAA GOES imagery</a>
       </div>
       <div class="footer-col">
@@ -480,7 +478,7 @@ a.sbtn{display:inline-flex;align-items:center;text-decoration:none}
         <a href="index.html">Home</a>
         <a href="index.html#radar">Live Radar</a>
         <a href="index.html#forecast">Today's Forecast</a>
-        <a href="forecast.html">Full Forecast Page</a>
+        <a href="forecast-center.html">All Forecasts</a>
         <a href="index.html#connect">Contact Dr. Nick</a>
         <a href="mailto:nickpalischphd@gmail.com">📧 nickpalischphd@gmail.com</a>
       </div>
@@ -578,7 +576,7 @@ const PIC = [
 ];
 
 // on the website people learn on their own, so these replace the classroom wording
-const TRY = ['On a sunny day, feel a sidewalk, then the grass beside it. Which one is sending up more warm air?', 'Look at today’s weather map in the evening news or on <a href="weather-desk.html">the Weather Desk</a>. Find the nearest high, low and front, then guess what our weather does next.', 'Fill a glass with ice water and wait. The drops on the outside came from the air. The glass cooled that air to its dew point.', 'Open <a href="radar.html">First Warn Radar</a> and play the loop. If there is a storm, work out which town it reaches next.', 'Pick your safe place at home, at work and at the place you visit most. Then sign up for <a href="email-alerts.html">First Warn email alerts</a> as one of your ways to get warnings.', 'Think of the low water crossings and roads near you that flood. Plan another way home for each one.', 'Pack a winter car kit: blanket, flashlight, phone charger, scraper, water, snacks, gloves, and sand or cat litter.', 'Write a one page weather plan: two ways to get warnings, your safe place, a meeting spot and who you will call.'];
+const TRY = ['On a sunny day, feel a sidewalk, then the grass beside it. Which one is sending up more warm air?', 'Look at today’s weather map in the evening news or on <a href="forecast-center.html#maps">the Forecast page</a>. Find the nearest high, low and front, then guess what our weather does next.', 'Fill a glass with ice water and wait. The drops on the outside came from the air. The glass cooled that air to its dew point.', 'Open <a href="radar.html">First Warn Radar</a> and play the loop. If there is a storm, work out which town it reaches next.', 'Pick your safe place at home, at work and at the place you visit most. Then sign up for <a href="email-alerts.html">First Warn email alerts</a> as one of your ways to get warnings.', 'Think of the low water crossings and roads near you that flood. Plan another way home for each one.', 'Pack a winter car kit: blanket, flashlight, phone charger, scraper, water, snacks, gloves, and sand or cat litter.', 'Write a one page weather plan: two ways to get warnings, your safe place, a meeting spot and who you will call.'];
 LESSONS[7].say = LESSONS[7].say.replace('finish yours tonight', 'finish yours today').replace(' Thank you for coming to First Warn Weather School.', ' Thank you for learning with me at First Warn Weather School.');
 const ALT = ['Picture: the sun heats the ground, warm air rises, it cools and forms a cloud, and wind moves in below.', 'Weather map: a high with fair weather to the west, a low with clouds and storms, a cold front with blue triangles and a warm front with red half circles.', 'Chart of how a summer dew point feels: 55 or lower is comfortable, 55 to 65 is getting sticky, 65 or higher is very humid.', 'Picture: the radar beam passes through a nearby storm but goes over the top of a storm far away. Colors run from green for lighter to purple for heavier.', 'Chart: a watch means be ready because storms could form. A warning means act now. Severe means wind of 58 miles per hour or hail of one inch.', 'Picture: 6 inches of moving water can knock you down, 12 inches can carry off a small car, and 18 to 24 inches can carry an SUV or truck.', 'Four columns of air: cold all the way down gives snow, a thin warm layer gives sleet, a deep warm layer over thin cold air gives freezing rain, and warm air to the ground gives rain. Blue is below freezing and orange is above freezing.', 'Bar chart of how often a forecast is right: 90 percent at 5 days, 80 percent at 7 days, 50 percent at 10 days.'];
 const $ = id => document.getElementById(id), KEY = 'fw-weather-school';
