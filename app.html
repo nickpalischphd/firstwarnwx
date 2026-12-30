@@ -348,7 +348,7 @@ async function loadForecast(){
   $('hl').innerHTML=hl.length?hl.map(([a,b])=>`<li><b>${esc(a)}</b>${esc(b)}</li>`).join('')
     :`<li>${esc(String(d.narrative||'No forecast posted yet. Check back each morning.').slice(0,260))}…</li>`;
   $('narr').textContent=d.narrative||'No forecast posted yet.';
-  const imgs=[[d.img_24,'24-Hour Forecast'],[d.img_10,'10-Day Forecast'],[d.img_extra1,'Forecast'],[d.img_extra2,'Forecast'],[d.img_extra3,'Forecast'],[d.img_extra4,'Forecast'],[d.img_extra5,'Forecast'],[d.img_extra6,'Forecast']].filter(x=>x[0]);
+  const imgs=[[d.img_24,'24-Hour Forecast'],[d.img_10,'10-Day Forecast'],[d.img_extra1,'Forecast'],[d.img_extra2,'Forecast'],[d.img_extra3,'Forecast'],[d.img_extra4,'Forecast'],[d.img_extra5,'Forecast'],[d.img_extra6,'Forecast'],[d.img_extra7,'Forecast'],[d.img_extra8,'Forecast'],[d.img_extra9,'Forecast'],[d.img_extra10,'Forecast'],[d.img_extra11,'Forecast'],[d.img_extra12,'Forecast']].filter(x=>x[0]);
   $('todayGfx').innerHTML=imgs.slice(0,1).map(x=>gfx(x[0],x[1],cb)).join('');
   $('allGfx').innerHTML=imgs.map(x=>gfx(x[0],x[1],cb)).join('');
   showLive(d.liveVideo);

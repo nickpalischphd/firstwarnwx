@@ -1100,7 +1100,7 @@ async function loadForecast(){
     const i4=d['Forecast-4']||d.img_extra1||null;
     const i5=d['Forecast-5']||d.img_extra2||null;
     const cb=d.updated?'?v='+new Date(d.updated).getTime():'?v='+Date.now();
-    const extras=[i4,i5,d.img_extra3,d.img_extra4,d.img_extra5,d.img_extra6].filter(Boolean);
+    const extras=[i4,i5,d.img_extra3,d.img_extra4,d.img_extra5,d.img_extra6,d.img_extra7,d.img_extra8,d.img_extra9,d.img_extra10,d.img_extra11,d.img_extra12].filter(Boolean);
     const pics=[...(i24?[[i24,'24-Hour Forecast']]:[]),...extras.map((src,n)=>[src,'Forecast Graphic '+(n+1)]),...(i10?[[i10,'10-Day Forecast']]:[])];
     fgShow(pics.map(([src,name])=>[src+cb,name]));
 

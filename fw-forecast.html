@@ -232,7 +232,13 @@ footer{border-top-color:var(--gold)}
         <div class="forecast-graphic" id="graphicExtra3" style="margin-bottom:1rem"></div>
         <div class="forecast-graphic" id="graphicExtra4" style="margin-bottom:1rem"></div>
         <div class="forecast-graphic" id="graphicExtra5" style="margin-bottom:1rem"></div>
-        <div class="forecast-graphic" id="graphicExtra6"></div>
+        <div class="forecast-graphic" id="graphicExtra6" style="margin-bottom:1rem"></div>
+        <div class="forecast-graphic" id="graphicExtra7" style="margin-bottom:1rem"></div>
+        <div class="forecast-graphic" id="graphicExtra8" style="margin-bottom:1rem"></div>
+        <div class="forecast-graphic" id="graphicExtra9" style="margin-bottom:1rem"></div>
+        <div class="forecast-graphic" id="graphicExtra10" style="margin-bottom:1rem"></div>
+        <div class="forecast-graphic" id="graphicExtra11" style="margin-bottom:1rem"></div>
+        <div class="forecast-graphic" id="graphicExtra12" style="margin-bottom:1rem"></div>
       </div>
 
       <!-- 10-DAY FORECAST GRAPHIC -->
@@ -396,10 +402,11 @@ async function loadForecast() {
   setGraphic('graphicExtra4', data.img_extra4);
   setGraphic('graphicExtra5', data.img_extra5);
   setGraphic('graphicExtra6', data.img_extra6);
+  for (let i = 7; i <= 12; i++) setGraphic('graphicExtra' + i, data['img_extra' + i]);
 
   // Show extra graphics section if either exists
   const extra = document.getElementById('extraGraphicsSection');
-  if (extra) extra.style.display = (data.img_extra1 || data.img_extra2 || data.img_extra3 || data.img_extra4 || data.img_extra5 || data.img_extra6) ? 'block' : 'none';
+  if (extra) extra.style.display = (data.img_extra1 || data.img_extra2 || data.img_extra3 || data.img_extra4 || data.img_extra5 || data.img_extra6 || data.img_extra7 || data.img_extra8 || data.img_extra9 || data.img_extra10 || data.img_extra11 || data.img_extra12) ? 'block' : 'none';
 
   // Severe weather
   const severeSection = document.getElementById('severeSection');
