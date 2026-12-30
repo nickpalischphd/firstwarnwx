@@ -171,6 +171,7 @@ const ZDR = [[-4, '#303030'], [-1, '#9a9a9a'], [0, '#e8e8e8'], [0.3, '#5a7fd0'],
 const KDP = [[-2, '#505050'], [-0.5, '#a0a0a0'], [0, '#d0c0d0'], [0.5, '#7ab8e0'], [1, '#30c8b0'], [2, '#28a838'], [3, '#e8e840'], [4, '#f09828'], [5.5, '#d82020'], [7, '#d050c8'], [10, '#ffffff']];
 const RAIN = [[0.01, '#9fd8f0'], [0.1, '#4a9fe0'], [0.25, '#2f60c8'], [0.5, '#40c050'], [1, '#0f7a28'], [1.5, '#f2e14a'], [2, '#f2a53a'], [3, '#e2401f'], [4, '#a01020'], [6, '#c040c0'], [10, '#f0d8ff']];
 const TOPS = [[5, '#8090a0'], [15, '#5090e0'], [25, '#40c0b0'], [30, '#30b040'], [35, '#e8e040'], [45, '#f09030'], [50, '#d82820'], [60, '#c040c0'], [70, '#ffffff']];
+const VIL = [[0.5, '#5a6f96'], [5, '#5aa8e8'], [10, '#2f62d0'], [15, '#38c060'], [25, '#0f7a2c'], [30, '#f5ee50'], [40, '#f2a332'], [50, '#ef3b26'], [60, '#8c0f1a'], [65, '#e070d0'], [80, '#ffffff']];
 const HC = {10: ['Birds or bugs', '#9c9c9c'], 20: ['Ground clutter', '#5a5a5a'], 30: ['Ice crystals', '#f5b5d0'], 40: ['Dry snow', '#7fd8f0'], 50: ['Wet snow', '#3f7fd8'], 60: ['Rain', '#6fe06f'], 70: ['Heavy rain', '#148a28'], 80: ['Big drops', '#d8c060'], 90: ['Graupel', '#f08030'], 100: ['Hail with rain', '#e02020'], 110: ['Large hail', '#a01030'], 120: ['Giant hail', '#f0f050'], 140: ['Unknown', '#7030a0'], 150: ['Range folded', '#5a2a7a']};
 
 /* six low tilts, with the older product names as a second choice */
@@ -187,6 +188,7 @@ const PRODUCTS = {
   hhc:  {name: 'Hybrid Precipitation Type', short: 'Precipitation Type', group: 'Hydrometeor Classification', codes: [['HHC']], cat: HC, unit: '', help: 'Best guess at precipitation type closest to the ground.'},
   daa:  {name: '1-Hour Rainfall', short: '1-Hour Rainfall', group: 'Precipitation', codes: [['DAA']], stops: RAIN, unit: 'in', k: 0.01, dec: 2, ticks: [0.5, 2, 4, 6, 8], help: 'Radar estimate for the last hour.'},
   dta:  {name: 'Storm Total Rainfall', short: 'Storm Total Rainfall', group: 'Precipitation', codes: [['DTA']], stops: RAIN, unit: 'in', k: 0.01, dec: 2, ticks: [0.5, 2, 4, 6, 8], help: 'Radar estimate since the rain began.'},
+  vil:  {name: 'Vertically Integrated Liquid (VIL)', short: 'VIL', group: 'Derived Products', codes: [['DVL']], stops: VIL, unit: 'kg/m²', dec: 0, ticks: [10, 20, 30, 40, 50, 60, 70], help: 'How much water and ice is stacked up in a storm. High numbers can mean large hail.'},
   eet:  {name: 'Echo Tops', short: 'Echo Tops', group: 'Derived Products', codes: [['EET']], stops: TOPS, unit: 'kft', dec: 0, ticks: [10, 20, 30, 40, 50, 60], help: 'How tall the storms are, in thousands of feet.'}
 };
 
@@ -233,6 +235,7 @@ function bunzip(src, pos) {
 
 /* ---------- NEXRAD Level III file -> a grid of raw levels, 720 half-degree spokes ---------- */
 const GATE = {94: 1, 99: 0.25, 134: 1, 135: 1};       // km between gates; everything else used here is 0.25
+const half = v => { const e = v >> 10 & 31, f = v & 1023; return (v >> 15 ? -1 : 1) * (e ? Math.pow(2, e - 16) * (1 + f / 1024) : f / 512); };   // the radar's own 16-bit number format
 function decode(ab) {
   const b = new Uint8Array(ab), dv = new DataView(ab); let o = -1;
   for (let i = 0; i < 90 && i + 120 < b.length; i++) { const c = dv.getInt16(i); if (c > 15 && c < 300 && dv.getInt16(i + 18) === -1 && Math.abs(dv.getInt32(i + 20)) < 90000 && Math.abs(dv.getInt32(i + 24)) <= 180000) { o = i; break; } }
@@ -241,6 +244,7 @@ function decode(ab) {
   const code = dv.getInt16(o), r = {code, lat: dv.getInt32(o + 20) / 1000, lon: dv.getInt32(o + 24) / 1000, vcp: hw(18), elev: hw(30) / 10, gate: GATE[code] || 0.25};
   r.time = ((dv.getUint16(o + 40) - 1) * 86400 + dv.getInt32(o + 42)) * 1000;
   if ([94, 99, 153, 154, 155].includes(code)) { r.min = hw(31) / 10; r.inc = hw(32) / 10; }
+  else if (code === 134) { const n = [31, 32, 33, 34, 35].map(q => hw(q) & 65535); r.vil = [half(n[0]), half(n[1]), n[2], half(n[3]), half(n[4])]; }   // part straight line, part log scale
   else if ([159, 161, 163, 170, 172].includes(code)) { r.scale = f32(31); r.offset = f32(33); }
   const so = dv.getInt32(o + 108) * 2 + o; let s = b.subarray(so); if (s[0] === 0x42 && s[1] === 0x5a) s = bunzip(b, so);
   const d = new DataView(s.buffer, s.byteOffset, s.byteLength); let p = 16;            // block header 10, layer header 6
@@ -255,6 +259,7 @@ function decode(ab) {
 }
 function valueOf(r, v, prod) { // raw level -> display value (null = nothing there)
   if (prod.cat) return prod.cat[v] ? v : null;
+  if (r.vil) { const [ls, lo, at, gs, go] = r.vil; if (v < 2 || v > 254) return null; return v < at ? (v - lo) / ls : Math.exp((v - go) / gs); }
   if (r.code === 135) { const q = v & 127; return q < 2 ? null : q - 2; }
   if (r.scale !== undefined) { if (v < (r.code >= 170 ? 1 : 2)) return null; return (v - r.offset) / r.scale * (prod.k || 1); }
   if (v < 2) return null; return (r.min + (v - 2) * r.inc) * (prod.k || 1);
@@ -392,7 +397,7 @@ function legend() {
 }
 function ui() {
   const p = PRODUCTS[S.product]; $('rsite').value = S.site; $('rname').textContent = p.short; $('rwhere').textContent = S.site + ' · ' + siteOf(S.site)[1] + (p.codes.length > 1 ? ' · ' + T[S.tilt] : ''); $('rhelp').textContent = p.help;
-  document.querySelectorAll('#rprods button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === S.product)); document.querySelectorAll('#rtilts button').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.t === S.tilt); b.disabled = +b.dataset.t >= p.codes.length; });
+  document.querySelectorAll('#rprods button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === S.product)); document.querySelectorAll('#rfast button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === S.product)); document.querySelectorAll('#rtilts button').forEach(b => { b.setAttribute('aria-pressed', +b.dataset.t === S.tilt); b.disabled = +b.dataset.t >= p.codes.length; });
   document.querySelectorAll('#rquick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.site)); $('rmotion').hidden = !p.srv; $('rdirv').textContent = S.dir + '°'; $('rspdv').textContent = S.spd + ' mph'; legend();
 }
 $('rsite').innerHTML = SITES.slice().sort((a, b) => a[1].slice(-2).localeCompare(b[1].slice(-2)) || a[1].localeCompare(b[1])).map(s => `<option value="${s[0]}">${s[1]} (${s[0]})</option>`).join('');
@@ -413,6 +418,8 @@ $('rsite').onchange = e => go(e.target.value); $('rquick').onclick = e => { cons
 $('rtilts').onclick = e => { const b = e.target.closest('button'); if (b) { S.tilt = +b.dataset.t; load(); } };
 const panel = on => { $('radarApp').classList.toggle('open', on); $('rmenu').setAttribute('aria-expanded', on); };
 $('rprods').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.product = b.dataset.p; load(); if (innerWidth < 900 && S.product !== 'srv') panel(false); };
+$('rfast').innerHTML = [['ref', 'Rain'], ['vel', 'Velocity'], ['srv', 'Rotation'], ['vil', 'VIL']].map(q => `<button type="button" data-p="${q[0]}" title="${PRODUCTS[q[0]].name}">${q[1]}</button>`).join('');
+$('rfast').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.p !== S.product) { S.product = b.dataset.p; load(); } };
 $('rmenu').onclick = () => panel(!$('radarApp').classList.contains('open')); $('rclose').onclick = () => panel(false);
 $('rplay').onclick = () => play(!S.play); $('rback').onclick = () => { play(false); step(-1); }; $('rfwd').onclick = () => { play(false); step(1); }; $('rscrub').oninput = e => { play(false); reading(); S.at = +e.target.value; clock(); radar.draw(); };
 $('ropac').value = S.opacity * 100; $('ropac').oninput = e => { S.opacity = e.target.value / 100; radar.draw(); keep(); };
@@ -478,5 +485,5 @@ setInterval(() => { if (!document.hidden) load(true); }, 60000); setInterval(() 
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(true); warnings(); } });
 document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || $('rmap').contains(e.target)) return; if (e.key === 'ArrowLeft') { play(false); step(-1); } if (e.key === 'ArrowRight') { play(false); step(1); } });
 new ResizeObserver(() => map.invalidateSize({pan: false})).observe($('rmap'));
-window.FWRADAR = {S, map, picture};
+window.FWRADAR = {S, map, picture, decode, valueOf, PRODUCTS};
 })();
