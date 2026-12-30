@@ -24,7 +24,7 @@ const FW_SPONSORS = [
 const FW_ADSENSE_ID = '';
 
 /* Pages that never show Google ads: people use these during dangerous weather. */
-const FW_NO_ADS = ['/alerts.html', '/fw-alerts.html', '/radar.html', '/satellite.html', '/email-alerts.html', '/storm-report.html', '/app.html', '/advertise.html', '/privacy.html', '/approve-report.html', '/forecast-manager.html', '/offline.html', '/survey.html'];
+const FW_NO_ADS = ['/alerts.html', '/fw-alerts.html', '/radar.html', '/satellite.html', '/email-alerts.html', '/newsletter.html', '/storm-report.html', '/app.html', '/advertise.html', '/privacy.html', '/approve-report.html', '/forecast-manager.html', '/offline.html', '/survey.html'];
 
 /* ---------- nothing below needs changing ---------- */
 (function () {

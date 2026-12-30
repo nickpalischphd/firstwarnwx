@@ -947,6 +947,7 @@ fetch(u).then(function(r){return r.json()}).then(function(d){if(!Array.isArray(d
         <a href="forecast-center.html">Forecast Center</a>
         <a href="forecast.html">Full Forecast Page</a>
         <a href="email-alerts.html">Email Weather Alerts</a>
+        <a href="newsletter.html">Weekly Newsletter</a>
         <a href="about.html">About Dr. Nick</a>
         <a href="advertise.html">Advertise / Sponsor</a>
         <a href="privacy.html">Privacy Policy</a>
@@ -1319,6 +1320,7 @@ function fgClose(){const box=document.getElementById('fgBox');box.classList.remo
   let x0=null;box.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});box.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)fgOpen(fgI+(dx<0?1:-1));x0=null;});})();
 </script>
 <script src="/sponsors.js" defer></script>
+<script src="/fw-signup.js" defer></script>
 </body>
 </html>
 

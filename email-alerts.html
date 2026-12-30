@@ -175,7 +175,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
       <button type="submit" class="chip" id="go" style="background:var(--gold);color:#062a5c;min-height:48px;padding:.5rem 1.4rem">Sign me up</button></div>
     <div class="row" id="myrow" hidden style="margin-top:.6rem"><button type="button" class="chip" id="save" style="background:var(--gold);color:#062a5c;min-height:48px;padding:.5rem 1.4rem">Save my changes</button><button type="button" class="chip" id="tst" style="min-height:48px">Send me a test alert</button><button type="button" class="chip" id="uns" style="min-height:48px">Unsubscribe</button></div>
     <p id="msg" role="status" style="margin-top:.6rem;font-weight:700"></p>
-    <p class="note">We send a confirmation email first, and nothing else until you tap its link. Every alert email has a one-tap unsubscribe link. Your email is used only for First Warn weather alerts. To see or change your counties and alerts, tap “Change my counties and alerts” at the bottom of any alert email, or sign up again with the same email.</p>
+    <p class="note">We send a confirmation email first, and nothing else until you tap its link. Every alert email has a one-tap unsubscribe link. Your email is used only for First Warn weather alerts. To see or change your counties and alerts, tap “Change my counties and alerts” at the bottom of any alert email, or sign up again with the same email. Want the weekly forecast too? <a href="/newsletter.html">Get the newsletter</a>.</p>
   </div>
 </form>
 </div></main>
@@ -272,6 +272,7 @@ const call = async (act, b) => { const r = await fetch(API + '/email/' + act, {m
 const run = async (btn, f) => { btn.disabled = true; try { await f(); } catch (x) { say('⚠️ ' + (x instanceof TypeError ? 'Could not reach the alert service. Please try again in a minute.' : x.message)); } btn.disabled = false; };
 let mine = '';
 function showMine(t, d) {
+  try { localStorage.setItem('fw-signup-done', '1'); } catch (e) {}
   mine = t; pick.clear(); d.counties.forEach(f => NAME[f] && pick.add(f)); types.clear(); d.types.forEach(c => types.add(c));
   document.querySelectorAll('[data-t]').forEach(b => { b.checked = types.has(b.dataset.t); }); counties();
   $('h3').textContent = 'Your alerts are on'; $('newrow').hidden = true; $('newrow').style.display = 'none'; $('myrow').hidden = false; $('myrow').style.display = '';
