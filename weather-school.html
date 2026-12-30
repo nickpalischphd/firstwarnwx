@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Google Analytics (visit counts only: no ad features; web addresses sent without their ?… part) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-WPRQY4TVQ0"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-WPRQY4TVQ0',{allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname,page_referrer:document.referrer?document.referrer.split(/[?#]/)[0]:''});</script>
+<title>Weather School — First Warn Weather</title>
+  <meta name="description" content="Free online weather school for adults with Meteorologist Dr. Nick Palisch. Eight short lessons with quizzes on radar, storms, floods, winter weather and forecasts, plus a certificate.">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#cc1a1a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FirstWarnWX">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Barlow:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+:root{
+  --red:#cc1a1a;--red-dark:#9e0e0e;--red-bright:#e82222;
+  --blue:#1a2a8f;--blue-mid:#1e3aab;--blue-light:#2a4fd4;
+  --gold:#f0b020;--gold-light:#f5c840;--silver:#c8d4e8;
+  --dark:#080c18;--dark-mid:#0e1428;--dark-blue:#0a1030;
+  --text:#e8eaf0;--text-mid:#a8b4cc;--border:rgba(255,255,255,0.12);
+  --shadow:0 4px 32px rgba(0,0,0,0.5);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Barlow',sans-serif;background:var(--dark);color:var(--text);overflow-x:hidden}
+a{color:var(--gold);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(8,12,24,0.97);backdrop-filter:blur(12px);border-bottom:2px solid var(--red);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{display:flex;align-items:center;gap:0.8rem;text-decoration:none}
+.nav-brand img{height:40px;object-fit:contain}
+.nav-brand-text{font-family:'Oswald',sans-serif;font-size:1.1rem;font-weight:700;color:#fff;letter-spacing:0.05em;line-height:1.2}
+.nav-brand-text span{color:var(--gold);display:block;font-size:0.6rem;font-weight:600;letter-spacing:0.2em;text-transform:uppercase}
+.nav-links{display:flex;gap:1.5rem;list-style:none;align-items:center}
+.nav-links a{font-family:'Barlow',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-mid);text-decoration:none;transition:color 0.2s}
+.nav-links a:hover,.nav-links a.active{color:var(--gold)}
+.nav-alert-btn{background:var(--red);color:#fff!important;padding:0.35rem 1rem;border-radius:2px;animation:navpulse 2s infinite}
+@keyframes navpulse{0%,100%{opacity:1}50%{opacity:0.8}}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;z-index:201}
+.hamburger span{display:block;width:24px;height:2px;background:white}
+.mobile-menu{display:none;position:fixed;top:64px;left:0;right:0;background:rgba(8,12,24,0.99);padding:1.5rem 2rem;z-index:199;border-bottom:1px solid var(--border)}
+.mobile-menu a{display:block;font-family:'Barlow',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-mid);text-decoration:none;padding:0.8rem 0;border-bottom:1px solid var(--border)}
+.mobile-menu a:hover{color:var(--gold)}
+
+/* STRIPE */
+.stripe{height:4px;background:linear-gradient(90deg,var(--red-dark),var(--red),var(--gold),var(--red),var(--blue),var(--red))}
+
+/* CONTAINERS */
+.container{max-width:1100px;margin:0 auto;padding:0 1.5rem}
+.sec-label{font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);margin-bottom:0.8rem;display:flex;align-items:center;gap:0.6rem}
+.sec-label::before{content:'';display:block;width:28px;height:2px;background:var(--red)}
+.sec-title{font-family:'Oswald',sans-serif;font-size:clamp(2rem,4vw,3rem);font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#fff;margin-bottom:1rem;line-height:1.1}
+.sec-title span{color:var(--gold)}
+.sec-title em{color:var(--red);font-style:normal}
+.sec-body{font-size:0.95rem;line-height:1.85;color:var(--text-mid);font-weight:300}
+.btn-red{background:var(--red);color:#fff;font-family:'Barlow Condensed',sans-serif;font-size:0.88rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;padding:0.9rem 2rem;border:none;border-radius:2px;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.2s;box-shadow:0 4px 20px rgba(204,26,26,0.4)}
+.btn-red:hover{background:var(--red-bright);transform:translateY(-2px);text-decoration:none}
+.btn-outline{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,0.35);font-family:'Barlow Condensed',sans-serif;font-size:0.88rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;padding:0.9rem 2rem;border-radius:2px;cursor:pointer;text-decoration:none;display:inline-block;transition:all 0.2s}
+.btn-outline:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px);text-decoration:none}
+
+/* PAGE HERO */
+.page-hero{margin-top:64px;background:linear-gradient(135deg,#040810 0%,#0a1428 50%,#0e0a1e 100%);border-bottom:2px solid var(--red);padding:3.5rem 2rem;position:relative;overflow:hidden}
+.page-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='rgba(204,26,26,0.04)' stroke-width='1'%3E%3Crect x='0' y='0' width='80' height='80'/%3E%3C/g%3E%3C/svg%3E");background-size:80px}
+.page-hero-inner{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap}
+.page-hero-text .eyebrow{font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:0.8rem;display:flex;align-items:center;gap:0.6rem}
+.page-hero-text .eyebrow::before{content:'';display:block;width:28px;height:2px;background:var(--red)}
+.page-hero-text h1{font-family:'Oswald',sans-serif;font-size:clamp(2.5rem,6vw,4.5rem);font-weight:700;text-transform:uppercase;letter-spacing:0.02em;color:#fff;line-height:0.95;margin-bottom:0.8rem}
+.page-hero-text h1 span{color:var(--gold)}
+.page-hero-text h1 em{color:var(--red);font-style:normal}
+.page-hero-text p{font-size:1rem;color:var(--text-mid);line-height:1.7;max-width:560px;font-weight:300}
+.hero-stats{display:flex;gap:1.5rem;flex-wrap:wrap}
+.hero-stat{background:rgba(255,255,255,0.05);border:1px solid var(--border);border-top:3px solid var(--red);border-radius:4px;padding:1rem 1.5rem;text-align:center;min-width:100px}
+.hero-stat-val{font-family:'Oswald',sans-serif;font-size:2.2rem;font-weight:700;color:var(--gold);line-height:1}
+.hero-stat-lbl{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-mid);margin-top:0.3rem}
+
+/* WATCHER GRID */
+.watchers-section{padding:3.5rem 2rem;background:var(--dark)}
+.watcher-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.8rem;margin-top:2rem}
+
+/* WATCHER CARD */
+.watcher-card{background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;overflow:hidden;transition:all 0.25s;position:relative}
+.watcher-card:hover{border-color:rgba(240,176,32,0.35);transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,0.4)}
+.watcher-card-photo{width:100%;height:220px;object-fit:cover;object-position:top;display:block;background:linear-gradient(180deg,#1a2a3a,#0d1520)}
+.watcher-card-photo-placeholder{width:100%;height:220px;background:linear-gradient(135deg,#0e1428,#1a2a4a);display:flex;align-items:center;justify-content:center;font-size:4.5rem}
+.watcher-card-body{padding:1.4rem}
+.watcher-badge-row{display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.8rem}
+.watcher-badge{font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;padding:0.2rem 0.6rem;border-radius:2px}
+.badge-skywarn{background:rgba(26,95,204,0.25);border:1px solid rgba(26,95,204,0.5);color:#6aabff}
+.badge-spotter{background:rgba(204,26,26,0.2);border:1px solid rgba(204,26,26,0.45);color:#ff8a8a}
+.badge-ham{background:rgba(120,60,180,0.25);border:1px solid rgba(120,60,180,0.5);color:#b080ff}
+.badge-ems{background:rgba(240,176,32,0.15);border:1px solid rgba(240,176,32,0.35);color:#f0b020}
+.badge-lead{background:rgba(204,26,26,0.35);border:1px solid var(--red);color:#fff}
+.badge-fire{background:rgba(220,80,20,0.25);border:1px solid rgba(220,80,20,0.5);color:#ff7040}
+.badge-police{background:rgba(20,60,180,0.25);border:1px solid rgba(20,60,180,0.5);color:#6090ff}
+.badge-emgmt{background:rgba(120,60,180,0.25);border:1px solid rgba(120,60,180,0.5);color:#b080ff}
+.badge-met{background:rgba(0,160,180,0.25);border:1px solid rgba(0,160,180,0.5);color:#40d0e8}
+.badge-comms{background:rgba(20,140,80,0.25);border:1px solid rgba(20,140,80,0.5);color:#40d090}
+.badge-pilot{background:rgba(80,80,80,0.3);border:1px solid rgba(80,80,80,0.5);color:#c0c8d8}
+.badge-backyard{background:rgba(40,120,40,0.25);border:1px solid rgba(40,120,40,0.5);color:#80c860}
+.watcher-name{font-family:'Oswald',sans-serif;font-size:1.3rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#fff;margin-bottom:0.15rem}
+.watcher-location{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:0.9rem;display:flex;align-items:center;gap:0.4rem}
+.watcher-bio{font-size:0.86rem;color:var(--text-mid);line-height:1.7;font-weight:300;margin-bottom:1rem}
+.watcher-specialties{display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:1rem}
+.specialty-tag{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--text-mid);padding:0.2rem 0.6rem;border-radius:2px}
+.watcher-since{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:rgba(255,255,255,0.25);border-top:1px solid var(--border);padding-top:0.8rem;margin-top:0.2rem}
+
+/* LEAD WATCHER CARD — featured/large */
+.watcher-card.featured{grid-column:1/-1;display:grid;grid-template-columns:280px 1fr;border-top:3px solid var(--red)}
+.watcher-card.featured .watcher-card-photo{width:280px;height:100%;min-height:280px;object-position:top center}
+.watcher-card.featured .watcher-card-photo-placeholder{width:280px;height:100%;min-height:280px}
+.watcher-card.featured .watcher-card-body{padding:2rem}
+.watcher-card.featured .watcher-name{font-size:1.8rem}
+@media(max-width:600px){.watcher-card.featured{grid-template-columns:1fr}.watcher-card.featured .watcher-card-photo,.watcher-card.featured .watcher-card-photo-placeholder{width:100%;height:220px}}
+
+/* NO WATCHERS YET */
+.no-watchers{background:rgba(255,255,255,0.03);border:1px dashed var(--border);border-radius:6px;padding:3rem;text-align:center;margin-top:2rem}
+.no-watchers .nw-icon{font-size:3.5rem;margin-bottom:1rem;display:block;opacity:0.5}
+.no-watchers p{font-size:0.9rem;color:var(--text-mid);line-height:1.8}
+
+/* STORM REPORT SECTION */
+.report-section{padding:3.5rem 2rem;background:var(--dark-mid)}
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;margin-top:2rem}
+.report-form-wrap{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:6px;padding:2rem}
+.report-form-wrap h3{font-family:'Oswald',sans-serif;font-size:1.2rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#fff;margin-bottom:1.2rem;display:flex;align-items:center;gap:0.6rem}
+.fg{margin-bottom:1rem}
+.fg label{font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--text-mid);display:block;margin-bottom:0.4rem}
+.fg input,.fg select,.fg textarea{width:100%;padding:0.75rem 1rem;background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:2px;color:var(--text);font-family:'Barlow',sans-serif;font-size:0.9rem;outline:none;transition:border-color 0.2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--gold)}
+.fg textarea{min-height:90px;resize:vertical}
+.fg input::placeholder,.fg textarea::placeholder{color:rgba(255,255,255,0.2)}
+.fg select option{background:var(--dark)}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.success-msg{background:rgba(45,138,78,0.15);border:1px solid rgba(45,138,78,0.35);color:#5ee080;padding:0.8rem 1rem;border-radius:2px;font-size:0.82rem;font-weight:600;margin-bottom:1rem;display:none}
+.report-tips h3{font-family:'Oswald',sans-serif;font-size:1.1rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#fff;margin-bottom:1rem}
+.tip-item{display:flex;gap:0.8rem;padding:0.9rem 0;border-bottom:1px solid var(--border)}
+.tip-item:last-child{border-bottom:none}
+.tip-icon{font-size:1.4rem;flex-shrink:0;margin-top:0.1rem}
+.tip-text strong{font-size:0.88rem;color:#fff;display:block;margin-bottom:0.2rem}
+.tip-text span{font-size:0.8rem;color:var(--text-mid)}
+
+/* APPLY SECTION */
+.apply-section{padding:3.5rem 2rem;background:var(--dark);scroll-margin-top:80px}
+.apply-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;margin-top:2rem}
+.apply-info{display:flex;flex-direction:column;gap:1.2rem}
+.apply-card{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-left:3px solid var(--red);border-radius:0 4px 4px 0;padding:1.2rem 1.4rem}
+.apply-card h4{font-family:'Barlow Condensed',sans-serif;font-size:0.8rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:0.4rem}
+.apply-card p{font-size:0.82rem;color:var(--text-mid);line-height:1.65}
+.apply-form-wrap{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:6px;padding:2rem}
+.apply-form-wrap h3{font-family:'Oswald',sans-serif;font-size:1.2rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#fff;margin-bottom:1.2rem;display:flex;align-items:center;gap:0.6rem}
+.checkbox-group{display:flex;flex-direction:column;gap:0.6rem}
+.checkbox-item{display:flex;align-items:center;gap:0.6rem;font-size:0.85rem;color:var(--text-mid);cursor:pointer}
+.checkbox-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--red);cursor:pointer}
+
+/* LIVE FEED */
+.feed-section{padding:3rem 2rem;background:var(--dark-mid)}
+.feed-item{display:flex;align-items:flex-start;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--border)}
+.feed-item:last-child{border-bottom:none}
+.feed-icon{font-size:1.6rem;flex-shrink:0;margin-top:0.1rem}
+.feed-body strong{font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#fff;display:block}
+.feed-body span{font-size:0.78rem;color:var(--text-mid)}
+.feed-time{font-size:0.65rem;color:rgba(255,255,255,0.28);flex-shrink:0;white-space:nowrap;margin-top:0.2rem}
+
+/* FOOTER */
+footer{background:var(--dark-blue);border-top:3px solid var(--red);padding:2.5rem 2rem 1.5rem}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:3rem;margin-bottom:2rem}
+.footer-brand img{height:50px;margin-bottom:1rem;object-fit:contain}
+.footer-brand p{font-size:0.82rem;color:var(--text-mid);line-height:1.7;max-width:320px}
+.footer-col h4{font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem}
+.footer-col a{display:block;font-size:0.82rem;color:var(--text-mid);text-decoration:none;margin-bottom:0.5rem;transition:color 0.2s}
+.footer-col a:hover{color:#fff}
+.footer-bottom{border-top:1px solid var(--border);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.footer-bottom p{font-size:0.72rem;color:rgba(255,255,255,0.3)}
+.footer-tagline{font-family:'Barlow Condensed',sans-serif;font-size:0.75rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--red)}
+
+/* FADE UP */
+.fade-up{opacity:0;transform:translateY(24px);transition:opacity 0.7s ease,transform 0.7s ease}
+.fade-up.visible{opacity:1;transform:none}
+
+@media(max-width:900px){.report-grid,.apply-grid{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .nav-links{display:none}.hamburger{display:flex}
+  .footer-grid{grid-template-columns:1fr}
+  .hero-stats{justify-content:center}
+  .fg-row{grid-template-columns:1fr}
+}
+
+
+/* ===== Weather Desk ===== */
+.desk{max-width:1100px;margin:0 auto;padding:2.2rem 1.5rem 3rem}
+.desk-sec{margin-bottom:2.6rem;scroll-margin-top:84px}
+.desk-sec h2{font-size:clamp(1.5rem,3vw,2.1rem);color:#fff;margin:0 0 .3rem;text-transform:uppercase}
+.desk-sec h2 span{color:var(--gold)}
+.ntabs{display:flex;gap:.5rem;margin:.6rem 0 1rem;flex-wrap:wrap}
+.ntabs button{font:inherit;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.04em;padding:.55rem 1.3rem;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}
+.ntabs button[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:#0b2547}
+a.row.news{text-decoration:none;color:inherit}a.row.news:hover h4{text-decoration:underline}
+.desk-sub{color:var(--silver);margin:0 0 1.1rem;font-size:.98rem}
+.lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.1rem}
+.story{background:#fff;color:#0b2547;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(4,20,50,.35);display:flex;flex-direction:column}
+.story img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#dfe9f5}
+.story .in{padding:1rem 1.1rem 1.2rem;display:flex;flex-direction:column;gap:.45rem;border-top:5px solid var(--gold)}
+.story h3{font-family:'Archivo',sans-serif;font-style:italic;font-weight:900;font-size:1.3rem;line-height:1.15;margin:0}
+.story p{margin:0;line-height:1.55;color:#2a3d5c}
+.story .meta{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-size:.8rem;font-weight:700;color:#4b6283;text-transform:uppercase;letter-spacing:.06em}
+.tag{display:inline-block;padding:.18rem .6rem;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:#1565c8;color:#fff}
+.tag.severe{background:#d62828}.tag.winter{background:#4aa3f0;color:#062a5c}.tag.records{background:#7a3fd0}.tag.safety{background:#23963a}.tag.community{background:#f39a1e;color:#0b2547}
+.story.big{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
+.story.big img{flex:1 1 420px;width:auto;min-height:240px;aspect-ratio:auto}
+.story.big .in{flex:1 1 320px;border-top:0;border-left:6px solid var(--gold);justify-content:center}
+.story.big h3{font-size:1.8rem}
+.list{display:flex;flex-direction:column;gap:.6rem}
+.row{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-left:5px solid var(--gold);border-radius:10px;padding:.8rem 1rem;display:flex;gap:.9rem;align-items:flex-start}
+.row .ico{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:1.2rem;background:rgba(255,255,255,.12)}
+.row h4{margin:0 0 .15rem;color:#fff;font-size:1.02rem;font-weight:800}
+.row p{margin:0;color:var(--silver);font-size:.92rem;line-height:1.5}
+.row .when{color:var(--gold);font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.row.warn{border-left-color:#d62828}.row.adv{border-left-color:#f5c518}.row.watch{border-left-color:#ef8a10}
+.empty{color:var(--silver);font-style:italic;padding:.6rem 0}
+.jump{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.4rem}
+.jump a{background:rgba(255,255,255,.14);color:#fff;padding:.5rem .9rem;border-radius:999px;font-weight:700;font-size:.85rem}
+.jump a:hover{background:var(--gold);color:#0b2547;text-decoration:none}
+.desk-note{font-size:.8rem;color:var(--silver);margin-top:.7rem}
+  </style>
+<style>/* ===== First Warn Weather 2026 brand theme (navy, sky blue, orange) ===== */
+:root{--red:#e66a10;--red-dark:#b8520a;--red-bright:#f39a1e;--blue:#0b2f66;--blue-mid:#1565c8;--blue-light:#2a86e0;--blue-sky:#4aa3f0;--gold:#f39a1e;--gold-light:#ffb84d;--silver:#d6e4f5;--dark:#062a5c;--dark-mid:#0a3a78;--dark-blue:#041f47;--text:#f2f6fc;--text-mid:#c9d9ef;--border:rgba(255,255,255,0.18);--alert:#d62828;--alert-dark:#a51d1d}
+body{background:var(--dark)}
+.hero h1,.sec-title,h1,h2{font-family:'Archivo','Oswald',sans-serif;font-style:italic;font-weight:900;letter-spacing:0}
+nav{background:#ffffff;border-bottom:4px solid var(--gold);box-shadow:0 6px 20px rgba(4,30,80,.28)}
+.nav-brand img{height:40px;width:auto}
+.nav-brand-text{display:none}
+.nav-links a{color:#0b2f66}
+.nav-links a:hover{color:#c4560a}
+.nav-alert-btn{background:var(--alert)!important;color:#fff!important}
+.hamburger span{background:#0b2f66}
+.mobile-menu{background:rgba(6,42,92,.99)}
+.mobile-menu a:hover{color:var(--gold)}
+#alertsBanner{background:linear-gradient(90deg,var(--alert-dark),var(--alert),var(--alert-dark))}
+#nwsAlertsFeed{border-bottom-color:var(--alert)}
+.alerts-feed-title{color:#ff8a8a}.alerts-feed-title::before{background:var(--alert)}
+.alert-item{background:rgba(214,40,40,.16);border-color:rgba(214,40,40,.4);border-left-color:var(--alert)}
+.hero-bg{background:linear-gradient(115deg,transparent 0 56%,rgba(255,255,255,.10) 56% 63%,transparent 63% 71%,rgba(255,255,255,.07) 71% 75%,transparent 75%),linear-gradient(115deg,transparent 0 78%,rgba(243,154,30,.9) 78% 78.6%,transparent 78.6%),linear-gradient(170deg,#0a3a80 0%,#1565c8 42%,#3f95e6 78%,#8cc2f2 100%)!important;filter:none!important}
+.hero-overlay{background:linear-gradient(180deg,rgba(6,42,92,0) 0%,rgba(6,42,92,0) 62%,rgba(6,42,92,.8) 92%,var(--dark) 100%)}
+.hero h1{text-shadow:0 6px 24px rgba(4,30,80,.45)}
+.hero h1 span{color:var(--gold)}
+.hero h1 em{color:#bfe0ff}
+.hero-eyebrow{color:#ffffff}.hero-eyebrow::before,.hero-eyebrow::after{background:var(--gold)}
+.hero-tagline{color:#ffffff}.hero-tagline span{color:var(--gold)}
+.hero-desc{color:rgba(255,255,255,.92)}
+.btn-red{background:var(--gold);color:#0b2547}
+.btn-red:hover{background:var(--gold-light)}
+.btn-outline-w{border-color:rgba(255,255,255,.7)}
+.ticker{background:linear-gradient(90deg,#0b4a8f,#1565c8)}
+.ticker::before{background:var(--gold);color:#0b2547}
+.stripe{background:linear-gradient(90deg,#0b2f66,#1565c8,#f39a1e,#1565c8,#0b2f66)}
+.sec-label::before{background:var(--gold)}
+.sec-title em,.window-content h2 em{color:#9fd0ff}
+.about-photo-wrap::after{border-color:var(--gold)}
+.county-box{border-top-color:var(--gold)}
+.forecast-narrative{border-left-color:var(--gold)}
+footer{border-top-color:var(--gold)}
+.footer-tagline{color:var(--gold)}
+.shop-inner{background:linear-gradient(135deg,#0b4a8f,#1565c8);border-color:rgba(159,208,255,.4)}
+.page-hero{background:linear-gradient(115deg,transparent 0 60%,rgba(255,255,255,.08) 60% 67%,transparent 67%),linear-gradient(160deg,#0a3a80 0%,#1565c8 60%,#2f86e0 100%)!important;border-bottom-color:var(--gold)!important}
+.hero-stat{background:rgba(255,255,255,.1);border-top-color:var(--gold)}
+.nick-section{background:linear-gradient(135deg,rgba(21,101,200,.35),rgba(4,31,71,.85));border-color:rgba(159,208,255,.3)}
+.nav-links{gap:1.1rem}
+.nav-brand img{height:36px}
+
+</style>
+<style>
+.lab{max-width:1280px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.lab button{font:inherit;cursor:pointer}
+.lab button:focus-visible,.lab select:focus-visible,.lab input:focus-visible{outline:3px solid #9fd0ff;outline-offset:2px}
+.models{display:flex;gap:.5rem;margin-bottom:.8rem}
+.models button{flex:1;max-width:260px;font-family:'Archivo',sans-serif;font-weight:900;font-style:italic;font-size:1.25rem;padding:.6rem 1rem;border-radius:10px;border:2px solid rgba(159,208,255,.35);background:rgba(10,58,128,.35);color:#fff;text-align:left}
+.models button small{display:block;font-size:.75rem;font-weight:700;font-style:normal;color:#9fd0ff;letter-spacing:.02em}
+.models button[aria-selected="true"]{background:linear-gradient(135deg,#1565c8,#0b4a8f);border-color:var(--gold);box-shadow:inset 0 -4px 0 var(--gold)}
+.runbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem 1rem;background:rgba(10,58,128,.3);border:1px solid rgba(159,208,255,.25);border-radius:10px;padding:.7rem 1rem;margin-bottom:.8rem;align-items:center}
+.runbar .k{display:block;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9fd0ff}
+.runbar .v{font-family:'Archivo',sans-serif;font-weight:800;font-size:1rem}
+.runbar .latest{display:inline-block;margin-left:.4rem;font-size:.68rem;font-weight:900;font-style:normal;background:var(--gold);color:#0b2547;border-radius:999px;padding:.1rem .5rem;vertical-align:middle}
+.runbar .older{background:#9fd0ff}
+.arch select{width:100%;font:inherit;font-weight:700;background:#0e1428;color:#fff;border:1px solid rgba(159,208,255,.4);border-radius:6px;padding:.35rem;min-height:40px}
+.chips,.regions{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.6rem}
+.chips button,.regions button{font-family:'Archivo',sans-serif;font-weight:800;font-style:italic;font-size:.88rem;padding:.5rem .9rem;border-radius:999px;border:2px solid rgba(159,208,255,.35);background:rgba(10,58,128,.35);color:#fff;min-height:40px}
+.regions button{font-style:normal;font-weight:700;border-radius:8px}
+.chips button[aria-selected="true"],.regions button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#0b2547}
+.mapwrap{position:relative;border-radius:14px;overflow:hidden;border:2px solid rgba(159,208,255,.3);background:#0b2f5c}
+#map{display:block;width:100%;height:auto;touch-action:manipulation}
+.badge{position:absolute;left:12px;top:12px;background:#fff;color:#0b2547;border-left:6px solid var(--gold);padding:.45rem .8rem;border-radius:6px;font-family:'Archivo',sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35);max-width:calc(100% - 24px)}
+.badge b{display:block;font-style:italic;font-weight:900;font-size:1.05rem;text-transform:uppercase}
+.badge span{display:block;font-weight:600;font-size:.85rem;color:#1565c8}
+.buffer{position:absolute;left:12px;bottom:12px;background:rgba(11,37,71,.9);color:#fff;border:1px solid var(--gold);border-radius:999px;padding:.3rem .8rem;font-size:.82rem;font-weight:700}
+.buffer[hidden],.loading[hidden]{display:none}
+.readout{position:absolute;pointer-events:none;background:#0b2547;color:#fff;border:2px solid var(--gold);border-radius:8px;padding:.3rem .55rem;font-weight:700;font-size:.85rem;white-space:nowrap;transform:translate(12px,-50%)}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,26,58,.6);color:#fff;font-weight:700;font-size:1.05rem;text-align:center;padding:1rem}
+.controls{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.8rem 0;background:rgba(10,58,128,.3);border:1px solid rgba(159,208,255,.25);border-radius:10px;padding:.6rem .8rem}
+.pbtn{width:52px;height:52px;border-radius:50%;border:none;background:var(--gold);color:#0b2547;font-size:1.3rem;font-weight:900}
+.nbtn{width:44px;height:44px;border-radius:8px;border:2px solid rgba(159,208,255,.45);background:transparent;color:#fff;font-weight:900}
+#prev{transform:none}
+.hinfo{min-width:11rem}
+.hinfo b{display:block;font-family:'Archivo',sans-serif;font-weight:900;font-style:italic;font-size:1.05rem}
+.hinfo span{font-size:.85rem;color:var(--text-mid)}
+.slider{flex:1 1 240px}
+#hour{width:100%;accent-color:var(--gold);height:32px}
+.ends{display:flex;justify-content:space-between;font-size:.72rem;font-weight:700;color:#9fd0ff}
+.speeds{display:flex;border:2px solid rgba(159,208,255,.35);border-radius:8px;overflow:hidden}
+.speeds button{border:none;background:transparent;color:#fff;font-weight:700;padding:.45rem .8rem;min-height:40px}
+.speeds button[aria-pressed="true"]{background:#1565c8}
+.legendbox{background:rgba(10,58,128,.3);border:1px solid rgba(159,208,255,.25);border-radius:10px;padding:.7rem 1rem}
+.ltitle{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9fd0ff;margin-bottom:.4rem}
+.legend{display:flex;border-radius:4px;overflow:hidden;border:1px solid rgba(255,255,255,.3)}
+.legend div{flex:1;min-width:0;height:22px}
+.lticks{display:flex;justify-content:space-between;font-size:.72rem;font-weight:700;margin-top:.25rem;color:#e8eaf0}
+.lnote{font-size:.82rem;color:var(--text-mid);margin-top:.35rem}
+.about-field{background:rgba(21,101,200,.18);border-left:4px solid var(--gold);padding:.75rem 1rem;border-radius:6px;margin:.8rem 0;line-height:1.55}
+.actions2{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.sbtn{font-weight:700;padding:.6rem 1rem;border-radius:8px;border:2px solid rgba(159,208,255,.45);background:transparent;color:#fff;min-height:44px}
+.lab-note{font-size:.85rem;color:var(--text-mid);margin:.5rem 0}
+.lab-info{margin-top:2rem}
+.lab-info h2{font-family:'Archivo',sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;font-size:1.6rem;margin-bottom:.5rem}
+.lab-info h2 span{color:var(--gold)}
+.lab-info p{line-height:1.65;margin-bottom:.6rem;max-width:75ch}
+@media(max-width:700px){.badge b{font-size:.92rem}.hinfo{min-width:0;flex:1}.models button{font-size:1.05rem}}
+.models{flex-wrap:wrap}
+.models button{flex:1 1 150px}
+.toggles{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;margin:.2rem 0 .7rem}
+.tg{display:flex;align-items:center;gap:.4rem;font-weight:700;font-size:.9rem;min-height:40px}
+.tg input{width:20px;height:20px;accent-color:var(--gold)}
+.tg select{font:inherit;background:#0e1428;color:#fff;border:1px solid rgba(159,208,255,.4);border-radius:6px;padding:.3rem;min-height:40px}
+.hint{font-size:.85rem;color:#9fd0ff;margin-left:auto}
+.panes{display:grid;grid-template-columns:1fr;gap:.6rem}
+.panes.two{grid-template-columns:1fr 1fr}
+@media(max-width:900px){.panes.two{grid-template-columns:1fr}}
+.city{margin:1rem 0;background:rgba(10,58,128,.3);border:1px solid rgba(159,208,255,.25);border-radius:12px;padding:1rem}
+.city-head{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:flex-start}
+.city-head .k{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9fd0ff}
+.city-head h2{font-family:'Archivo',sans-serif;font-style:italic;font-weight:900;font-size:1.6rem;text-transform:uppercase}
+.city-acts{display:flex;gap:.5rem}
+#cityChart,#cmpChart{display:block;width:100%;margin-top:.6rem;background:#0b2547;border-radius:8px}
+.ctitle{font-family:'Archivo',sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;margin-top:1rem;font-size:1.1rem}
+.lgroups{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.35rem;font-size:.78rem;font-weight:700}
+.satwrap{position:relative;border-radius:14px;overflow:hidden;border:2px solid rgba(159,208,255,.3);background:#000;min-height:300px;display:flex;align-items:center;justify-content:center}
+.satwrap img{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain}
+a.sbtn{display:inline-flex;align-items:center;text-decoration:none}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+.ws{max-width:1100px;margin:0 auto;padding:1.6rem 1.25rem 3rem}
+.ws h2{font-family:'Oswald',sans-serif;font-size:1.6rem;text-transform:uppercase;color:#fff;margin:2rem 0 .8rem}
+.ws h2 span{color:var(--gold)}
+.ws button{font-family:'Barlow',sans-serif;cursor:pointer}
+.ws :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ws-prog{background:#fff;color:#0b2547;border-radius:8px;padding:1rem 1.2rem;font-size:1.08rem;font-weight:600}
+.ws-bar{height:14px;border-radius:7px;background:#d5e0ef;overflow:hidden;margin-top:.6rem}.ws-bar i{display:block;height:100%;width:0;background:#2e7d32;transition:width .3s}
+.ws-list{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin-top:1rem}
+.ws-list button{display:flex;gap:.7rem;align-items:center;text-align:left;min-height:64px;padding:.6rem .8rem;border-radius:8px;border:2px solid rgba(159,208,255,.35);background:#0f2350;color:#fff;font-size:1rem;font-weight:700;line-height:1.25}
+.ws-list button b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#0b2547;font-size:1.05rem}
+.ws-list button.done b{background:#2e7d32;color:#fff}
+.ws-list button[aria-current=true]{border-color:var(--gold);background:#17397c}
+.ws-l{background:#fff;color:#0b2547;border-radius:10px;padding:1.4rem;margin-top:1.4rem;scroll-margin-top:80px}
+.ws-l .k{font-weight:700;color:#8a4b00;font-size:1rem}
+.ws-l h2{color:#0b2547;margin:.1rem 0 .3rem;font-size:2rem;line-height:1.15}
+.ws-l h3{font-family:'Oswald',sans-serif;font-size:1.3rem;color:#0b4a8f;margin:1.5rem 0 .5rem}
+.ws-l p,.ws-l li{font-size:1.1rem;line-height:1.65}
+.ws-l ul,.ws-l ol{padding-left:1.3rem}.ws-l li{margin-bottom:.35rem}
+.ws-l a{color:#0b4a8f;text-decoration:underline;font-weight:700}
+.ws-pic{margin:1rem auto;max-width:860px}.ws-pic svg{display:block;width:100%;height:auto;border-radius:10px;background:#0a1c44}
+.ws-q{border:2px solid #cad8ea;border-radius:10px;padding:1rem;margin-bottom:1rem}
+.ws-q legend{float:left;width:100%;font-size:1.15rem;font-weight:700;line-height:1.35}.ws-q legend+*{clear:both;margin-top:.5rem}
+.ws-o{display:block;width:100%;text-align:left;min-height:48px;padding:.6rem .9rem;margin-top:.5rem;border:2px solid #b9c9e0;border-radius:8px;background:#f3f7fd;color:#0b2547;font-size:1.08rem;font-weight:600}
+.ws-o:hover:not(:disabled){border-color:#0b4a8f}
+.ws-o.ok{background:#2e7d32;border-color:#2e7d32;color:#fff}.ws-o.no{background:#fbe6e4;border-color:#b3261e;color:#7d1a14}
+.ws-fb{min-height:1.6em;margin-top:.6rem;font-weight:700}
+.ws-go{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1rem}
+.ws-b{min-height:50px;padding:.7rem 1.3rem;border-radius:8px;border:0;background:#0b4a8f;color:#fff;font-size:1.08rem;font-weight:700}
+.ws-b.alt{background:#fff;color:#0b4a8f;border:2px solid #0b4a8f}
+.ws-cert label{display:block;font-weight:700;margin:.8rem 0 .3rem}
+.ws-cert input{width:100%;max-width:460px;min-height:50px;font:inherit;font-size:1.1rem;padding:.5rem .8rem;border:2px solid #7f97b8;border-radius:8px;color:#0b2547;background:#fff}
+.ws-cert img{display:block;width:100%;max-width:760px;margin-top:1rem;border:1px solid #b9c9e0}
+.ws-note{font-size:1rem;line-height:1.6;color:#dce8fa;margin-top:1.2rem}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ws [hidden]{display:none!important}
+@media(max-width:900px){.ws-list{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.ws{padding:1.2rem .8rem 2.5rem}.ws-list{gap:.5rem}.ws-list button{padding:.5rem;font-size:.95rem;gap:.5rem}.ws-l{padding:1rem}.ws-pic{margin:1rem -1rem}.ws-pic svg{border-radius:0}.ws-l h2{font-size:1.6rem}}
+@media(prefers-reduced-motion:reduce){.ws-bar i{transition:none}}
+</style>
+<style id="fw-navfit">@media(min-width:1100px) and (max-width:1500px){nav{padding:0 1rem}.nav-links{gap:.8rem;margin-left:1rem}.nav-links a{font-size:.68rem;letter-spacing:.04em}.nav-alert-btn{padding:.35rem .6rem;white-space:nowrap}}@media(min-width:769px) and (max-width:1099px){.nav-links{display:none}.hamburger{display:flex}}</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-brand">
+    <img src="fw-logo.png" alt="First Warn Weather">
+    <div class="nav-brand-text">First Warn Weather<span>First. Accurate. Trusted.</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="index.html#radar">Radar</a></li>
+    <li><a href="index.html#forecast">Forecast</a></li>
+    <li><a href="alerts.html" class="nav-alert-btn">⚡ Alerts</a></li>
+    <li><a href="index.html#window">Dr. Nick's Window</a></li>
+    <li><a href="weather-desk.html">Weather Desk</a></li>
+    <li><a href="models.html">Model Lab</a></li>
+    <li><a href="satellite.html">Satellite</a></li>
+    <li><a href="space-weather.html">Space</a></li>
+    <li><a href="weather-school.html" class="active">School</a></li>
+    <li><a href="weather-watchers.html">🌩️ Watchers</a></li>
+    <li><a href="index.html#about">About</a></li>
+    <li><a href="index.html#pollen">Pollen</a></li>
+    <li><a href="index.html#connect">Contact</a></li>
+    <li><a href="https://inspirewithdrnick.com" target="_blank">Inspire</a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="index.html" onclick="toggleMenu()">🏠 Home</a>
+  <a href="index.html#radar" onclick="toggleMenu()">📡 Radar</a>
+  <a href="index.html#forecast" onclick="toggleMenu()">⛅ Forecast</a>
+  <a href="forecast.html" onclick="toggleMenu()">⚡ Full Forecast & Alerts</a>
+  <a href="index.html#about" onclick="toggleMenu()">👤 About Dr. Nick</a>
+  <a href="weather-desk.html" onclick="toggleMenu()">📰 Weather Desk</a>
+  <a href="models.html" onclick="toggleMenu()">🛰️ Model Lab</a>
+  <a href="satellite.html" onclick="toggleMenu()">🌎 Satellite</a>
+  <a href="space-weather.html" onclick="toggleMenu()">☀️ Space Weather</a>
+  <a href="weather-school.html" onclick="toggleMenu()">🎓 Weather School</a>
+  <a href="weather-watchers.html" onclick="toggleMenu()">🌩️ Weather Watchers</a>
+  <a href="index.html#connect" onclick="toggleMenu()">📧 Contact</a>
+</div>
+
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div class="page-hero-text">
+      <p class="eyebrow">Free for everyone</p>
+      <h1>Weather <span>School</span></h1>
+      <p>Eight short lessons for adults with Meteorologist Dr. Nick Palisch. Go at your own pace, pass the quizzes and earn a certificate. No sign up needed.</p>
+    </div>
+  </div>
+</div>
+<main class="ws">
+  <div class="ws-prog"><span id="prog" role="status">0 of 8 lessons finished</span><div class="ws-bar"><i id="bar"></i></div></div>
+  <div class="ws-list" id="list"></div>
+  <article class="ws-l" id="lesson" tabindex="-1"></article>
+  <section class="ws-l ws-cert" id="cert" tabindex="-1" hidden>
+    <h2>You did it!</h2>
+    <p>You finished all eight lessons. Type your name the way you want it on your certificate.</p>
+    <label for="nm">Your name</label><input id="nm" maxlength="48" autocomplete="name">
+    <div class="ws-go"><button type="button" class="ws-b" id="mk">Make my certificate</button><a class="ws-b" id="dl" download="Weather-School-Certificate.png" style="color:#fff;text-decoration:none" hidden>Save it</a></div>
+    <p class="ws-fb" id="cs" role="status"></p><img id="ci" alt="" hidden>
+  </section>
+  <p class="ws-note">Your progress and your name stay on this device. They are not sent to First Warn Weather. This is a free community course. It is not college credit or official storm spotter training. In dangerous weather, follow National Weather Service warnings and local officials.</p>
+  <p class="ws-note">Safety rules and key numbers come from the National Weather Service and NOAA.</p>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="fw-logo.png" alt="First Warn Weather">
+        <p>Your source for clear, timely, and reliable weather information across Missouri and Southern Illinois. First. Accurate. Trusted.</p>
+        <div style="margin-top:1rem"><img src="wrn-logo.jpg" alt="Weather-Ready Nation Ambassador" style="height:40px;object-fit:contain;background:#fff;padding:4px;border-radius:3px"></div>
+      </div>
+      <div class="footer-col">
+        <h4>Satellite &amp; Models</h4>
+        <a href="satellite.html">GOES-East satellite</a>
+        <a href="space-weather.html">Space weather</a>
+        <a href="models.html">Model Lab</a>
+        <a href="weather-desk.html">The Weather Desk</a>
+        <a href="https://www.star.nesdis.noaa.gov/GOES/" target="_blank">NOAA GOES imagery</a>
+      </div>
+      <div class="footer-col">
+        <h4>First Warn WX</h4>
+        <a href="index.html">Home</a>
+        <a href="index.html#radar">Live Radar</a>
+        <a href="index.html#forecast">Today's Forecast</a>
+        <a href="forecast.html">Full Forecast Page</a>
+        <a href="index.html#connect">Contact Dr. Nick</a>
+        <a href="mailto:nickpalischphd@gmail.com">📧 nickpalischphd@gmail.com</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© <span id="yr"></span> First Warn Weather · Nicholas G. Palisch · PhD · EJD · Meteorologist · NWS WRN Ambassador</p>
+      <span class="footer-tagline">First. Accurate. Trusted.</span>
+    </div>
+  </div>
+</footer>
+<script>
+function toggleMenu(){const m=document.getElementById('mobileMenu');m.style.display=m.style.display==='block'?'none':'block';}
+document.getElementById('yr').textContent=new Date().getFullYear();
+// ---------- First Warn Weather School ----------
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const LESSONS = [
+ {t: 'What Makes Weather', goal: 'Explain how the sun, air and water work together to make weather.',
+  k: ['The sun heats the ground unevenly', 'Warm air rises, cools and forms clouds', 'Air moving to fill the gap is wind'],
+  say: 'Every bit of weather starts with the sun. The sun warms the ground, and the ground warms the air above it. But it does not warm everything the same. A parking lot heats up faster than a lake. Warm air is lighter, so it rises. As it climbs it cools, and the water vapor inside turns into tiny drops. That is a cloud. When air rises, other air moves in to take its place, and we call that wind. Sun, air and water. Put those three together and you have weather.',
+  act: 'On a sunny day, feel a sidewalk, then the grass beside it. Ask the class which one will send up more warm air, and why.',
+  q: [['What gives weather its energy?', ['The moon', 'The sun', 'The oceans', 'The wind'], 1, 'The sun heats the Earth unevenly, and that sets the air in motion.'], ['What happens to warm air?', ['It sinks', 'It stays still', 'It rises', 'It turns to snow'], 2, 'Warm air is lighter than the cooler air around it, so it rises.'], ['What is wind?', ['Air on the move', 'Falling clouds', 'Heat from the ground', 'Water vapor'], 0, 'Wind is air moving from higher pressure toward lower pressure.']]},
+ {t: 'Highs, Lows and Fronts', goal: 'Read a basic weather map and say what each symbol means.',
+  k: ['High pressure usually means calm, fair weather', 'Low pressure often brings clouds and storms', 'A front is where two air masses meet'],
+  say: 'Look at any weather map and you will see big letters and colored lines. A blue H is high pressure. Air is sinking there, so skies are often fair. A red L is low pressure. Air is rising there, and that often means clouds, rain or snow. The lines are fronts, the borders between air masses. Blue triangles mark a cold front, where colder air is pushing in. Red half circles mark a warm front, where warmer air is moving in. The shapes point the way the front is going. Here in the middle of the country those air masses meet often, and that is why our weather can change so fast.',
+  act: 'Open today’s weather map. Find the nearest high, low and front. Have the class guess what our weather does next.',
+  q: [['What does a big L on the map mean?', ['Low pressure', 'Light wind', 'Low humidity', 'Lightning'], 0, 'L marks low pressure, where rising air often brings clouds and storms.'], ['Which symbol marks a cold front?', ['Red half circles', 'A green line', 'A yellow star', 'Blue triangles'], 3, 'Blue triangles mark a cold front, and they point the way it is moving.'], ['High pressure usually brings what?', ['Floods', 'Fair weather', 'Tornadoes', 'Heavy snow'], 1, 'Air sinks in a high, and sinking air makes it hard for clouds to grow.']]},
+ {t: 'Humidity and Dew Point', goal: 'Use the dew point to tell how muggy the air will feel.',
+  k: ['Dew point shows how much moisture is in the air', 'Relative humidity changes as the air warms or cools', 'In summer, 65 or higher feels very humid'],
+  say: 'You have heard people say it is not the heat, it is the humidity. I would say it is the dew point. The dew point is the temperature where the air becomes full and water starts to come out of it. The higher that number, the more moisture is in the air. Relative humidity can fool you, because it changes all day as the temperature goes up and down. In summer, a dew point of 55 or lower feels comfortable. Between 55 and 65 it starts to feel sticky. At 65 or higher, it is very humid. So next time you want to know how it will feel, check the dew point first.',
+  act: 'Fill a glass with ice water and wait. The drops on the outside came from the air. The glass cooled that air to its dew point.',
+  q: [['Which number best tells you how muggy it feels?', ['Wind speed', 'Air pressure', 'Dew point', 'Rain chance'], 2, 'Dew point tells you how much moisture is really in the air.'], ['A summer dew point of 70 feels how?', ['Very humid', 'Dry', 'Chilly', 'Just right'], 0, 'In summer, a dew point of 65 or higher feels very humid.'], ['Where do the drops on a cold glass come from?', ['Inside the glass', 'The table', 'The ice', 'The air'], 3, 'The cold glass chills the air next to it to the dew point, and water forms.']]},
+ {t: 'Reading Radar', goal: 'Read radar colors and know what radar can and cannot see.',
+  k: ['Brighter colors usually mean heavier rain or hail', 'Velocity shows wind toward or away from the radar', 'Far from the radar, the beam is high off the ground'],
+  say: 'Radar sends out a pulse of energy and listens for what bounces back. When a lot comes back, you see brighter colors. Green is usually lighter rain. Yellow and red are heavier. Pink or purple can mean hail. There is a second view called velocity. On that view, green is wind moving toward the radar and red is wind moving away. When strong green and red sit right next to each other, we look closely, because the storm may be rotating. One more thing. The beam gets higher as it travels, so far from the radar it can miss what is happening near the ground. That is why trained storm spotters still matter.',
+  act: 'Open First Warn Radar and play the loop. Pick one storm and work out which town it reaches next.',
+  q: [['On velocity, what does red usually mean?', ['Hot air', 'Heavy rain', 'Wind moving away', 'A warning'], 2, 'Red is wind moving away from the radar. Green is wind moving toward it.'], ['Why can radar miss low weather far away?', ['It only works by day', 'The beam gets too high', 'Rain blocks the sun', 'It runs out of power'], 1, 'The beam climbs as it travels, so it can pass over weather near the ground.'], ['Red on a rain radar usually means what?', ['Heavy rain', 'Clear sky', 'Light snow', 'Warm air'], 0, 'Red shows a strong return, usually heavy rain and sometimes hail.']]},
+ {t: 'Severe Storms and Tornadoes', goal: 'Know a watch from a warning and where to shelter.',
+  k: ['Severe means 58 mph wind or one inch hail', 'Watch: be ready. Warning: act now', 'Shelter low, inside and away from windows'],
+  say: 'Two words can save your life, watch and warning. A watch means the ingredients are here, so be ready. A warning means it is happening or about to happen, so act now. A thunderstorm is called severe when it has wind of 58 miles per hour or more, or hail at least one inch across, about the size of a quarter. If a tornado warning is issued for you, go to a basement or a small inside room on the lowest floor, away from windows, and cover your head. If you live in a mobile home, know where you will go and leave early, because a mobile home is not a safe place in a tornado. And do not count on outdoor sirens to wake you up. Have more than one way to get warnings.',
+  act: 'Have each person name their safe place at home, at work, and at the place they visit most.',
+  q: [['What does a warning mean?', ['Storms may form later', 'The threat is over', 'It is only a test', 'Take action now'], 3, 'A warning means dangerous weather is happening or about to happen.'], ['How fast is severe thunderstorm wind?', ['30 mph', '58 mph or more', '100 mph only', '40 mph'], 1, 'Wind of 58 mph or more makes a thunderstorm severe. So does one inch hail.'], ['Where is the best shelter at home?', ['Lowest floor, inside room', 'By a window', 'In the garage', 'Upstairs bedroom'], 0, 'Go to a basement or a small inside room on the lowest floor.']]},
+ {t: 'Floods, Lightning and Heat', goal: 'Make safe choices around water, lightning and heat.',
+  k: ['Turn around, don’t drown', 'Hear thunder? Go inside, then wait 30 minutes', 'Never leave kids or pets in a parked car'],
+  say: 'When people think of deadly weather they think of tornadoes. But on average, heat and floods kill more people in this country. Six inches of fast water can knock you down. Twelve inches can carry off a small car. You cannot tell how deep it is, or if the road is still there. So turn around, don’t drown. Lightning is next. If you can hear thunder, you are close enough to be struck. Get inside a real building or a hard top car, and wait 30 minutes after the last thunder. On hot days, drink water, rest in the shade or somewhere cool, and check on older neighbors. Never leave a child or a pet in a parked car, not even for a minute. If someone is confused or passes out in the heat, call 911.',
+  act: 'Name the low water crossings and roads near you that flood. Plan another way home for each one.',
+  q: [['How much moving water can carry off a small car?', ['Six feet', 'Four feet', '12 inches', 'It cannot happen'], 2, 'Just 12 inches of moving water can carry off a small car.'], ['How long do you wait after the last thunder?', ['5 minutes', '30 minutes', '10 minutes', 'Until the rain stops'], 1, 'Wait a full 30 minutes. Lightning can strike miles from the rain.'], ['Water covers the road. What do you do?', ['Drive slowly', 'Follow a truck', 'Speed up', 'Turn around'], 3, 'Turn around, don’t drown. You cannot see how deep it is.']]},
+ {t: 'Winter Weather', goal: 'Explain why we get snow, sleet or freezing rain.',
+  k: ['A warm layer above us decides what falls', 'Sleet is frozen before it lands', 'Freezing rain turns to ice on contact'],
+  say: 'In our area, one of the hardest questions in winter is what will fall. The answer is up in the air. Most winter precipitation starts as snow. If it stays cold all the way down, we get snow. If the flakes fall through a warm layer they start to melt. When there is a deep layer of cold air below, the drops freeze again before they land. That is sleet, and it bounces. When the cold air near the ground is thin, the drops stay liquid and freeze when they touch something. That is freezing rain, and it puts ice on roads, trees and power lines. A change of only a degree or two up there can turn a snow day into an ice storm.',
+  act: 'Pack a winter car kit together: blanket, flashlight, phone charger, scraper, water, snacks, gloves, and sand or cat litter.',
+  q: [['What freezes when it touches the ground?', ['Snow', 'Freezing rain', 'Hail', 'Sleet'], 1, 'Freezing rain falls as liquid, then turns to ice on anything below 32 degrees.'], ['What is sleet?', ['Drops frozen on the way down', 'Wet snow', 'Small hail', 'Frost'], 0, 'Sleet melts in a warm layer, then freezes again before it lands.'], ['What decides snow or ice?', ['The moon', 'The wind', 'The time of day', 'Temperatures up above'], 3, 'A warm layer above the ground can change snow into sleet or freezing rain.']]},
+ {t: 'Reading a Forecast', goal: 'Use a forecast well and finish a family weather plan.',
+  k: ['40% means 4 in 10 odds at your spot', 'Closer days are more certain', 'Plan now, before the storm'],
+  say: 'Here is one people get mixed up. A 40 percent chance of rain does not mean it will rain on 40 percent of the area, or for 40 percent of the day. It means that at any one spot, there are 4 chances in 10 of getting measurable rain. How far ahead can you trust a forecast? NOAA says a five day forecast is right about 90 percent of the time, and seven days about 80 percent. At ten days or more, it is about half. So use day ten for a hint and day two for a plan. And speaking of plans, let’s finish yours tonight. How will you get warnings? Where will you go? Who will you check on? Thank you for coming to First Warn Weather School.',
+  act: 'Finish a one page weather plan: two ways to get warnings, your safe place, a meeting spot, and who you will call.',
+  q: [['What does a 40% chance of rain mean?', ['Rain for 40% of the day', '4 in 10 odds at any spot', '40% of town gets wet', 'It will not rain'], 1, 'At any one spot, there are 4 chances in 10 of measurable rain.'], ['Which forecast should you trust most?', ['Two weeks out', 'Ten days out', 'Tomorrow', 'Next month'], 2, 'The closer the day, the more certain the forecast.'], ['How many ways should you have to get warnings?', ['More than one', 'None', 'Only sirens', 'Only TV'], 0, 'Phones die and power goes out. Always have more than one way.']]}
+];
+const DEEP = [
+ [['Air has weight. Air pressure is the weight of all the air above you.', 'Water warms and cools more slowly than land. That is why it can be cooler beside a big lake in summer.', 'Seasons come from the tilt of the Earth, not from how close we are to the sun.', 'Nearly all of our weather happens in the lowest layer of the sky, called the troposphere.', 'Cloud drops are tiny. Many of them have to join together before one is heavy enough to fall as rain.'], 'Where around your home does it warm up fastest on a sunny day?'],
+ [['In our half of the world, wind blows counterclockwise around a low and clockwise around a high.', 'A cold front lifts warm air quickly. It can bring a narrow line of strong storms.', 'A warm front lifts air slowly. It often brings hours of steady rain or gray skies.', 'After a cold front passes, the wind usually turns to the west or northwest and the air dries out.', 'A front that stalls can bring rain over the same towns again and again, and that can mean flooding.'], 'Think of a day when the temperature dropped fast. What did you notice first?'],
+ [['The dew point can never be higher than the air temperature.', 'When the two numbers meet, the air is full. That is when fog, dew or frost can form.', 'Your body cools off when sweat dries. In humid air it dries slowly, so you feel hotter.', 'Cold air holds very little water. A winter day can have high relative humidity and still feel dry inside your house.', 'A high dew point also gives storms more fuel and more water to drop.'], 'What is the most humid day you remember, and what were you doing?'],
+ [['Weather radar mostly sees rain, snow and hail. It does not show most plain clouds.', 'Some rain dries up before it lands, so the map can show rain while you stay dry.', 'Birds, bugs, wind farms and buildings can show up on radar too.', 'A hook shape on a storm can mean it is rotating.', 'Always check the time on the picture. A radar image can be several minutes old.'], 'Have you ever seen rain on the map but none outside? What might explain it?'],
+ [['Storms need moisture, warm unstable air and something to lift it. Winds that change with height can make them rotate.', 'Most thunderstorms never make a tornado.', 'Tornadoes are rated from EF0 to EF5 after the storm, using the damage. EF5 means winds over 200 mph.', 'Tornadoes can happen in any month and at any hour. At night they are harder to see.', 'Straight line winds can also bring down trees and power lines. Take a severe thunderstorm warning seriously.'], 'If a warning came at 2 in the morning, what would wake you up?'],
+ [['About half of flash flood deaths involve a vehicle.', 'Lightning can strike as far as 10 miles from the storm, even where it is not raining.', 'Sheds, picnic shelters and dugouts are not safe from lightning.', 'Heat adds up over several days. Warm nights make it worse because the body cannot recover.', 'Older adults, young children, outdoor workers and people without air conditioning are at higher risk in the heat.'], 'Who would you check on during a heat wave?'],
+ [['A quarter inch of ice is enough to bring down branches and power lines.', 'Ten inches of snow for one inch of water is only a rough guide. Wet snow packs down and dry snow piles up.', 'Bridges freeze first because cold air reaches them from above and below.', 'Wind chill is how cold it feels on bare skin. It tells you how fast skin can freeze.', 'The words work the same way here. A winter storm watch means be ready. A winter storm warning means it is coming or already here.'], 'What do you remember about the worst ice or snow you have been through?'],
+ [['The rain chance does not tell you how much rain, or how strong the storm will be.', 'Computer models are run many times with small changes. When the answers agree, we are more sure.', 'One scary model map a week ahead is not a forecast. Wait for an explanation before you share it.', 'Forecasts are updated because new information comes in. Check again before you leave.', 'A weather radio works when the internet is down, and it can wake you up at night.'], 'Which part of the forecast confuses you the most?']
+];
+LESSONS.forEach((l, i) => { l.d = DEEP[i][0]; l.ask = DEEP[i][1]; });
+const mctx = document.createElement('canvas').getContext('2d');
+const measure = (t, s, w = 800) => { mctx.font = `${w} ${s}px Archivo, Arial, sans-serif`; return mctx.measureText(t).width; };
+const fit = (t, base, maxW, w = 800, min = 12) => { let s = base; while (s > min && measure(t, s, w) > maxW) s -= 1; return s; };
+const N1 = v => (+v).toFixed(1);
+const T = (x, y, t, s, w, fill, ex = '') => `<text x="${N1(x)}" y="${N1(y)}" font-family="Archivo, Arial, sans-serif" font-weight="${w}" font-size="${s}" fill="${fill}" ${ex}>${esc(t)}</text>`;
+const TF = (x, y, t, s, maxW, w, fill, ex) => T(x, y, t, fit(t, s, maxW, w), w, fill, ex);
+const MID = 'text-anchor="middle"', IT = 'font-style="italic"', WHT = '#ffffff', SOFT = '#c6d7f5', GOLD = '#ffd08a', ORG = '#f39a1e', INK = '#07152f';
+const R = (x, y, w, h, f, r = 0, ex = '') => `<rect x="${N1(x)}" y="${N1(y)}" width="${N1(w)}" height="${N1(h)}" rx="${r}" fill="${f}" ${ex}/>`;
+const P = (d, f, ex = '') => `<path d="${d}" fill="${f}" ${ex}/>`;
+function lines(t, s, w, wt) { const L = []; let c = ''; for (const q of String(t).split(/\s+/)) { const n = c ? c + ' ' + q : q; if (measure(n, s, wt) > w && c) { L.push(c); c = q; } else c = n; } if (c) L.push(c); return L; }
+function block(t, x, cy, s, w, max, wt = 800, fill = WHT, ex = '') { let L; for (; s > 20; s--) { L = lines(t, s, w, wt); if (L.length <= max && L.every(l => measure(l, s, wt) <= w)) break; } const lh = s * 1.16; return L.map((l, i) => T(x, cy + s * 0.36 - (L.length - 1) * lh / 2 + i * lh, l, s, wt, fill, ex)).join(''); }
+const arrow = (x1, y1, x2, y2, c, w = 14) => { const a = Math.atan2(y2 - y1, x2 - x1), h = w * 2.4, bx = x2 - Math.cos(a) * h, by = y2 - Math.sin(a) * h; return `<path d="M${N1(x1)} ${N1(y1)}L${N1(bx)} ${N1(by)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="M${N1(x2)} ${N1(y2)}L${N1(bx - Math.sin(a) * h * .62)} ${N1(by + Math.cos(a) * h * .62)}L${N1(bx + Math.sin(a) * h * .62)} ${N1(by - Math.cos(a) * h * .62)}Z" fill="${c}"/>`; };
+const cloud = (x, y, k, c = '#f2f6fc') => `<g transform="translate(${x} ${y}) scale(${k})" fill="${c}"><circle cx="-62" cy="6" r="42"/><circle cx="-14" cy="-26" r="58"/><circle cx="50" cy="-4" r="48"/><rect x="-104" y="0" width="202" height="50" rx="25"/></g>`;
+const lab = (x, y, t, s = 32, w = 400, f = WHT) => TF(x, y, t, s, w, 900, f, MID);
+// each picture is drawn in a 1060 x 640 box
+const PIC = [
+ () => R(0, 0, 1060, 640, '#2b7fd8', 16) + `<circle cx="130" cy="130" r="72" fill="#ffd23c"/>` + [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4; return `<path d="M${N1(130 + 88 * Math.cos(a))} ${N1(130 + 88 * Math.sin(a))}L${N1(130 + 112 * Math.cos(a))} ${N1(130 + 112 * Math.sin(a))}" stroke="#ffd23c" stroke-width="12" stroke-linecap="round"/>`; }).join('') + P('M0 520Q260 480 530 505T1060 500V624Q1060 640 1044 640H16Q0 640 0 624Z', '#3f8f45') + `<ellipse cx="560" cy="548" rx="230" ry="30" fill="#f39a1e"/>` + arrow(205, 215, 370, 480, '#ffd23c') + arrow(490, 500, 490, 270, '#ff7b3a', 18) + arrow(630, 500, 630, 270, '#ff7b3a', 18) + cloud(570, 160, 1.5) + arrow(1010, 470, 790, 470, '#d9ecff', 16) + lab(560, 612, 'WARM GROUND', 34) + `<g>${lab(200, 330, '', 30)}</g>` + T(36, 420, '1. SUN HEATS', 34, 900, WHT) + T(36, 460, 'THE GROUND', 34, 900, WHT) + T(664, 385, '2. WARM AIR RISES', 34, 900, WHT) + T(745, 130, '3. IT COOLS AND', 34, 900, WHT) + T(745, 170, 'FORMS A CLOUD', 34, 900, WHT) + T(775, 435, '4. WIND MOVES IN', 27, 900, WHT),
+ () => { const tri = (x, y, a) => `<path d="M-26 0L26 0L0 40Z" transform="translate(${x} ${y}) rotate(${a})" fill="#2f7bff"/>`, half = (x, y, a) => `<path d="M-26 0A26 26 0 0 1 26 0Z" transform="translate(${x} ${y}) rotate(${a})" fill="#ff4a3d"/>`; const B = t => { const u = 1 - t; return [u * u * 560 + 2 * u * t * 540 + t * t * 330, u * u * 230 + 2 * u * t * 440 + t * t * 600]; }, C = t => { const u = 1 - t; return [u * u * 560 + 2 * u * t * 760 + t * t * 1010, u * u * 230 + 2 * u * t * 240 + t * t * 370]; }, ang = (f, t) => { const a = f(t - .01), b = f(t + .01); return Math.atan2(b[1] - a[1], b[0] - a[0]) * 57.296; };
+  return R(0, 0, 1060, 640, '#7fae86', 16) + P('M560 230Q540 440 330 600L330 640H1044Q1060 640 1060 624V385L1010 370Q760 240 560 230Z', '#e8b063') + P('M16 0H1044Q1060 0 1060 16V385L1010 370Q760 240 560 230Q540 440 330 600V640H16Q0 640 0 624V16Q0 0 16 0Z', '#6f9fce') + '<path d="M560 230Q540 440 330 600" fill="none" stroke="#2f7bff" stroke-width="12"/><path d="M560 230Q760 240 1010 370" fill="none" stroke="#ff4a3d" stroke-width="12"/>' + [.2, .42, .64, .86].map(t => { const p = B(t); return tri(p[0], p[1], ang(B, t) + 180); }).join('') + [.22, .44, .66, .88].map(t => { const p = C(t); return half(p[0], p[1], ang(C, t)); }).join('') + `<circle cx="560" cy="205" r="66" fill="#fff"/>` + T(560, 246, 'L', 116, 900, '#d8261c', MID) + `<circle cx="170" cy="190" r="66" fill="#fff"/>` + T(170, 231, 'H', 116, 900, '#1557c8', MID) + lab(170, 304, 'FAIR WEATHER', 32, 300, INK) + lab(560, 108, 'CLOUDS AND STORMS', 32, 420, INK) + lab(190, 430, 'COLD AIR', 48, 300, INK) + lab(780, 500, 'WARM AIR', 48, 300, INK) + lab(210, 590, 'COLD FRONT', 34, 240, '#0a2f86') + lab(880, 238, 'WARM FRONT', 34, 280, '#9c1610'); },
+ () => R(0, 0, 1060, 640, '#12326e', 16) + lab(530, 64, 'HOW A SUMMER DEW POINT FEELS', 42, 980, GOLD) + [['65° OR HIGHER', 'VERY HUMID', '#ff7b3a', 960], ['55° TO 65°', 'GETTING STICKY', '#ffd23c', 760], ['55° OR LOWER', 'COMFORTABLE', '#4fdc8a', 560]].map((a, i) => { const y = 104 + i * 176; return R(50, y, a[3], 150, a[2], 18) + TF(84, y + 68, a[0], 58, a[3] - 70, 900, INK, IT) + TF(84, y + 122, a[1], 40, a[3] - 70, 800, INK); }).join('') + P('M930 420C930 420 868 500 868 545A62 62 0 0 0 992 545C992 500 930 420 930 420Z', '#6cc6ff'),
+ () => R(0, 0, 1060, 640, '#0e2a5e', 16) + P('M0 560Q530 520 1060 610V624Q1060 640 1044 640H16Q0 640 0 624Z', '#3f7d45') + P('M96 510L1050 130L1050 330L96 516Z', '#ffd23c', 'opacity="0.42"') + R(76, 520, 24, 50, '#d5dfef') + `<circle cx="88" cy="504" r="32" fill="#fff"/>` + lab(110, 450, 'RADAR', 32, 200) + cloud(400, 360, .9) + [330, 370, 410, 450].map(x => `<path d="M${x} 420L${x - 14} 500" stroke="#6cc6ff" stroke-width="8" stroke-linecap="round"/>`).join('') + cloud(900, 408, .9, '#b9c6da') + [830, 870, 910, 950].map(x => `<path d="M${x} 468L${x - 14} 560" stroke="#6cc6ff" stroke-width="8" stroke-linecap="round"/>`).join('') + lab(405, 250, 'NEAR: BEAM SEES IT', 34, 380, '#8dffb8') + lab(800, 116, 'FAR: BEAM GOES OVER IT', 32, 440, '#ffb38a') + T(40, 60, 'LIGHTER', 28, 800, SOFT) + ['#3fc65a', '#1c8f36', '#ffe23c', '#ff9b22', '#f0342b', '#c93bd8'].map((c, i) => R(180 + i * 62, 34, 62, 34, c)).join('') + T(566, 60, 'HEAVIER', 28, 800, SOFT),
+ () => [['WATCH', 'BE READY', '#ffd23c', ['Storms could form', 'Covers a large area', 'Review your plan']], ['WARNING', 'ACT NOW', '#ff4a3d', ['It is happening or', 'about to happen', 'Go to your safe place']]].map((a, i) => { const x = i * 540; return R(x, 0, 520, 400, '#143a7d', 16) + R(x, 0, 520, 116, a[2], 16) + lab(x + 260, 84, a[0], 76, 480, i ? WHT : INK) + lab(x + 260, 190, a[1], 56, 480) + a[3].map((q, j) => TF(x + 260, 250 + j * 52, q, 38, 480, 700, SOFT, MID)).join(''); }).join('') + R(0, 420, 1060, 220, '#143a7d', 16) + lab(530, 470, 'A THUNDERSTORM IS SEVERE WITH EITHER ONE', 32, 1000, GOLD) + lab(265, 556, '58 MPH', 84, 460) + lab(265, 610, 'WIND OR STRONGER', 32, 460, SOFT) + lab(795, 556, '1 INCH', 84, 460) + lab(795, 610, 'HAIL, SIZE OF A QUARTER', 32, 460, SOFT) + R(528, 500, 4, 120, '#6f9be8'),
+ () => { const W3 = 340, base = 500, k = 7.2; const car = (x, big) => big ? `<g fill="#e9eef7">${P(`M${x - 118} ${base - 34}V${base - 100}H${x - 96}L${x - 70} ${base - 164}H${x + 84}L${x + 100} ${base - 100}L${x + 122} ${base - 90}V${base - 34}Z`, '#f39a1e')}</g>` + P(`M${x - 76} ${base - 104}L${x - 56} ${base - 148}H${x - 4}V${base - 104}ZM${x + 10} ${base - 104}V${base - 148}H${x + 72}L${x + 84} ${base - 104}Z`, '#cfe4ff') + [x - 70, x + 74].map(c => `<circle cx="${c}" cy="${base - 32}" r="32" fill="#111a2c"/><circle cx="${c}" cy="${base - 32}" r="13" fill="#c9d3e4"/>`).join('') : P(`M${x - 118} ${base - 28}V${base - 70}L${x - 70} ${base - 80}L${x - 38} ${base - 122}H${x + 40}L${x + 76} ${base - 80}L${x + 118} ${base - 66}V${base - 28}Z`, '#e8453a') + P(`M${x - 50} ${base - 80}L${x - 28} ${base - 110}H${x - 2}V${base - 80}ZM${x + 8} ${base - 80}V${base - 110}H${x + 34}L${x + 58} ${base - 80}Z`, '#cfe4ff') + [x - 70, x + 70].map(c => `<circle cx="${c}" cy="${base - 25}" r="25" fill="#111a2c"/><circle cx="${c}" cy="${base - 25}" r="10" fill="#c9d3e4"/>`).join(''); const man = x => `<circle cx="${x}" cy="${base - 218}" r="27" fill="#ffd9b5"/><rect x="${x - 34}" y="${base - 186}" width="68" height="96" rx="22" fill="#f39a1e"/><rect x="${x - 30}" y="${base - 104}" width="26" height="104" rx="10" fill="#dfe8f7"/><rect x="${x + 4}" y="${base - 104}" width="26" height="104" rx="10" fill="#dfe8f7"/>`;
+  return [['6 INCHES', 'CAN KNOCK YOU DOWN', 26], ['12 INCHES', 'CAN CARRY OFF A SMALL CAR', 52], ['18-24 INCHES', 'CAN CARRY AN SUV OR TRUCK', 90]].map((a, i) => { const x = i * 360, c = x + W3 / 2; return R(x, 0, W3, 640, '#143a7d', 16) + lab(c, 84, a[0], 62, W3 - 30) + block(a[1], c, 150, 34, W3 - 40, 2, 800, GOLD, MID) + (i ? car(c, i === 2) : man(c)) + P(`M${x} ${base - a[2]}q42 -14 85 0t85 0t85 0t85 0V${base}H${x}Z`, '#4aa8ff', 'opacity="0.78"') + R(x, base, W3, 26, '#3c4658') + lab(c, 590, 'OF MOVING WATER', 32, W3 - 40, SOFT); }).join(''); },
+ () => { const C = [['SNOW', 0, 0], ['SLEET', 190, 90], ['FREEZING RAIN', 170, 200], ['RAIN', 150, 330]], w = 250, top = 100, h = 440; return C.map((a, i) => { const x = i * 270, c = x + w / 2; let s = R(x, 0, w, 640, '#143a7d', 16) + R(x, top, w, h, '#3f86d8') + (a[2] ? R(x, top + a[1] - 40, w, a[2], '#ff8a4a') : ''); s += cloud(c, 74, .8); const fl = (y, k) => k === 's' ? `<g stroke="#fff" stroke-width="6" stroke-linecap="round" transform="translate(${c} ${y})">${[0, 60, 120].map(q => `<path d="M-18 0H18" transform="rotate(${q})"/>`).join('')}</g>` : k === 'p' ? `<circle cx="${c}" cy="${y}" r="13" fill="#eaf6ff" stroke="#0d3b80" stroke-width="4"/>` : P(`M${c} ${y - 22}C${c} ${y - 22} ${c - 15} ${y + 2} ${c - 15} ${y + 9}A15 15 0 0 0 ${c + 15} ${y + 9}C${c + 15} ${y + 2} ${c} ${y - 22} ${c} ${y - 22}Z`, '#eaf6ff', 'stroke="#0d3b80" stroke-width="4"'); const K = [['s', 's', 's', 's'], ['s', 'd', 'p', 'p'], ['s', 'd', 'd', 'd'], ['s', 'd', 'd', 'd']][i]; s += [190, 300, 410, 500].map((y, j) => fl(i === 1 && j === 1 ? 292 : y, K[j])).join('') + R(x, top + h, w, 14, i === 2 ? '#d8f3ff' : i === 0 ? '#ffffff' : '#3c4658') + lab(c, 612, a[0], 38, w - 18); return s; }).join('') + ''; },
+ () => R(0, 0, 1060, 640, '#12326e', 16) + lab(530, 62, 'HOW OFTEN THE FORECAST IS RIGHT', 42, 980, GOLD) + [['5 DAYS', 90, '#4fdc8a'], ['7 DAYS', 80, '#ffd23c'], ['10 DAYS', 50, '#ff7b3a']].map((a, i) => { const x = 60 + i * 330, H = 4.3 * a[1], y = 556 - H; return R(x, 126, 280, 430, '#0a1c44', 16) + R(x, y, 280, H, a[2], 16) + lab(x + 140, y + 96, a[1] + '%', 96, 260, INK) + lab(x + 140, 612, a[0], 44, 280); }).join('') + ''
+];
+
+// on the website people learn on their own, so these replace the classroom wording
+const TRY = ['On a sunny day, feel a sidewalk, then the grass beside it. Which one is sending up more warm air?', 'Look at today’s weather map in the evening news or on <a href="weather-desk.html">the Weather Desk</a>. Find the nearest high, low and front, then guess what our weather does next.', 'Fill a glass with ice water and wait. The drops on the outside came from the air. The glass cooled that air to its dew point.', 'Open <a href="radar.html">First Warn Radar</a> and play the loop. If there is a storm, work out which town it reaches next.', 'Pick your safe place at home, at work and at the place you visit most. Then sign up for <a href="email-alerts.html">First Warn email alerts</a> as one of your ways to get warnings.', 'Think of the low water crossings and roads near you that flood. Plan another way home for each one.', 'Pack a winter car kit: blanket, flashlight, phone charger, scraper, water, snacks, gloves, and sand or cat litter.', 'Write a one page weather plan: two ways to get warnings, your safe place, a meeting spot and who you will call.'];
+LESSONS[7].say = LESSONS[7].say.replace('finish yours tonight', 'finish yours today').replace(' Thank you for coming to First Warn Weather School.', ' Thank you for learning with me at First Warn Weather School.');
+const ALT = ['Picture: the sun heats the ground, warm air rises, it cools and forms a cloud, and wind moves in below.', 'Weather map: a high with fair weather to the west, a low with clouds and storms, a cold front with blue triangles and a warm front with red half circles.', 'Chart of how a summer dew point feels: 55 or lower is comfortable, 55 to 65 is getting sticky, 65 or higher is very humid.', 'Picture: the radar beam passes through a nearby storm but goes over the top of a storm far away. Colors run from green for lighter to purple for heavier.', 'Chart: a watch means be ready because storms could form. A warning means act now. Severe means wind of 58 miles per hour or hail of one inch.', 'Picture: 6 inches of moving water can knock you down, 12 inches can carry off a small car, and 18 to 24 inches can carry an SUV or truck.', 'Four columns of air: cold all the way down gives snow, a thin warm layer gives sleet, a deep warm layer over thin cold air gives freezing rain, and warm air to the ground gives rain. Blue is below freezing and orange is above freezing.', 'Bar chart of how often a forecast is right: 90 percent at 5 days, 80 percent at 7 days, 50 percent at 10 days.'];
+const $ = id => document.getElementById(id), KEY = 'fw-weather-school';
+let S = {cur: 0, ok: {}}; try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.ok && typeof s.ok === 'object') { for (let i = 0; i < 8; i++) for (let q = 0; q < 3; q++) if (s.ok[i + '-' + q] === true) S.ok[i + '-' + q] = true; if (LESSONS[s.cur]) S.cur = +s.cur; } } catch (e) {}
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const done = i => [0, 1, 2].every(q => S.ok[i + '-' + q]), all8 = () => LESSONS.every((_, i) => done(i));
+function side() { const n = LESSONS.filter((_, i) => done(i)).length; $('prog').textContent = n === 8 ? 'All 8 lessons finished. Your certificate is ready below.' : n + ' of 8 lessons finished'; $('bar').style.width = n / 8 * 100 + '%'; $('list').innerHTML = LESSONS.map((l, i) => `<button type="button" data-i="${i}" class="${done(i) ? 'done' : ''}" ${i === S.cur ? 'aria-current="true"' : ''}><b aria-hidden="true">${done(i) ? '✓' : i + 1}</b><span>${esc(l.t)}${done(i) ? '<span class="vh"> (finished)</span>' : ''}</span></button>`).join(''); $('cert').hidden = !all8(); }
+const pic = i => `<svg viewBox="0 ${i === 6 ? -50 : 0} 1060 ${i === 6 ? 690 : 640}" role="img" aria-label="${esc(ALT[i])}">${PIC[i]()}${i === 6 ? T(10, -14, 'BLUE = BELOW FREEZING', 28, 800, '#9fcbff') + T(1050, -14, 'ORANGE = ABOVE FREEZING', 28, 800, '#ffb38a', 'text-anchor="end"') : ''}</svg>`;
+function lesson() { const i = S.cur, l = LESSONS[i];
+  $('lesson').innerHTML = `<p class="k">Lesson ${i + 1} of 8</p><h2>${esc(l.t)}</h2><div class="ws-pic">${pic(i)}</div><h3>Three things to remember</h3><ol>${l.k.map(x => `<li><b>${esc(x)}</b></li>`).join('')}</ol><h3>From Dr. Nick</h3><p>${esc(l.say)}</p><h3>Go deeper</h3><ul>${l.d.map(x => `<li>${esc(x)}</li>`).join('')}</ul><h3>Try this</h3><p>${TRY[i]}</p><h3>Quiz</h3>${l.q.map((q, n) => `<fieldset class="ws-q"><legend>${n + 1}. ${esc(q[0])}</legend>${q[1].map((o, k) => `<button type="button" class="ws-o" data-q="${n}" data-k="${k}">${'ABCD'[k]}. ${esc(o)}</button>`).join('')}<p class="ws-fb" id="f${n}" role="status"></p></fieldset>`).join('')}<div class="ws-go"><button type="button" class="ws-b" id="next" hidden></button>${i ? '<button type="button" class="ws-b alt" id="prev">Back a lesson</button>' : ''}</div>`;
+  [0, 1, 2].forEach(n => { if (S.ok[i + '-' + n]) right(n); }); nextBtn(); }
+function right(n) { const q = LESSONS[S.cur].q[n]; document.querySelectorAll(`.ws-o[data-q="${n}"]`).forEach(b => { b.disabled = true; b.classList.remove('no'); if (+b.dataset.k === q[2]) b.classList.add('ok'); }); $('f' + n).textContent = 'Correct! ' + q[3]; }
+function nextBtn() { const b = $('next'), left = LESSONS.findIndex((_, i) => !done(i)); b.hidden = !done(S.cur); b.dataset.to = left < 0 ? 'cert' : S.cur < 7 && !done(S.cur + 1) ? S.cur + 1 : left; b.textContent = left < 0 ? 'Get my certificate' : 'Go to lesson ' + (+b.dataset.to + 1); }
+const jump = el => { el.focus({preventScroll: true}); el.scrollIntoView({block: 'start'}); };
+function go(i) { S.cur = i; keep(); side(); lesson(); try { history.replaceState(null, '', '#lesson-' + (i + 1)); } catch (e) {} jump($('lesson')); }
+$('list').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) go(+b.dataset.i); });
+$('lesson').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'prev') return go(S.cur - 1); if (b.id === 'next') return b.dataset.to === 'cert' ? jump($('cert')) : go(+b.dataset.to); if (!b.dataset.q) return; const n = +b.dataset.q; if (+b.dataset.k === LESSONS[S.cur].q[n][2]) { S.ok[S.cur + '-' + n] = true; keep(); right(n); side(); nextBtn(); } else { b.classList.add('no'); b.disabled = true; $('f' + n).textContent = 'Not quite. Try another answer.'; } });
+let cu = null; async function cert() { const nm = $('nm').value.trim(); if (!nm) { $('cs').textContent = 'Type your name first.'; $('nm').focus(); return; } const c = document.createElement('canvas'); c.width = 2200; c.height = 1500; const x = c.getContext('2d'), t = (s, y, z, w, col, max = 1900) => { let k = z; do { x.font = `${w} ${k}px Archivo, Arial, sans-serif`; k -= 2; } while (x.measureText(s).width > max && k > 30); x.fillStyle = col; x.fillText(s, 1100, y); };
+  try { await Promise.all(['900 90px Archivo', '700 50px Archivo', '800 50px Archivo', 'italic 900 90px Archivo'].map(f => document.fonts.load(f))); } catch (e) {}
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 2200, 1500); x.strokeStyle = '#1565c8'; x.lineWidth = 16; x.strokeRect(50, 50, 2100, 1400); x.strokeStyle = '#f39a1e'; x.lineWidth = 6; x.strokeRect(78, 78, 2044, 1344); x.textAlign = 'center';
+  try { const g = new Image(); g.src = 'fw-logo.png'; await g.decode(); const k = Math.min(620 / g.naturalWidth, 210 / g.naturalHeight); x.drawImage(g, 1100 - g.naturalWidth * k / 2, 130, g.naturalWidth * k, g.naturalHeight * k); } catch (e) { t('FIRST WARN WEATHER', 260, 80, 900, '#0b4a8f'); }
+  t('CERTIFICATE OF COMPLETION', 500, 120, 'italic 900', '#0b4a8f'); t('This is presented to', 610, 56, 700, '#3b5784'); t(nm, 790, 150, 900, '#0b2547'); x.fillStyle = '#f39a1e'; x.fillRect(400, 835, 1400, 6); t('for completing all eight online lessons of', 935, 56, 700, '#3b5784'); t('First Warn Weather School', 1045, 96, 900, '#0b4a8f'); t('Taught by Meteorologist Dr. Nick Palisch', 1200, 52, 800, '#0b2547'); t(new Date().toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'}), 1285, 52, 700, '#0b2547'); t('firstwarnwx.com', 1370, 40, 700, '#3b5784');
+  const b = await new Promise(r => c.toBlob(r, 'image/png')); if (!b) { $('cs').textContent = 'That did not work. Please try again.'; return; } if (cu) URL.revokeObjectURL(cu); cu = URL.createObjectURL(b); $('ci').src = cu; $('ci').alt = 'Certificate of completion for ' + nm; $('ci').hidden = false; $('dl').href = cu; $('dl').hidden = false; $('cs').textContent = 'Your certificate is ready. Press Save it, or press and hold the picture on a phone.'; }
+$('mk').onclick = cert; $('nm').addEventListener('keydown', e => { if (e.key === 'Enter') cert(); });
+const hs = () => { const m = /^#lesson-([1-8])$/.exec(location.hash); return m ? m[1] - 1 : -1; }; if (hs() >= 0) S.cur = hs(); window.addEventListener('hashchange', () => { if (hs() >= 0) go(hs()); });
+side(); lesson(); document.fonts.load('900 30px Archivo').then(lesson).catch(() => {});
+</script>
+<script src="/sponsors.js" defer></script>
+</body>
+</html>
