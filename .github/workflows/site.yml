@@ -100,6 +100,7 @@ jobs:
           mkdir -p _site
           rsync -a --exclude '.git' --exclude '.github' --exclude 'tools' --exclude 'models-data' --exclude '_site' ./ _site/
           mkdir -p _site/models-data && rsync -a --exclude SKIP models-data/ _site/models-data/
+          python3 tools/site/words.py _site || echo 'kept the pages as they are'
           touch _site/.nojekyll
           du -sh _site _site/models-data/* | sort -h | tail -20
       - uses: actions/upload-pages-artifact@v3
