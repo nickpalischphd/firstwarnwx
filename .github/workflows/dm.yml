@@ -4,5 +4,8 @@ jobs:
   t:
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          for u in "https://mesonet.agron.iastate.edu/geojson/usdm.py" "https://droughtmonitor.unl.edu/data/json/usdm_current.json" "https://droughtmonitor.unl.edu/data/json/usdm_20261229.json" "https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/US_Drought_Intensity_v1/FeatureServer/3/query?where=1%3D1&outFields=*&returnGeometry=false&f=json" "https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/US_Drought_Intensity_v1/FeatureServer/3/query?where=1%3D1&outFields=*&geometryPrecision=3&f=geojson"; do echo "== $u"; curl -sL -m 60 -H 'Origin: https://firstwarnwx.com' -D h -o b "$u" -w '%{http_code} %{size_download} %{time_total}\n' || true; grep -iE 'access-control|last-mod' h || true; head -c 500 b || true; echo; done
+      - uses: actions/checkout@v4
+      - run: pip install --quiet playwright pillow imageio-ffmpeg && playwright install --with-deps chromium > /dev/null
+      - run: python3 tools/auto/render.py out dm; cat out/log.txt
+      - uses: actions/upload-artifact@v4
+        with: {name: out, path: out}
