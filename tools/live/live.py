@@ -1,6 +1,7 @@
 """Live radar and satellite frames for the First Warn builders.
 Radar: IEM NEXRAD N0Q national mosaic (every 5 min), recoloured to the Model Lab radar colours.
 Satellite: GOES-East GeoColor and clean infrared from NASA GIBS (every 10 min).
+Water vapor: GOES-East band 9 straight from NOAA's public files (about 5 minutes behind), colored for First Warn.
 Everything is written on one lat/lon grid with a manifest, live.json."""
 import io, json, os, sys, datetime as dt, concurrent.futures as cf
 import numpy as np, requests
@@ -73,6 +74,53 @@ def sat_frame(layer, fmt, t):
     if a[..., 3].mean() < 20 or a[..., :3].std() < 4: return None   # empty picture: that time is not ready yet
     return im
 
+# ---------------- water vapor ----------------
+# NOAA's own numbers (cloud-top and moisture temperature), so there are no labels or map lines baked in
+S3 = 'https://noaa-goes19.s3.amazonaws.com/'
+WVC = [(185, '#ffffff'), (200, '#7de8b0'), (210, '#19b88a'), (220, '#1b7fd6'), (230, '#86c5f5'), (238, '#f4f8fc'), (246, '#a9b4c2'), (253, '#5d6878'), (258, '#2a3140'), (263, '#6b3a16'), (270, '#c96a16'), (278, '#f2b33a'), (290, '#fff0b8')]
+def wv_list(hours=4):
+    import re
+    out = {}
+    for k in range(hours):
+        t = now - dt.timedelta(hours=k); b = get(S3 + '?list-type=2&prefix=' + t.strftime('ABI-L2-CMIPC/%Y/%j/%H/OR_ABI-L2-CMIPC-M6C09_'))
+        for key in re.findall(r'<Key>([^<]+)</Key>', (b or b'').decode()):
+            m = re.search(r'_s(\d{4})(\d{3})(\d{2})(\d{2})', key)
+            if m: out[dt.datetime.strptime(''.join(m.groups()), '%Y%j%H%M').replace(tzinfo=dt.timezone.utc)] = key
+    return out
+def wv_index(ds):
+    """which satellite pixel sits at each spot of our lat/lon grid (GOES-R fixed grid, product guide section 5.1.2.8)"""
+    p = ds['goes_imager_projection']; H = float(p.perspective_point_height) + float(p.semi_major_axis); a, b, lo0 = float(p.semi_major_axis), float(p.semi_minor_axis), np.radians(float(p.longitude_of_projection_origin))
+    lon = np.radians(W + (np.arange(NX) + 0.5) * RES)[None, :]; lat = np.radians(N - (np.arange(NY) + 0.5) * RES)[:, None]; e2 = (a * a - b * b) / (a * a)
+    pc = np.arctan(b * b / (a * a) * np.tan(lat)); rc = b / np.sqrt(1 - e2 * np.cos(pc) ** 2); sx = H - rc * np.cos(pc) * np.cos(lon - lo0); sy = -rc * np.cos(pc) * np.sin(lon - lo0); sz = rc * np.sin(pc) * np.ones_like(lon)
+    x = np.arcsin(-sy / np.sqrt(sx * sx + sy * sy + sz * sz)); y = np.arctan(sz / sx); X, Y = np.asarray(ds['x'][:], 'float64'), np.asarray(ds['y'][:], 'float64')
+    return (x - X[0]) / (X[1] - X[0]), (y - Y[0]) / (Y[1] - Y[0])
+def wv_frame(key, cache={}):
+    import netCDF4
+    raw = get(S3 + key, 90)
+    if not raw: return None
+    ds = netCDF4.Dataset('m', memory=raw); v = np.ma.filled(ds['CMI'][:].astype('float32'), np.nan)
+    if 'ij' not in cache: cache['ij'] = wv_index(ds)
+    fx, fy = cache['ij']; ny, nx = v.shape; ok = (fx >= 0) & (fx < nx - 1.001) & (fy >= 0) & (fy < ny - 1.001); x0 = np.clip(fx, 0, nx - 2).astype(int); y0 = np.clip(fy, 0, ny - 2).astype(int); wx = np.clip(fx, 0, nx - 1.001) - x0; wy = np.clip(fy, 0, ny - 1.001) - y0
+    t = (v[y0, x0] * (1 - wx) + v[y0, x0 + 1] * wx) * (1 - wy) + (v[y0 + 1, x0] * (1 - wx) + v[y0 + 1, x0 + 1] * wx) * wy; ok &= np.isfinite(t)
+    if ok.mean() < 0.6: return None
+    T = np.array([c[0] for c in WVC], 'float32'); C = np.array([[int(c[1][i:i + 2], 16) for i in (1, 3, 5)] for c in WVC], 'float32'); t = np.where(ok, t, 256)
+    return Image.fromarray(np.stack([np.interp(t, T, C[:, i]) for i in range(3)], -1).round().astype('uint8'))
+def water_vapor(man):
+    L = wv_list(); ts = sorted(L, reverse=True)
+    if not ts: print('wv none'); return
+    pick = []
+    for k in range(7):  # every 20 minutes for 2 hours, newest first
+        w = ts[0] - dt.timedelta(minutes=20 * k); t = min(ts, key=lambda q: abs((q - w).total_seconds()))
+        if abs((t - w).total_seconds()) <= 400 and t not in pick: pick.append(t)
+    fr = []
+    for t in pick:
+        try: im = wv_frame(L[t])
+        except Exception as e: print('wv', t, repr(e)[:120]); continue
+        if im is None: continue
+        fn = t.strftime('wv_%Y%m%d%H%M.jpg'); im.save(f'{OUT}/sat/{fn}', quality=84); fr.append({'t': iso(t), 'f': 'sat/' + fn})
+    if fr: man['layers']['wv'] = {'name': 'Satellite (water vapor)', 'kind': 'rgb', 'credit': 'NOAA GOES-East', 'frames': sorted(fr, key=lambda g: g['t'])}
+    print('wv', len(fr))
+
 def main():
     os.makedirs(f'{OUT}/radar', exist_ok=True); os.makedirs(f'{OUT}/sat', exist_ok=True)
     man = {'v': 1, 'made': iso(now), 'grid': {'w': W, 's': S, 'e': E, 'n': N, 'nx': NX, 'ny': NY, 'res': RES}, 'layers': {}}
@@ -118,6 +166,8 @@ def main():
         with cf.ThreadPoolExecutor(4) as ex: frames = [g for g in ex.map(sjob, ts) if g]
         man['layers'][key] = {'name': 'Satellite (GeoColor)' if key == 'geocolor' else 'Satellite (infrared)', 'kind': 'rgb', 'credit': 'GOES-East · NOAA/CIRA GeoColor via NASA GIBS' if key == 'geocolor' else 'GOES-East infrared via NASA GIBS', 'frames': sorted(frames, key=lambda g: g['t'])}
         print(key, len(frames))
+    try: water_vapor(man)
+    except Exception as e: print('wv failed', repr(e)[:200])
     json.dump(man, open(f'{OUT}/live.json', 'w'), separators=(',', ':'))
     if not man['layers']: sys.exit('nothing fetched')
 main()
