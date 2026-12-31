@@ -3,7 +3,11 @@ on: {push: {branches: [dm-dev]}}
 jobs:
   t:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 50
+    strategy: {fail-fast: false, matrix: {m: [upper, ecmwf, aifs]}}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 t.py
+      - run: pip install --quiet pygrib numpy pillow contourpy scipy netCDF4
+      - run: |
+          if [ ${{ matrix.m }} = upper ]; then time timeout 30m python3 tools/models/upper.py out; else MODELS=${{ matrix.m }} bash -c 'time timeout 45m python3 tools/models/modellab.py out'; fi
+          tail -8 out/log.txt; ls out; du -sh out
