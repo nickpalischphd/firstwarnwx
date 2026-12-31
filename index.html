@@ -393,7 +393,7 @@ nav{top:30px}#nwsAlertsFeed{padding:.8rem 1.6rem}#alertsBanner.show~#nwsAlertsFe
 .fw-fcgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.55rem;margin-top:.8rem}.ef{position:relative;display:flex;align-items:center;gap:.5rem;min-height:50px;padding:.4rem .7rem;background:var(--dark-mid);border:1px solid var(--border);border-radius:7px;text-decoration:none}.ef i{font-style:normal;font-size:1.25rem}.ef b{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:800;line-height:1.1;letter-spacing:.02em;color:#fff}.ef span{display:none}
 .ef:hover,.ef:focus-visible{border-color:var(--gold);background:#0f4a97}
 /* explore more */
-#more{background:var(--dark-blue);padding:1.7rem 1.6rem}.mts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.7rem;margin-top:.8rem}.mt{font:inherit;text-align:left;cursor:pointer;color:#fff;background:var(--dark-mid);border:1px solid var(--border);border-bottom:4px solid transparent;border-radius:9px;padding:.7rem .85rem;min-height:92px;display:flex;flex-direction:column;gap:.1rem}.mt i{font-style:normal;font-size:1.4rem;line-height:1.2}.mt b{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;font-weight:800;line-height:1.1}.mt span{font-size:.84rem;line-height:1.3;color:var(--text-mid)}.mt:hover{border-color:var(--gold)}.mt[aria-expanded=true]{border-color:var(--gold);border-bottom-color:var(--gold);background:#0f4a97}.mt:focus-visible,.ef:focus-visible{outline:3px solid var(--gold-light);outline-offset:2px}
+#more{background:var(--dark-blue);padding:1.7rem 1.6rem}.mts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7rem;margin-top:.8rem}.mt{font:inherit;text-align:left;cursor:pointer;color:#fff;background:var(--dark-mid);border:1px solid var(--border);border-bottom:4px solid transparent;border-radius:9px;padding:.7rem .85rem;min-height:92px;display:flex;flex-direction:column;gap:.1rem}.mt i{font-style:normal;font-size:1.4rem;line-height:1.2}.mt b{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;font-weight:800;line-height:1.1}.mt span{font-size:.84rem;line-height:1.3;color:var(--text-mid)}.mt:hover{border-color:var(--gold)}.mt[aria-expanded=true]{border-color:var(--gold);border-bottom-color:var(--gold);background:#0f4a97}.mt:focus-visible,.ef:focus-visible{outline:3px solid var(--gold-light);outline-offset:2px}
 #panels.js>section{display:none}#panels.js>section.on{display:block}#panels .fade-up{opacity:1;transform:none}
 #panels .sec-title{margin-bottom:.4rem!important}.county-grid,.social-grid,.pollen-grid{margin-top:.8rem;gap:1rem}.county-box{padding:1rem 1.2rem}.county-list{line-height:1.75;font-size:.88rem}.social-card{padding:1rem}.social-icon{font-size:1.7rem;margin-bottom:.3rem}.shop-inner{padding:1.4rem 1.6rem}.contact-grid{gap:1.6rem}.contact-form-wrap{padding:1.2rem}
 #pollen .container>div{margin-top:.9rem!important;margin-bottom:1rem!important}.fw-aqgrid{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:.5rem!important}.fw-pograd{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:.5rem!important}.fw-aqgrid a,.fw-pograd a{padding:.55rem .4rem!important}
@@ -702,147 +702,9 @@ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)ret
 </section>
 
 <div class="stripe"></div>
-<!-- MORE: six tiles, each opens its part of the page -->
-<section id="more"><div class="container"><p class="sec-label">More From First Warn</p><h2 class="sec-title">Explore <span>More</span></h2><div class="mts"><button type="button" class="mt" data-p="pollen" aria-expanded="false" aria-controls="pollen"><i aria-hidden="true">🌿</i><b>Pollen &amp; Air</b><span>Air quality now, pollen by town</span></button><button type="button" class="mt" data-p="coverage" aria-expanded="false" aria-controls="coverage"><i aria-hidden="true">🗺️</i><b>Our Counties</b><span>See if your county is covered</span></button><button type="button" class="mt" data-p="tools" aria-expanded="false" aria-controls="tools"><i aria-hidden="true">🧮</i><b>Weather Tools</b><span>Calculator, definitions, apparel</span></button><button type="button" class="mt" data-p="social" aria-expanded="false" aria-controls="social"><i aria-hidden="true">📣</i><b>Follow Us</b><span>Facebook, TikTok and more</span></button><button type="button" class="mt" data-p="shop" aria-expanded="false" aria-controls="shop"><i aria-hidden="true">📚</i><b>Shop</b><span>Mogwai&rsquo;s Adventure and gear</span></button><button type="button" class="mt" data-p="connect" aria-expanded="false" aria-controls="connect"><i aria-hidden="true">✉️</i><b>Contact</b><span>Send Dr. Nick a message</span></button></div></div></section>
+<!-- MORE: five tiles, each opens its part of the page -->
+<section id="more"><div class="container"><p class="sec-label">More From First Warn</p><h2 class="sec-title">Explore <span>More</span></h2><div class="mts"><button type="button" class="mt" data-p="coverage" aria-expanded="false" aria-controls="coverage"><i aria-hidden="true">🗺️</i><b>Our Counties</b><span>See if your county is covered</span></button><button type="button" class="mt" data-p="tools" aria-expanded="false" aria-controls="tools"><i aria-hidden="true">🧮</i><b>Weather Tools</b><span>Calculator, definitions, apparel</span></button><button type="button" class="mt" data-p="social" aria-expanded="false" aria-controls="social"><i aria-hidden="true">📣</i><b>Follow Us</b><span>Facebook, TikTok and more</span></button><button type="button" class="mt" data-p="shop" aria-expanded="false" aria-controls="shop"><i aria-hidden="true">📚</i><b>Shop</b><span>Mogwai&rsquo;s Adventure and gear</span></button><button type="button" class="mt" data-p="connect" aria-expanded="false" aria-controls="connect"><i aria-hidden="true">✉️</i><b>Contact</b><span>Send Dr. Nick a message</span></button></div></div></section>
 <div id="panels">
-<!-- POLLEN & AIR QUALITY -->
-<section class="pollen-section" id="pollen">
-  <div class="container">
-    <p class="sec-label">Health & Air Quality</p>
-    <h2 class="sec-title">Pollen & <span>Air Quality</span></h2>
-    <p class="sec-body">Current pollen and air quality conditions for your coverage area. Click any card for the full detailed forecast.</p>
-
-    <!-- AIR QUALITY -->
-    <div style="margin-top:2rem;margin-bottom:2.5rem">
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;display:flex;align-items:center;gap:0.6rem">
-        <span style="display:block;width:28px;height:2px;background:var(--red)"></span>
-        💨 Air Quality Index right now
-      </div>
-      <div class="fade-up fw-aqgrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem">
-        <a href="https://www.airnow.gov/?city=St.%20Louis&amp;state=MO&amp;country=USA" target="_blank" rel="noopener" class="fw-aq" data-lat="38.627" data-lon="-90.199" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:1.1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#fff;margin-bottom:0.3rem">St. Louis MO</div>
-          <div class="fw-aqv" style="font-family:'Barlow Condensed',sans-serif;font-size:1.9rem;font-weight:800;color:#fff;line-height:1.1">—</div>
-          <div class="fw-aqc" style="font-size:0.72rem;color:var(--text-mid)">AirNow AQI →</div>
-        </a>
-        <a href="https://www.airnow.gov/?city=St.%20Charles&amp;state=MO&amp;country=USA" target="_blank" rel="noopener" class="fw-aq" data-lat="38.788" data-lon="-90.497" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:1.1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#fff;margin-bottom:0.3rem">St. Charles MO</div>
-          <div class="fw-aqv" style="font-family:'Barlow Condensed',sans-serif;font-size:1.9rem;font-weight:800;color:#fff;line-height:1.1">—</div>
-          <div class="fw-aqc" style="font-size:0.72rem;color:var(--text-mid)">AirNow AQI →</div>
-        </a>
-        <a href="https://www.airnow.gov/?city=Columbia&amp;state=MO&amp;country=USA" target="_blank" rel="noopener" class="fw-aq" data-lat="38.951" data-lon="-92.334" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:1.1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#fff;margin-bottom:0.3rem">Columbia MO</div>
-          <div class="fw-aqv" style="font-family:'Barlow Condensed',sans-serif;font-size:1.9rem;font-weight:800;color:#fff;line-height:1.1">—</div>
-          <div class="fw-aqc" style="font-size:0.72rem;color:var(--text-mid)">AirNow AQI →</div>
-        </a>
-        <a href="https://www.airnow.gov/?city=Jefferson%20City&amp;state=MO&amp;country=USA" target="_blank" rel="noopener" class="fw-aq" data-lat="38.577" data-lon="-92.173" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:1.1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#fff;margin-bottom:0.3rem">Jefferson City MO</div>
-          <div class="fw-aqv" style="font-family:'Barlow Condensed',sans-serif;font-size:1.9rem;font-weight:800;color:#fff;line-height:1.1">—</div>
-          <div class="fw-aqc" style="font-size:0.72rem;color:var(--text-mid)">AirNow AQI →</div>
-        </a>
-        <a href="https://www.airnow.gov/?city=Cape%20Girardeau&amp;state=MO&amp;country=USA" target="_blank" rel="noopener" class="fw-aq" data-lat="37.306" data-lon="-89.518" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:1.1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#fff;margin-bottom:0.3rem">Cape Girardeau MO</div>
-          <div class="fw-aqv" style="font-family:'Barlow Condensed',sans-serif;font-size:1.9rem;font-weight:800;color:#fff;line-height:1.1">—</div>
-          <div class="fw-aqc" style="font-size:0.72rem;color:var(--text-mid)">AirNow AQI →</div>
-        </a>
-        <a href="https://www.airnow.gov/?city=Belleville&amp;state=IL&amp;country=USA" target="_blank" rel="noopener" class="fw-aq" data-lat="38.52" data-lon="-89.984" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:1.1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#fff;margin-bottom:0.3rem">Belleville IL</div>
-          <div class="fw-aqv" style="font-family:'Barlow Condensed',sans-serif;font-size:1.9rem;font-weight:800;color:#fff;line-height:1.1">—</div>
-          <div class="fw-aqc" style="font-size:0.72rem;color:var(--text-mid)">AirNow AQI →</div>
-        </a>
-        <a href="https://www.airnow.gov/?city=Alton&amp;state=IL&amp;country=USA" target="_blank" rel="noopener" class="fw-aq" data-lat="38.891" data-lon="-90.184" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:1.1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#fff;margin-bottom:0.3rem">Alton IL</div>
-          <div class="fw-aqv" style="font-family:'Barlow Condensed',sans-serif;font-size:1.9rem;font-weight:800;color:#fff;line-height:1.1">—</div>
-          <div class="fw-aqc" style="font-size:0.72rem;color:var(--text-mid)">AirNow AQI →</div>
-        </a>
-        <a href="https://www.airnow.gov/?city=Carbondale&amp;state=IL&amp;country=USA" target="_blank" rel="noopener" class="fw-aq" data-lat="37.727" data-lon="-89.217" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:1.1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#fff;margin-bottom:0.3rem">Carbondale IL</div>
-          <div class="fw-aqv" style="font-family:'Barlow Condensed',sans-serif;font-size:1.9rem;font-weight:800;color:#fff;line-height:1.1">—</div>
-          <div class="fw-aqc" style="font-size:0.72rem;color:var(--text-mid)">AirNow AQI →</div>
-        </a>
-      </div>
-    </div>
-
-    <!-- POLLEN -->
-    <div>
-      <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem;display:flex;align-items:center;gap:0.6rem">
-        <span style="display:block;width:28px;height:2px;background:var(--red)"></span>
-        🌿 Pollen Forecast
-      </div>
-      <div class="fade-up fw-pograd" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem">
-        <a href="https://www.pollen.com/forecast/current/pollen/63101" target="_blank" rel="noopener" style="background:rgba(45,138,78,0.1);border:1px solid rgba(45,138,78,0.3);border-radius:4px;padding:1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#5ee080;margin-bottom:0.2rem">St. Louis</div>
-          <div style="font-size:0.75rem;color:var(--text-mid);margin-bottom:0.3rem">ZIP 63101</div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold)">View Pollen Count →</div>
-        </a>
-        <a href="https://www.pollen.com/forecast/current/pollen/63301" target="_blank" rel="noopener" style="background:rgba(45,138,78,0.1);border:1px solid rgba(45,138,78,0.3);border-radius:4px;padding:1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#5ee080;margin-bottom:0.2rem">St. Charles</div>
-          <div style="font-size:0.75rem;color:var(--text-mid);margin-bottom:0.3rem">ZIP 63301</div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold)">View Pollen Count →</div>
-        </a>
-        <a href="https://www.pollen.com/forecast/current/pollen/65201" target="_blank" rel="noopener" style="background:rgba(45,138,78,0.1);border:1px solid rgba(45,138,78,0.3);border-radius:4px;padding:1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#5ee080;margin-bottom:0.2rem">Columbia MO</div>
-          <div style="font-size:0.75rem;color:var(--text-mid);margin-bottom:0.3rem">ZIP 65201</div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold)">View Pollen Count →</div>
-        </a>
-        <a href="https://www.pollen.com/forecast/current/pollen/65101" target="_blank" rel="noopener" style="background:rgba(45,138,78,0.1);border:1px solid rgba(45,138,78,0.3);border-radius:4px;padding:1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#5ee080;margin-bottom:0.2rem">Jefferson City</div>
-          <div style="font-size:0.75rem;color:var(--text-mid);margin-bottom:0.3rem">ZIP 65101</div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold)">View Pollen Count →</div>
-        </a>
-        <a href="https://www.pollen.com/forecast/current/pollen/65401" target="_blank" rel="noopener" style="background:rgba(45,138,78,0.1);border:1px solid rgba(45,138,78,0.3);border-radius:4px;padding:1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#5ee080;margin-bottom:0.2rem">Rolla</div>
-          <div style="font-size:0.75rem;color:var(--text-mid);margin-bottom:0.3rem">ZIP 65401</div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold)">View Pollen Count →</div>
-        </a>
-        <a href="https://www.pollen.com/forecast/current/pollen/63640" target="_blank" rel="noopener" style="background:rgba(45,138,78,0.1);border:1px solid rgba(45,138,78,0.3);border-radius:4px;padding:1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#5ee080;margin-bottom:0.2rem">Farmington</div>
-          <div style="font-size:0.75rem;color:var(--text-mid);margin-bottom:0.3rem">ZIP 63640</div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold)">View Pollen Count →</div>
-        </a>
-        <a href="https://www.pollen.com/forecast/current/pollen/63701" target="_blank" rel="noopener" style="background:rgba(45,138,78,0.1);border:1px solid rgba(45,138,78,0.3);border-radius:4px;padding:1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#5ee080;margin-bottom:0.2rem">Cape Girardeau</div>
-          <div style="font-size:0.75rem;color:var(--text-mid);margin-bottom:0.3rem">ZIP 63701</div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold)">View Pollen Count →</div>
-        </a>
-        <a href="https://www.pollen.com/forecast/current/pollen/63901" target="_blank" rel="noopener" style="background:rgba(45,138,78,0.1);border:1px solid rgba(45,138,78,0.3);border-radius:4px;padding:1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#5ee080;margin-bottom:0.2rem">Poplar Bluff</div>
-          <div style="font-size:0.75rem;color:var(--text-mid);margin-bottom:0.3rem">ZIP 63901</div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold)">View Pollen Count →</div>
-        </a>
-        <a href="https://www.pollen.com/forecast/current/pollen/62002" target="_blank" rel="noopener" style="background:rgba(45,138,78,0.1);border:1px solid rgba(45,138,78,0.3);border-radius:4px;padding:1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#5ee080;margin-bottom:0.2rem">Alton IL</div>
-          <div style="font-size:0.75rem;color:var(--text-mid);margin-bottom:0.3rem">ZIP 62002</div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold)">View Pollen Count →</div>
-        </a>
-        <a href="https://www.pollen.com/forecast/current/pollen/62220" target="_blank" rel="noopener" style="background:rgba(45,138,78,0.1);border:1px solid rgba(45,138,78,0.3);border-radius:4px;padding:1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#5ee080;margin-bottom:0.2rem">Belleville IL</div>
-          <div style="font-size:0.75rem;color:var(--text-mid);margin-bottom:0.3rem">ZIP 62220</div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold)">View Pollen Count →</div>
-        </a>
-        <a href="https://www.pollen.com/forecast/current/pollen/62901" target="_blank" rel="noopener" style="background:rgba(45,138,78,0.1);border:1px solid rgba(45,138,78,0.3);border-radius:4px;padding:1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#5ee080;margin-bottom:0.2rem">Carbondale IL</div>
-          <div style="font-size:0.75rem;color:var(--text-mid);margin-bottom:0.3rem">ZIP 62901</div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold)">View Pollen Count →</div>
-        </a>
-        <a href="https://www.pollen.com/forecast/current/pollen/62864" target="_blank" rel="noopener" style="background:rgba(45,138,78,0.1);border:1px solid rgba(45,138,78,0.3);border-radius:4px;padding:1rem;text-decoration:none;text-align:center;display:block">
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#5ee080;margin-bottom:0.2rem">Mount Vernon IL</div>
-          <div style="font-size:0.75rem;color:var(--text-mid);margin-bottom:0.3rem">ZIP 62864</div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold)">View Pollen Count →</div>
-        </a>
-      </div>
-      <a href="forecast-center.html#allergy" class="btn-red" style="display:inline-block">🌿 Full Allergy &amp; Air Quality Forecast →</a>
-    </div>
-<script>
-(function(){var c=[].slice.call(document.querySelectorAll('.fw-aq'));if(!c.length)return;
-var u='https://air-quality-api.open-meteo.com/v1/air-quality?current=us_aqi&latitude='+c.map(function(e){return e.dataset.lat}).join(',')+'&longitude='+c.map(function(e){return e.dataset.lon}).join(',');
-function cat(v){return v<=50?['Good','#2f9e44']:v<=100?['Moderate','#e6b800']:v<=150?['Unhealthy for sensitive groups','#f08c00']:v<=200?['Unhealthy','#d62828']:v<=300?['Very unhealthy','#8e3bbf']:['Hazardous','#7a1f3d']}
-fetch(u).then(function(r){return r.json()}).then(function(d){if(!Array.isArray(d))d=[d];d.forEach(function(x,i){var v=x&&x.current&&x.current.us_aqi;if(v==null||!c[i])return;var k=cat(v);c[i].querySelector('.fw-aqv').textContent=Math.round(v);c[i].querySelector('.fw-aqv').style.color=k[1];c[i].querySelector('.fw-aqc').textContent=k[0]+' · AirNow →';})}).catch(function(){});})();
-</script>
-
-  </div>
-</section>
-
-
 <section class="coverage-section" id="coverage">
   <div class="container">
     <p class="sec-label">Coverage Area</p>
@@ -983,6 +845,7 @@ fetch(u).then(function(r){return r.json()}).then(function(d){if(!Array.isArray(d
 
 </div>
 <script>
+if(location.hash==='#pollen')location.replace('/forecast-center.html#allergy');
 (function(){var P=document.getElementById('panels'),B=[].slice.call(document.querySelectorAll('.mt')),S=B.map(function(b){return document.getElementById(b.dataset.p)}),t=0,now='';P.classList.add('js');
 function open(k,go){now=k;B.forEach(function(b,i){var on=b.dataset.p===k;b.setAttribute('aria-expanded',on);S[i].classList.toggle('on',on)});if(k&&go)document.getElementById('more').scrollIntoView({block:'start'})}
 var hover=window.matchMedia&&matchMedia('(hover:hover) and (min-width:900px)').matches;
@@ -1014,7 +877,7 @@ function hash(){var k=location.hash.slice(1);if(B.some(function(b){return b.data
         <a href="advertise.html">Advertise / Sponsor</a>
         <a href="privacy.html">Privacy Policy</a>
         <a href="#coverage">Coverage Area</a>
-        <a href="#pollen">Pollen & Air Quality</a>
+        <a href="/forecast-center.html#allergy">Pollen & Air Quality</a>
         <a href="calculator.html">Weather Calculator</a>
         <a href="definitions.html">Weather Definitions</a>
         <a href="store.html">Apparel Store (Coming Soon)</a>
