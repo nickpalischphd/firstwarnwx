@@ -21,8 +21,9 @@ permissions:
   pages: write
   id-token: write
 
+# Page changes and map updates each have their own line, so a page change never waits for a slow model.
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name == 'push' && 'push' || 'maps' }}
   cancel-in-progress: false
 
 jobs:
@@ -92,6 +93,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # always the newest pages, even if they changed while the maps were being made
       - name: Collect the maps
         uses: actions/download-artifact@v4
         with:
@@ -117,6 +120,10 @@ jobs:
           path: _site
   deploy:
     needs: build
+    if: needs.build.result == 'success'
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     environment:
       name: github-pages
