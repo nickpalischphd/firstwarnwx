@@ -3,7 +3,7 @@ For the newest GFS and ECMWF runs it takes the wind and height of the 250, 300 a
   upper/latest.json                          runs, hours, grid and the highs and lows found on each map
   upper/<model>/<level>/<run>_<hour>.json    wind on a half-degree grid: base64 of signed bytes, all u then all v
 Usage: python3 upper.py OUTDIR"""
-import base64, datetime as dt, json, os, shutil, sys
+import base64, datetime as dt, gzip, json, os, shutil, sys, time
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import pygrib
@@ -14,8 +14,11 @@ W, E, S, N, RES = -180.0, -44.0, 10.0, 74.0, 0.5
 NX, NY = int(round((E - W) / RES)) + 1, int(round((N - S) / RES)) + 1
 SCALE = 0.8                                   # meters per second in one step
 LEVELS = (250, 300, 500)
+MORE = (200, 700, 850, 925)                    # newer heights: the same bytes, zipped and not base64, in <run>_<hour>.gz
+ALL = LEVELS + MORE
 HOURS = list(range(0, 169, 6))
 VER = 1
+STOP = time.time() + 15 * 60                  # the ECMWF server can be slow: stop there, publish what is done, and get the rest next time
 lon = W + np.arange(NX) * RES; lat = N - np.arange(NY) * RES   # rows run north to south
 
 def ranges(m, run, fh):
@@ -26,7 +29,7 @@ def ranges(m, run, fh):
     if m.key == 'gfs':
         lines = ml.parse_idx(txt)
         for v, g in (('u', 'UGRD'), ('v', 'VGRD'), ('z', 'HGT')):
-            for p in LEVELS:
+            for p in ALL:
                 hit = ml.find_plain(lines, ':%s:%d mb:' % (g, p))
                 if hit: got[v, p] = hit
     else:
@@ -34,7 +37,7 @@ def ranges(m, run, fh):
             try: j = json.loads(line)
             except ValueError: continue
             v = {'u': 'u', 'v': 'v', 'gh': 'z'}.get(j.get('param'))
-            if v and j.get('levtype') == 'pl' and str(j.get('levelist')) in {str(p) for p in LEVELS}:
+            if v and j.get('levtype') == 'pl' and str(j.get('levelist')) in {str(p) for p in ALL}:
                 got[v, int(j['levelist'])] = (j['_offset'], j['_offset'] + j['_length'] - 1)
     return got
 
@@ -60,17 +63,21 @@ def centers(z):
     return sorted(out, key=lambda c: -c[3])[:12]
 
 def hour(m, run, fh, rid):
+    if time.time() > STOP: return None
     got = ranges(m, run, fh)
-    if any((v, p) not in got for v in 'uvz' for p in LEVELS): return None
+    if any((v, p) not in got for v in 'uvz' for p in ALL): return None
     # neighbouring messages are fetched one by one: they are small and sit far apart in the file
     data = {k: ml.get(m.url(run, fh), r) for k, r in got.items()}
     if not all(data.values()): return None
     f = {k: regrid(b) for k, b in data.items()}; hl = {}
-    for p in LEVELS:
+    for p in ALL:
         uv = np.concatenate([f['u', p].ravel(), f['v', p].ravel()])
         q = np.clip(np.round(np.nan_to_num(uv) / SCALE), -127, 127).astype('int8')
         d = os.path.join(OUT, m.key, str(p)); os.makedirs(d, exist_ok=True)
-        with open(os.path.join(d, '%s_%03d.json' % (rid, fh)), 'w') as fp: json.dump({'d': base64.b64encode(q.tobytes()).decode()}, fp)
+        if p in LEVELS:
+            with open(os.path.join(d, '%s_%03d.json' % (rid, fh)), 'w') as fp: json.dump({'d': base64.b64encode(q.tobytes()).decode()}, fp)
+        else:
+            with open(os.path.join(d, '%s_%03d.gz' % (rid, fh)), 'wb') as fp: fp.write(gzip.compress(q.tobytes(), 9, mtime=0))
         hl[str(p)] = centers(f['z', p])
     return hl
 
@@ -80,6 +87,11 @@ def newest(m, now):
         if run.hour % (6 if m.key == 'gfs' else 12) == 0 and ml.get(m.url(run, HOURS[-1], True), text=True): return run
     return None
 
+def save(man, lp, now):
+    man['made'] = now.strftime('%Y-%m-%dT%H:%M:%SZ'); os.makedirs(OUT, exist_ok=True)
+    with open(lp + '.tmp', 'w') as fp: json.dump(man, fp, separators=(',', ':'))
+    os.replace(lp + '.tmp', lp)
+
 def main():
     now = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
     lp = os.path.join(OUT, 'latest.json'); old = {}
@@ -87,12 +99,12 @@ def main():
         old = json.load(open(lp))
         if old.get('ver') != VER: old = {}
     except Exception: pass
-    man = {'ver': VER, 'grid': {'w': W, 'n': N, 'res': RES, 'nx': NX, 'ny': NY, 'scale': SCALE}, 'levels': list(LEVELS), 'models': dict(old.get('models', {}))}; changed = False
+    man = {'ver': VER, 'grid': {'w': W, 'n': N, 'res': RES, 'nx': NX, 'ny': NY, 'scale': SCALE}, 'levels': list(ALL), 'zipped': list(MORE), 'models': dict(old.get('models', {}))}; changed = False
     for m, name in ((ml.GFS(), 'GFS'), (ml.ECMWF(), 'ECMWF')):
         run = newest(m, now)
         if run is None: ml.log('upper', m.key, 'no run found'); continue
         rid = run.strftime('%Y%m%d%H')
-        have = man['models'].get(m.key, {}); have = have if have.get('run') == rid else {}
+        have = man['models'].get(m.key, {}); have = have if have.get('run') == rid and have.get('lv') == list(ALL) else {}
         got = {int(h): v for h, v in have.get('hl', {}).items()}; need = [h for h in HOURS if h not in got]   # an hour that failed last time is tried again
         if not need: continue
         with ThreadPoolExecutor(4 if m.key == 'gfs' else 2) as ex: res = list(ex.map(lambda h: hour(m, run, h, rid), need))
@@ -100,13 +112,12 @@ def main():
         if not fresh: ml.log('upper', m.key, rid, 'nothing new'); continue
         ml.log('upper', m.key, rid, len(hrs), 'of', len(HOURS), 'hours')
         if len(hrs) < 8: continue
-        man['models'][m.key] = {'name': name, 'run': rid, 'hours': hrs, 'hl': {str(h): got[h] for h in hrs}}; changed = True
-        for p in LEVELS:
+        man['models'][m.key] = {'name': name, 'run': rid, 'lv': list(ALL), 'hours': hrs, 'hl': {str(h): got[h] for h in hrs}}; changed = True; save(man, lp, now)
+        for p in ALL:
             d = os.path.join(OUT, m.key, str(p))
             for f in os.listdir(d):
                 if not f.startswith(rid + '_'): os.remove(os.path.join(d, f))
-    if man['models']:
-        man['made'] = now.strftime('%Y-%m-%dT%H:%M:%SZ'); os.makedirs(OUT, exist_ok=True); json.dump(man, open(lp, 'w'), separators=(',', ':'))
+    if man['models']: save(man, lp, now)
     if not changed: open(os.path.join(os.path.dirname(OUT) or '.', 'SKIP'), 'w').close()
 if __name__ == '__main__':
     try: main()
