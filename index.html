@@ -48,7 +48,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(8,12,24,0.97
 .mobile-menu a:hover{color:var(--gold)}
 
 /* ALERTS BANNER */
-#alertsBanner{display:none;background:linear-gradient(90deg,var(--red-dark),var(--red),var(--red-dark));padding:0.7rem 1.5rem;text-align:center;position:relative;z-index:190;margin-top:56px;border-bottom:1px solid rgba(255,255,255,0.2)}
+#alertsBanner{display:none;background:linear-gradient(90deg,var(--red-dark),var(--red),var(--red-dark));padding:0.7rem 1.5rem;text-align:center;position:relative;z-index:190;margin-top:86px;border-bottom:1px solid rgba(255,255,255,0.2)}
 #alertsBanner.show{display:block}
 .alert-banner-inner{display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap}
 .alert-banner-icon{font-size:1.5rem;animation:shake 0.6s infinite}
@@ -368,10 +368,13 @@ footer{border-top-color:var(--gold)}
 <style id="fw-navfit">@media(min-width:1100px) and (max-width:1500px){nav{padding:0 1rem}.nav-links{gap:.8rem;margin-left:1rem}.nav-links a{font-size:.68rem;letter-spacing:.04em}.nav-alert-btn{padding:.35rem .6rem;white-space:nowrap}}@media(min-width:769px) and (max-width:1099px){.nav-links{display:none}.hamburger{display:flex}}</style>
 <style>.footer-brand img{max-width:100%;height:auto}.footer-grid>*{min-width:0}.footer-grid a{overflow-wrap:anywhere}</style>
 <style id="tight">
-nav{height:56px}.nav-brand img{height:31px}.mobile-menu{top:56px;max-height:calc(100vh - 56px);overflow:auto}
-section[id],#alert-map{scroll-margin-top:62px}
-.hero{min-height:0;padding:calc(56px + 1.5rem) 2rem 1.6rem}.hero h1{font-size:clamp(2.3rem,5.2vw,4.3rem);line-height:.95;margin-bottom:.45rem}.hero h1 span{display:inline;margin-left:.24em}.hero-eyebrow{margin-bottom:.6rem}.hero-tagline{font-size:clamp(1rem,1.9vw,1.3rem);margin-bottom:.45rem}.hero-desc{font-size:1rem;line-height:1.5;margin-bottom:1rem}.hero-btns{gap:.6rem}.hero .btn-red,.hero .btn-outline-w{padding:.65rem 1.15rem;font-size:.84rem;letter-spacing:.09em}
-.ticker{padding:.35rem 0}
+nav{height:56px}.nav-brand img{height:31px}.mobile-menu{top:86px;max-height:calc(100vh - 86px);overflow:auto}
+section[id],#alert-map{scroll-margin-top:92px}
+.hero{min-height:0;padding:calc(86px + 1.4rem) 2rem 1.6rem}.hero h1{font-size:clamp(2.3rem,5.2vw,4.3rem);line-height:.95;margin-bottom:.45rem}.hero h1 span{display:inline;margin-left:.24em}.hero-eyebrow{margin-bottom:.6rem}.hero-tagline{font-size:clamp(1rem,1.9vw,1.3rem);margin-bottom:.45rem}.hero-desc{font-size:1rem;line-height:1.5;margin-bottom:1rem}.hero-btns{gap:.6rem}.hero .btn-red,.hero .btn-outline-w{padding:.65rem 1.15rem;font-size:.84rem;letter-spacing:.09em}
+.ticker{position:fixed;top:0;left:0;right:0;z-index:202;height:30px;padding:0;border:0;display:flex;align-items:center}.ticker::before{content:attr(data-l);padding:0 1rem}.ticker:not([data-l])::before{content:'⚡ FIRST WARN WX'}.ticker-inner a{display:contents;color:inherit;text-decoration:none}.ticker:hover .ticker-inner{animation-play-state:paused}
+.ticker.warn{background:linear-gradient(90deg,#a51d1d,#d62828,#a51d1d)}.ticker.warn::before{background:#fff;color:#a51d1d}.ticker.watch{background:#b04a06}.ticker.watch::before{background:#fff;color:#8f3a02}
+@media(prefers-reduced-motion:reduce){.ticker-inner{animation:none}}
+nav{top:30px}#nwsAlertsFeed{padding:.8rem 1.6rem}#alertsBanner.show~#nwsAlertsFeed{margin-top:0!important}#nwsAlertsFeed.show~.hero,#alertsBanner.show~.hero{padding-top:1.4rem}#alertsList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:.6rem}#alertsList .alert-item{margin:0}.alerts-feed-title{margin-bottom:.5rem}
 .radar-section,.forecast-section,.coverage-section,.pollen-section,.social-section,.shop-section,.contact-section{padding:1.7rem 1.6rem}#forecast-center,#signup,#tools{padding:1.7rem 1.6rem!important}#window{padding:1.7rem 1.6rem!important}#now{padding:.9rem 1.6rem!important}
 .sec-label{margin-bottom:.35rem}.sec-title{font-size:clamp(1.55rem,2.6vw,2.1rem);margin-bottom:.45rem!important}.sec-body{line-height:1.55}
 #now .container{display:grid;grid-template-columns:auto 1fr;gap:.2rem 2.2rem;align-items:center}#now .container>div:first-child{flex-direction:column;align-items:flex-start!important;gap:.45rem!important}#nowBox{margin-top:0!important}#nowT{font-size:2.7rem!important}#nowIco{font-size:2.4rem!important}#nowAt{grid-column:1/-1;margin-top:.2rem!important}
@@ -401,10 +404,30 @@ footer{padding:1.6rem 2rem 1rem}.footer-brand img{max-width:min(100%,300px)!impo
 @media(max-width:1099px){.fw-fcgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.mts{grid-template-columns:repeat(3,minmax(0,1fr))}.fw-aqgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}.fw-pograd{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 @media(max-width:899px){.fw-media{grid-template-columns:repeat(2,minmax(0,1fr))}.lv-map{grid-column:1/-1}.fw-mini iframe,.fw-mini img{min-height:230px}.fc-row{grid-template-columns:minmax(0,1fr)}.su article p{display:none}}
 @media(max-width:768px){.footer-grid{grid-template-columns:1fr}}
-@media(max-width:600px){.radar-section,.forecast-section,.coverage-section,.pollen-section,.social-section,.shop-section,.contact-section,#more{padding:1.3rem .9rem}#forecast-center,#signup,#tools,#window{padding:1.3rem .9rem!important}#now{padding:.8rem .9rem!important}#now .container{grid-template-columns:minmax(0,1fr)}#now .container>div:first-child{flex-direction:row;align-items:center!important}.hero{padding:calc(56px + 1.1rem) 1rem 1.2rem}.hero-desc{display:none}.hero-btns{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.hero .btn-red,.hero .btn-outline-w{padding:.6rem .4rem;font-size:.8rem;letter-spacing:.03em;min-height:44px;display:flex;align-items:center;justify-content:center}.fw-fcgrid,.mts,.fw-aqgrid,.fw-pograd{grid-template-columns:repeat(2,minmax(0,1fr))!important}.fg-grid{grid-template-columns:repeat(2,1fr)}.fw-media{grid-template-columns:minmax(0,1fr)}.fw-mini iframe,.fw-mini img{min-height:250px}#winCard{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:600px){.radar-section,.forecast-section,.coverage-section,.pollen-section,.social-section,.shop-section,.contact-section,#more{padding:1.3rem .9rem}#forecast-center,#signup,#tools,#window{padding:1.3rem .9rem!important}#now{padding:.8rem .9rem!important}#now .container{grid-template-columns:minmax(0,1fr)}#now .container>div:first-child{flex-direction:row;align-items:center!important}.hero{padding:calc(86px + 1rem) 1rem 1.2rem}.hero-desc{display:none}.hero-btns{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.hero .btn-red,.hero .btn-outline-w{padding:.6rem .4rem;font-size:.8rem;letter-spacing:.03em;min-height:44px;display:flex;align-items:center;justify-content:center}.fw-fcgrid,.mts,.fw-aqgrid,.fw-pograd{grid-template-columns:repeat(2,minmax(0,1fr))!important}.fg-grid{grid-template-columns:repeat(2,1fr)}.fw-media{grid-template-columns:minmax(0,1fr)}.fw-mini iframe,.fw-mini img{min-height:250px}#winCard{grid-template-columns:minmax(0,1fr)!important}}
 </style>
 </head>
 <body>
+
+<!-- SCROLLING BAR: very top of the page. Turns red for a warning, orange for a watch or advisory. -->
+<div class="ticker" id="ticker">
+  <div class="ticker-inner">
+    <span>⛅ First Warn Weather — First. Accurate. Trusted.</span>
+    <span>📍 St. Louis Metro · Central MO · Southeast MO · Southern IL</span>
+    <span>⚡ Follow @nickwx on TikTok for live weather updates</span>
+    <span>📘 Facebook: facebook.com/nickswx for daily forecasts</span>
+    <span>🌪️ Severe weather? Check First Warn Alert Day forecasts</span>
+    <span>🏅 NWS Weather-Ready Nation Ambassador</span>
+    <span>📚 Mogwai's Adventure — Now Available!</span>
+    <span>⛅ First Warn Weather — First. Accurate. Trusted.</span>
+    <span>📍 St. Louis Metro · Central MO · Southeast MO · Southern IL</span>
+    <span>⚡ Follow @nickwx on TikTok for live weather updates</span>
+    <span>📘 Facebook: facebook.com/nickswx for daily forecasts</span>
+    <span>🌪️ Severe weather? Check First Warn Alert Day forecasts</span>
+    <span>🏅 NWS Weather-Ready Nation Ambassador</span>
+    <span>📚 Mogwai's Adventure — Now Available!</span>
+  </div>
+</div>
 
 <!-- NAV -->
 <nav>
@@ -463,7 +486,7 @@ footer{padding:1.6rem 2rem 1rem}.footer-brand img{max-width:min(100%,300px)!impo
 </div>
 
 <!-- NWS ALERTS FEED -->
-<div id="nwsAlertsFeed" style="margin-top:56px">
+<div id="nwsAlertsFeed" style="margin-top:86px">
   <div class="container">
     <div class="alerts-feed-title">⚠️ Active Weather Alerts — First Warn Coverage Area</div>
     <div id="alertsList"></div>
@@ -487,26 +510,6 @@ footer{padding:1.6rem 2rem 1rem}.footer-brand img{max-width:min(100%,300px)!impo
     </div>
   </div>
 </section>
-
-<!-- TICKER -->
-<div class="ticker">
-  <div class="ticker-inner">
-    <span>⛅ First Warn Weather — First. Accurate. Trusted.</span>
-    <span>📍 St. Louis Metro · Central MO · Southeast MO · Southern IL</span>
-    <span>⚡ Follow @nickwx on TikTok for live weather updates</span>
-    <span>📘 Facebook: facebook.com/nickswx for daily forecasts</span>
-    <span>🌪️ Severe weather? Check First Warn Alert Day forecasts</span>
-    <span>🏅 NWS Weather-Ready Nation Ambassador</span>
-    <span>📚 Mogwai's Adventure — Now Available!</span>
-    <span>⛅ First Warn Weather — First. Accurate. Trusted.</span>
-    <span>📍 St. Louis Metro · Central MO · Southeast MO · Southern IL</span>
-    <span>⚡ Follow @nickwx on TikTok for live weather updates</span>
-    <span>📘 Facebook: facebook.com/nickswx for daily forecasts</span>
-    <span>🌪️ Severe weather? Check First Warn Alert Day forecasts</span>
-    <span>🏅 NWS Weather-Ready Nation Ambassador</span>
-    <span>📚 Mogwai's Adventure — Now Available!</span>
-  </div>
-</div>
 
 <div class="stripe"></div>
 
@@ -1070,6 +1073,22 @@ function toggleMenu(){
 const MO_COUNTIES=['MOC009','MOC019','MOC023','MOC031','MOC033','MOC051','MOC055','MOC065','MOC069','MOC071','MOC073','MOC093','MOC099','MOC113','MOC123','MOC125','MOC133','MOC141','MOC143','MOC151','MOC157','MOC161','MOC163','MOC179','MOC181','MOC183','MOC186','MOC187','MOC189','MOC195','MOC207','MOC207','MOC219','MOC221','MOC223','MOC227'];
 const IL_COUNTIES=['ILC001','ILC003','ILC005','ILC013','ILC027','ILC055','ILC061','ILC077','ILC081','ILC083','ILC087','ILC117','ILC119','ILC133','ILC135','ILC145','ILC149','ILC157','ILC163','ILC181','ILC189','ILC199'];
 
+const tickerHome=document.querySelector('.ticker-inner').innerHTML;
+function setTicker(list){
+  const box=document.getElementById('ticker'),inn=box.querySelector('.ticker-inner'),e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const rank=a=>/warning|emergency/i.test(a.properties?.event||'')?0:/watch/i.test(a.properties?.event||'')?1:2;
+  box.classList.remove('warn','watch');
+  if(!list.length){box.removeAttribute('data-l');if(box.dataset.on){inn.innerHTML=tickerHome;inn.style.animationDuration='';delete box.dataset.on;}return;}
+  const L=[...list].sort((a,b)=>rank(a)-rank(b)),red=rank(L[0])===0;
+  box.classList.add(red?'warn':'watch');box.dataset.l=red?'⚠️ WARNING':'⚠️ WEATHER ALERT';box.dataset.on='1';
+  let one=L.slice(0,12).map(a=>{const p=a.properties,t=p.ends||p.expires,c=(p.areaDesc||'').split(/;\s*/).filter(Boolean),d=t&&new Date(t),same=d&&d.toDateString()===new Date().toDateString();
+    return `<span>${e(p.event)}: ${e(c.slice(0,5).join(' · '))}${c.length>5?` and ${c.length-5} more`:''}${d?` · until ${d.toLocaleString('en-US',same?{hour:'numeric',minute:'2-digit'}:{weekday:'short',hour:'numeric',minute:'2-digit'})}`:''}</span>`}).join('');
+  if(one.length<700)one+=`<span>${red?'Take shelter or act now if you are in the warned area.':'Stay weather aware.'} Tap for full alerts</span>`;
+  while(one.replace(/<[^>]*>/g,'').length<220)one+=one;
+  const html=`<a href="alerts.html">${one}${one}</a>`;if(inn.innerHTML!==html)inn.innerHTML=html;
+  inn.style.animationDuration=Math.max(30,Math.round(one.replace(/<[^>]*>/g,'').length/7))+'s';
+}
+
 async function loadNWSAlerts(){
   try{
     const [moRes,ilRes]=await Promise.all([
@@ -1102,10 +1121,9 @@ async function loadNWSAlerts(){
       seen.add(a.id);return true;
     });
 
+    setTicker(unique);
     if(unique.length>0){
-      document.getElementById('alertsBanner').classList.add('show');
       document.getElementById('nwsAlertsFeed').classList.add('show');
-      document.getElementById('nwsAlertsFeed').style.marginTop='0';
 
       // Build summary of alert types for the red banner
       const alertTypes=[...new Set(unique.map(a=>a.properties?.event||'Alert'))];
@@ -1128,6 +1146,7 @@ async function loadNWSAlerts(){
         </div>`;
       }).join('');
     } else {
+      document.getElementById('nwsAlertsFeed').classList.remove('show');
       document.getElementById('alertSummary').textContent='No active warnings or watches for your area';
     }
   }catch(e){console.log('NWS alerts unavailable',e);}
@@ -1338,7 +1357,7 @@ loadNWSAlerts();
 loadForecast();
 observeFadeUps();
 window.addEventListener('scroll',observeFadeUps,{passive:true});
-setInterval(loadNWSAlerts,300000);
+setInterval(loadNWSAlerts,60000);
 </script>
 <!-- First Warn LIVE banner: shows when Dr. Nick goes live from the Discussion Poster -->
 <a id="fwLiveBar" href="/app.html#live" style="display:none;position:sticky;top:0;z-index:9999;background:linear-gradient(90deg,#8e0000,#e53935);color:#fff;text-align:center;padding:12px 16px;font:900 italic 17px/1.3 Archivo,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em;text-decoration:none;box-shadow:0 6px 18px rgba(229,57,53,.45)"><span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#fff;margin-right:10px;vertical-align:1px;animation:fwblink 1s infinite"></span>Live now: <span id="fwLiveTitle">First Warn Weather</span> &middot; Watch &rsaquo;</a>
