@@ -3,13 +3,15 @@ name: Publish website and Model Lab maps
 # Publishes firstwarnwx.com from the main branch together with fresh model maps.
 # Each model is made in its own job, side by side, with its own time limit, so one slow
 # or stuck model can't hold up the others or the website. Maps are kept in the Actions
-# cache, never committed. Runs on every push to main, twice an hour, and on demand.
+# cache, never committed. Runs on every push to main, about every half hour, and on demand.
 on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 * * * *'
-    - cron: '47 * * * *'
+    # GitHub skips a lot of timed runs when it is busy, so ask at three odd minutes. Extra runs wait in line and only make what is new.
+    - cron: '11 * * * *'
+    - cron: '31 * * * *'
+    - cron: '53 * * * *'
   workflow_dispatch:
 
 permissions:
