@@ -103,7 +103,7 @@ jobs:
       - name: Put the site together
         run: |
           mkdir -p _site
-          rsync -a --exclude '.git' --exclude '.github' --exclude 'tools' --exclude 'models-data' --exclude '_site' ./ _site/
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'tools' --exclude 'models-data' --exclude 'packs' --exclude '_site' ./ _site/
           mkdir -p _site/models-data && rsync -a --exclude SKIP models-data/ _site/models-data/
           python3 tools/site/words.py _site || echo 'kept the pages as they are'
           touch _site/.nojekyll
