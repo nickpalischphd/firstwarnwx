@@ -1,0 +1,33 @@
+polar aifs 2026123100 29 of 31 hours
+polar gfs 2026123106 33 of 33 hours
+polar ecmwf 2026123100 26 of 31 hours
+polar gefs 2026123106 33 of 33 hours
+polar aifsens 2026123100 16 of 16 hours
+polar ecens 2026123100 13 of 16 hours
+polar gefsens 2026123106 17 of 17 hours
+
+real	11m49.493s
+user	0m54.249s
+sys	0m2.306s
+polar aifs 2026123100 29 of 31 hours
+polar gfs 2026123106 33 of 33 hours
+polar ecmwf 2026123100 26 of 31 hours
+polar gefs 2026123106 33 of 33 hours
+polar aifsens 2026123100 16 of 16 hours
+polar ecens 2026123100 13 of 16 hours
+polar gefsens 2026123106 17 of 17 hours
+8.4M	/tmp/res/polar
+polar aifs 2026123100 31 of 31 hours
+polar ecmwf 2026123100 31 of 31 hours
+polar ecens 2026123100 16 of 16 hours
+
+real	3m37.298s
+user	0m5.234s
+sys	0m0.440s
+log.txt
+polar
+run.txt
+MO 5.3 s 576 33 76719 [{'meta': {'ll': [-93.7075, 39.0733], 'sids': ['233838 2', 'USC00233838 6', 'HIGM7 7'], 'name': 'HIGGINSVILLE'}, 'data': ['1.0', '4.1']}, {'meta': {'ll': [-94.26434, 38.81045], 'sids': ['03983 1', '236745 2', 'EAX 3', 'KEAX 5', 'USC00236745 6', 'PLHM7 7', 'PHLM7 7', 'EAX 7'], 'name': 'PLEASANT HILL WFO'}, 'data': ['0.4', '5.8']}, {'meta': {'ll': [-92.32044, 38.94243], 'sids': ['231801 2', 'USC00231801 6', 'UMCM7 7', 'mo1801 12'], 'name': 'COLUMBIA U OF M'}, 'data': ['1.2', '4.2']}] *
+CO 21.4 s 1299 77 172965 [{'meta': {'ll': [-102.26085, 39.3062], 'sids': ['051121 2', 'USC00051121 6', 'BRLC2 7'], 'name': 'BURLINGTON'}, 'data': ['1.3', '11.4']}, {'meta': {'ll': [-106.1898, 39.3671], 'sids': ['051660 2', 'USC00051660 6', 'CLXC2 7'], 'name': 'CLIMAX'}, 'data': ['53.0', '98.0']}, {'meta': {'ll': [-105.6785, 39.46075], 'sids': ['053530 2', 'USC00053530 6', 'GRTC2 7'], 'name': 'GRANT'}, 'data': ['14.5', '27.3']}] *
+NY 6.9 s 620 60 82678 [{'meta': {'ll': [-72.2977, 40.952], 'sids': ['300889 2', 'USC00300889 6', 'BDGN6 7'], 'name': 'BRIDGEHAMPTON'}, 'data': ['0.0', '4.0']}, {'meta': {'ll': [-73.10181, 40.79389], 'sids': ['04781 1', '304130 2', 'ISP 3', '72505 4', 'KISP 5', 'USW00004781 6', 'ISP 7', 'USW00004781 32'], 'name': 'ISLIP-LI MACARTHUR AP'}, 'data': ['0.5', '4.8']}, {'meta': {'ll': [-73.88027, 40.77945], 'sids': ['14732 1', '305811 2', 'LGA 3', '72503 4', 'KLGA 5', 'USW00014732 6', 'LGA 7', 'USW00014732 32'], 'name': 'LAGUARDIA AIRPORT'}, 'data': ['T', '5.4']}] *
+US 132.0 s 26042 1495 3781093 240

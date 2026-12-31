@@ -1,0 +1,3 @@
+polar aifs 2026123100 31 of 31 hours
+polar ecmwf 2026123100 31 of 31 hours
+polar ecens 2026123100 16 of 16 hours
