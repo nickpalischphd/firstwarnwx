@@ -115,8 +115,13 @@ def snow_frac(pt):
         if pt.get(k) is not None: tot = tot + np.nan_to_num(pt[k])
     return np.where(tot > 0, sn / np.maximum(tot, 1e-6), 0.0)
 
+# the same ECMWF files are kept in several places. Google's copy is the fast one; Amazon's often says "slow down".
+EC_HOSTS = ['https://storage.googleapis.com/ecmwf-open-data', 'https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com', 'https://data.ecmwf.int/forecasts']
 def get(url, rng=None, tries=6, text=False):
+    base, tail = EC_HOSTS[0], None
+    if url.startswith(base): tail = url[len(base):]
     for k in range(tries):
+        if tail is not None and k: url = EC_HOSTS[k % 3] + tail
         try:
             req = urllib.request.Request(url, headers={'User-Agent': 'FirstWarnWeather-ModelLab (firstwarnwx.com)'})
             if rng: req.add_header('Range', 'bytes=%d-%s' % (rng[0], '' if rng[1] is None else rng[1]))
@@ -454,7 +459,7 @@ class ECMWF(Model):
     threads = 4
     key, name, res, attrib, regrid, group = 'ecmwf', 'ECMWF', '25 km · every 3 h to 6 days, then 6 h to 15 days', 'ECMWF open data (CC BY 4.0)', True, 'global'
     path = 'ifs'
-    B = 'https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com'
+    B = EC_HOSTS[0]
     fields = {'ptype': fld('ptype', ec=True), 't2m': fld('t2m', param='2t'), 'dpt': fld('dpt', param='2d'), 'gust': fld('gust', param='10fg', first=3), 'tcdc': fld('tcdc', param='tcc'),
               'cape': fld('cape', name='Instability (most unstable CAPE)', param='mucape'), 'apcp': fld('apcp', param='tp', conv=lambda v: v * 39.3701, first=3, acc=True),
               'snow10': fld('snow10', first=3), 'snowk': fld('snowk', first=3), 'slr': fld('slr', first=3), 'ice': fld('ice', first=3), 'thick': fld('thick')}
