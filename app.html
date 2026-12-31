@@ -204,14 +204,14 @@ footer span{color:var(--orange)}
 
 <!-- RADAR -->
 <section class="view" id="v-radar">
-  <h2>Live <em>Radar</em></h2>
+  <h2>Radar <em>&amp; Maps</em></h2>
   <div class="seg" id="rseg">
     <button class="on" data-r="radar">Radar</button>
     <button data-r="satellite">Satellite</button>
     <button data-r="wind">Wind</button>
     <button data-r="temp">Temps</button>
   </div>
-  <div class="radar"><iframe id="radarF" title="Live radar" loading="lazy" allowfullscreen></iframe></div>
+  <div class="radar"><iframe id="radarF" title="Live radar" loading="lazy" allow="fullscreen; geolocation" allowfullscreen></iframe></div>
   <a class="btn ghost" href="https://radar.weather.gov/station/KLSX/standard" target="_blank" rel="noopener">St. Louis Radar (KLSX)</a>
 </section>
 
@@ -265,6 +265,12 @@ footer span{color:var(--orange)}
     <p class="muted" id="maSummary" style="margin-top:6px;color:#e3f0ff">Get warnings for the Missouri and Illinois counties you choose, sent right to this phone.</p>
     <span class="btn" style="margin-top:10px">Set up my alerts</span>
   </div>
+  <h2>Sign <em>Up</em></h2>
+  <div class="card links">
+    <a href="email-alerts.html"><span class="i">📧</span>Email Me Weather Alerts</a>
+    <a href="newsletter.html"><span class="i">💌</span>Weekly Newsletter</a>
+    <a href="pet.html"><span class="i">🐾</span>Submit Your Pet for Pet of the Day</a>
+  </div>
   <div class="card install" id="installCard">
     <b style="font-style:italic;font-weight:900;text-transform:uppercase">Add First Warn to your home screen</b>
     <p class="muted" id="installTxt" style="margin-top:6px"></p>
@@ -316,8 +322,8 @@ function setRadar(o){
   radarSet=true;
   document.querySelectorAll('#rseg button').forEach(b=>b.classList.toggle('on',b.dataset.r===o));
   if(o==='radar'){$('radarF').src='radar.html?embed=1';return} /* First Warn radar; it remembers the visitor's last radar site */
-  const ov={satellite:'satellite',wind:'wind',temp:'temp'}[o];
-  $('radarF').src=`https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=in&metricTemp=%C2%B0F&metricWind=mph&zoom=7&overlay=${ov}&product=${ov==='satellite'?ov:'ecmwf'}&level=surface&lat=38.4&lon=-90.6&detailLat=38.627&detailLon=-90.197&marker=true`;
+  /* First Warn's own satellite and model maps */
+  $('radarF').src={satellite:'satellite.html?embed=1',wind:'models.html?embed=1&model=hrrr&map=gust&area=moil',temp:'models.html?embed=1&model=hrrr&map=t2m&area=moil'}[o];
 }
 document.querySelectorAll('#rseg button').forEach(b=>b.onclick=()=>setRadar(b.dataset.r));
 

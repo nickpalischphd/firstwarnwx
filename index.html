@@ -366,6 +366,7 @@ footer{border-top-color:var(--gold)}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,800;1,800;1,900&display=swap" rel="stylesheet">
 <style id="fw-navfit">@media(min-width:1100px) and (max-width:1500px){nav{padding:0 1rem}.nav-links{gap:.8rem;margin-left:1rem}.nav-links a{font-size:.68rem;letter-spacing:.04em}.nav-alert-btn{padding:.35rem .6rem;white-space:nowrap}}@media(min-width:769px) and (max-width:1099px){.nav-links{display:none}.hamburger{display:flex}}</style>
+<style>.footer-brand img{max-width:100%;height:auto}.footer-grid>*{min-width:0}.footer-grid a{overflow-wrap:anywhere}</style>
 </head>
 <body>
 
@@ -387,10 +388,12 @@ footer{border-top-color:var(--gold)}
     <li><a href="weather-watchers.html">Watchers</a></li>
     <li><a href="about.html">About</a></li>
     <li><a href="#connect">Contact</a></li>
+    <li><a href="signup.html" style="background:#f39a1e;color:#0b2547;border-radius:6px;padding:.45rem .8rem;font-weight:800;white-space:nowrap">Sign Up</a></li>
   </ul>
   <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
 </nav>
 <div class="mobile-menu" id="mobileMenu">
+  <a href="signup.html" onclick="toggleMenu()" style="color:#ffb84d">🔔 Sign Up: alerts, newsletter, pets</a>
   <a href="/" onclick="toggleMenu()">🏠 Home</a>
   <a href="forecast-center.html" onclick="toggleMenu()">⛅ Forecast</a>
   <a href="radar.html" onclick="toggleMenu()">📡 Radar</a>
@@ -440,6 +443,7 @@ footer{border-top-color:var(--gold)}
     <div class="hero-btns">
       <a href="#forecast" class="btn-red">⛅ Today's Forecast</a>
       <a href="forecast-center.html" class="btn-outline-w">📋 All Forecasts</a>
+      <a href="#signup" class="btn-outline-w">🔔 Sign Up for Alerts</a>
       <a href="https://www.facebook.com/nickswx" target="_blank" class="btn-outline-w">📘 Follow on Facebook</a>
     </div>
   </div>
@@ -503,6 +507,19 @@ b.textContent='Locating…';navigator.geolocation.getCurrentPosition(function(p)
 setInterval(function(){saved?byPoint(saved.la,saved.lo).catch(function(){}):home()},600000);
 })();
 </script>
+
+<!-- SIGN UP: alerts, newsletter, Pet of the Day -->
+<style>.su{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:1.1rem}.su article{background:#fff;color:#0b2547;border-radius:14px;padding:1.5rem 1.4rem;border-top:7px solid #f39a1e;display:flex;flex-direction:column}.su h3{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:1.75rem;line-height:1.05;color:#0b2f66;margin:0 0 .5rem;text-transform:none;letter-spacing:0}.su p{font-size:1.08rem;line-height:1.5;margin:0 0 1.1rem;color:#23405f;flex:1}.su a{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:9px;font-weight:700;font-size:1.08rem;text-decoration:none;padding:.4rem 1rem;margin-top:.55rem;text-align:center}.su a.one{background:#f39a1e;color:#0b2547}.su a.one:hover{background:#ffb84d}.su a.two{background:#0b2f66;color:#fff}.su a.two:hover{background:#1257ab}.su a:focus-visible{outline:3px solid #1257ab;outline-offset:3px}
+</style>
+<section id="signup" style="background:var(--dark-blue);padding:2.6rem 2rem">
+  <div class="container"><p class="sec-label">Free for Missouri &amp; Illinois</p><h2 class="sec-title" style="margin-bottom:1.3rem">Stay a Step <span>Ahead</span></h2>
+<div class="su">
+<article><h3>Weather alerts for your county</h3><p>Pick your counties and the warnings you want. We send them the moment they are issued. Free.</p><a class="one" href="/email-alerts.html">Email me alerts</a><a class="two" href="/app.html#myalerts">Send alerts to my phone</a></article>
+<article><h3>The weekly newsletter</h3><p>The week ahead from Dr. Nick, in your inbox once a week. Free, and you can stop any time.</p><a class="one" href="/newsletter.html">Get the newsletter</a></article>
+<article><h3>Put your pet in the forecast</h3><p>Send a photo of your pet. They could be our Pet of the Day, with their own walking forecast.</p><a class="one" href="/pet.html">Submit my pet</a></article>
+</div>
+  </div>
+</section>
 
 <!-- COUNTY ALERT MAP -->
 <section id="alert-map" style="background:var(--dark-blue);padding:3rem 2rem">
@@ -979,6 +996,7 @@ fetch(u).then(function(r){return r.json()}).then(function(d){if(!Array.isArray(d
         <a href="email-alerts.html">Email Weather Alerts</a>
         <a href="window.html">Weather From Dr. Nick's Window</a>
         <a href="newsletter.html">Weekly Newsletter</a>
+        <a href="pet.html">Submit Your Pet</a>
         <a href="about.html">About Dr. Nick</a>
         <a href="advertise.html">Advertise / Sponsor</a>
         <a href="privacy.html">Privacy Policy</a>

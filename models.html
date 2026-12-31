@@ -360,6 +360,7 @@ footer{border-top-color:var(--gold)}
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,800;1,800;1,900&display=swap" rel="stylesheet">
 <style id="fw-navfit">@media(min-width:1100px) and (max-width:1500px){nav{padding:0 1rem}.nav-links{gap:.8rem;margin-left:1rem}.nav-links a{font-size:.68rem;letter-spacing:.04em}.nav-alert-btn{padding:.35rem .6rem;white-space:nowrap}}@media(min-width:769px) and (max-width:1099px){.nav-links{display:none}.hamburger{display:flex}}</style>
 </head>
+<style>html.embed nav,html.embed .mobile-menu,html.embed footer,html.embed body>div:not(.loading),html.embed .lab-info,html.embed .actions2,html.embed .about-field,html.embed .models,html.embed .runbar,html.embed .toggles,html.embed .chips,html.embed .lab>.lab-note,html.embed [data-fw-sponsor]{display:none!important}html.embed body{padding:0;background:#041f47}html.embed main.lab{margin:0;padding:8px;max-width:none}html.embed .regions,html.embed .chips{flex-wrap:nowrap!important;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}html.embed .regions button,html.embed .chips button{flex:none}</style><script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed')</script>
 <body>
 
 <!-- NAV -->
@@ -380,11 +381,13 @@ footer{border-top-color:var(--gold)}
     <li><a href="weather-watchers.html">Watchers</a></li>
     <li><a href="about.html">About</a></li>
     <li><a href="/#connect">Contact</a></li>
+    <li><a href="signup.html" style="background:#f39a1e;color:#0b2547;border-radius:6px;padding:.45rem .8rem;font-weight:800;white-space:nowrap">Sign Up</a></li>
   </ul>
   <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
 </nav>
 
 <div class="mobile-menu" id="mobileMenu">
+  <a href="signup.html" onclick="toggleMenu()" style="color:#ffb84d">🔔 Sign Up: alerts, newsletter, pets</a>
   <a href="/" onclick="toggleMenu()">🏠 Home</a>
   <a href="forecast-center.html" onclick="toggleMenu()">⛅ Forecast</a>
   <a href="radar.html" onclick="toggleMenu()">📡 Radar</a>
@@ -836,6 +839,7 @@ async function start() {
   try { await mlLoadGeo(); } catch (e) { $('loading').textContent = 'The map could not load. Please check your connection.'; return; }
   try { await mlFetchMeta('hrrr'); MODELS = await fetch(mlBase + 'models.json?t=' + Date.now()).then(r => r.json()); } catch (e) { MODELS = [{key: 'hrrr', name: 'HRRR', res: '3 km'}, {key: 'nbm', name: 'NBM', res: '5 km'}]; }
   const keys = MODELS.map(m => m.key); S.model = keys.includes(q.get('model')) ? q.get('model') : keys.includes(saved.model) ? saved.model : keys.includes('hrrr') ? 'hrrr' : keys[0];
+  if (q.has('embed') && !q.get('hour')) try { const M = await loadMeta(S.model); S.hour = Math.max(0, Math.round((Date.now() - Date.parse(M.runs[0].run)) / 36e5)); } catch (e) {} // inside the app, open on the current hour
   if (keys.includes(q.get('vs'))) { S.model2 = q.get('vs'); S.cmp = true; $('cmp').checked = true; $('cmpPick').hidden = false; size(); try { await loadMeta(S.model2); } catch (e) {} }
   else if (!keys.includes(S.model2) || S.model2 === S.model) S.model2 = keys.find(k => k !== S.model && k !== 'rtma') || keys[0];
   tabs(); await setModel(S.model);

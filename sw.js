@@ -1,7 +1,7 @@
 // First Warn Weather — Service Worker
 // Caches core assets for offline use and fast loading
 
-const CACHE_NAME = 'firstwarnwx-v9';
+const CACHE_NAME = 'firstwarnwx-v10';
 const OFFLINE_URL = '/offline.html';
 
 // Files to cache immediately on install
@@ -51,7 +51,6 @@ self.addEventListener('fetch', event => {
   const isAPI =
     url.hostname.includes('weather.gov') ||
     url.hostname.includes('weatherflow.com') ||
-    url.hostname.includes('windy.com') ||
     url.hostname.includes('googleapis.com') ||
     url.hostname.includes('googletagmanager.com') ||
     url.hostname.includes('formspree.io') ||

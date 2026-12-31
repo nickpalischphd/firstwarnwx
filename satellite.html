@@ -360,6 +360,7 @@ a.sbtn{display:inline-flex;align-items:center;text-decoration:none}
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,800;1,800;1,900&display=swap" rel="stylesheet">
 <style id="fw-navfit">@media(min-width:1100px) and (max-width:1500px){nav{padding:0 1rem}.nav-links{gap:.8rem;margin-left:1rem}.nav-links a{font-size:.68rem;letter-spacing:.04em}.nav-alert-btn{padding:.35rem .6rem;white-space:nowrap}}@media(min-width:769px) and (max-width:1099px){.nav-links{display:none}.hamburger{display:flex}}</style>
 </head>
+<style>html.embed nav,html.embed .mobile-menu,html.embed footer,html.embed body>div:not(.loading),html.embed .lab-info,html.embed .actions2,html.embed .about-field,html.embed [data-fw-sponsor]{display:none!important}html.embed body{padding:0;background:#041f47}html.embed main.lab{margin:0;padding:8px;max-width:none}html.embed .regions,html.embed .chips{flex-wrap:nowrap!important;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}html.embed .regions button,html.embed .chips button{flex:none}</style><script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed')</script>
 <body>
 
 <!-- NAV -->
@@ -380,11 +381,13 @@ a.sbtn{display:inline-flex;align-items:center;text-decoration:none}
     <li><a href="weather-watchers.html">Watchers</a></li>
     <li><a href="about.html">About</a></li>
     <li><a href="/#connect">Contact</a></li>
+    <li><a href="signup.html" style="background:#f39a1e;color:#0b2547;border-radius:6px;padding:.45rem .8rem;font-weight:800;white-space:nowrap">Sign Up</a></li>
   </ul>
   <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
 </nav>
 
 <div class="mobile-menu" id="mobileMenu">
+  <a href="signup.html" onclick="toggleMenu()" style="color:#ffb84d">🔔 Sign Up: alerts, newsletter, pets</a>
   <a href="/" onclick="toggleMenu()">🏠 Home</a>
   <a href="forecast-center.html" onclick="toggleMenu()">⛅ Forecast</a>
   <a href="radar.html" onclick="toggleMenu()">📡 Radar</a>
