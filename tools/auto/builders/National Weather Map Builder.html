@@ -258,10 +258,10 @@ function draw() {
   // headline banner
   if (st.head.trim()) { const h = st.head.trim().toUpperCase(), fs = fit(h, 44, MW - 120, 900); s += `<rect x="${MX}" y="${MY + MH - 76}" width="${MW}" height="76" fill="#0b2547" opacity="0.94"/><rect x="${MX}" y="${MY + MH - 76}" width="${MW}" height="6" fill="#f39a1e"/>` + T(MX + 40, MY + MH - 22, h, fs, 900, '#ffffff', 'font-style="italic"'); }
   // key: a slim strip along the bottom of the map, wrapping to a second row only when needed
-  if (sh.legend) { const rows = [...[...used.a].map(k => ['a', k]), ...[...used.h].map(k => ['h', k]), ...[...used.f].map(k => ['f', k])]; if (rows.length) {
+  KTOP = 1e9; if (sh.legend) { const rows = [...[...used.a].map(k => ['a', k]), ...[...used.h].map(k => ['h', k]), ...[...used.f].map(k => ['f', k])]; if (rows.length) {
     const nm = ([t, k]) => (t === 'a' ? AREAK[k][0] : t === 'h' ? HAZK[k][0] : FRN[k]).toUpperCase(), fs = 18, iw = r => measure(nm(r), fs) + 68 + 22, maxW = MW - 36, pos = []; let cx0 = 0, line = 0;
     rows.forEach(r => { const w = iw(r); if (cx0 && cx0 + w > maxW - 16) { line++; cx0 = 0; } pos.push([cx0, line]); cx0 += w; });
-    const lines = line + 1, kw = lines > 1 ? maxW : cx0 + 16, kh = 10 + lines * 30, kx = MX + 18, ky = MY + MH - kh - (st.head.trim() ? 86 : 12);
+    const lines = line + 1, kw = lines > 1 ? maxW : cx0 + 16, kh = 10 + lines * 30, kx = MX + 18, ky = MY + MH - kh - (st.head.trim() ? 86 : 12); KTOP = ky;
     s += `<rect x="${kx}" y="${ky}" width="${kw}" height="${kh}" rx="8" fill="#ffffff" fill-opacity="0.9" stroke="#0b2547" stroke-opacity="0.35" stroke-width="1.5"/>`;
     rows.forEach((r, i) => { const [t, k] = r, cx = kx + 10 + pos[i][0], cy = ky + 5 + pos[i][1] * 30;
       if (t === 'a') s += `<rect x="${cx}" y="${cy + 5}" width="52" height="20" rx="4" fill="${AREAK[k][1]}" fill-opacity="0.7" stroke="${AREAK[k][1]}" stroke-width="2"/>`;
@@ -271,8 +271,9 @@ function draw() {
   $('body2').innerHTML = s; drawHL(); drawSel();
 }
 function star(x, y, R, r) { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; d += (i ? 'L' : 'M') + (x + Math.cos(a) * rr).toFixed(1) + ' ' + (y + Math.sin(a) * rr).toFixed(1); } return d + 'Z'; }
+let KTOP = 1e9; // top of the key, so highs and lows stay off it
 function drawHL() { if (!geo || !proj || !st.show.hl) { $('hlg').innerHTML = ''; return; } const fs = st.view === 'conus' ? 92 : 104;
-  $('hlg').innerHTML = hlPos().map((h, i) => { const q = proj([h.lon, h.lat]); if (!q || q[0] < MX + 20 || q[0] > MX + MW - 20 || q[1] < MY + 40 || q[1] > MY + MH - 10) return ''; return `<g class="hl" data-sel="h:${i}" filter="url(#fsh)">${T(q[0], q[1] + fs * 0.36, h.t, fs, 900, h.t === 'H' ? '#1f6fe5' : '#e0262b', `text-anchor="middle" stroke="#ffffff" stroke-width="${fs * 0.09}" paint-order="stroke" stroke-linejoin="round"`)}</g>`; }).join(''); }
+  $('hlg').innerHTML = hlPos().map((h, i) => { const q = proj([h.lon, h.lat]); if (!q || q[0] < MX + 20 || q[0] > MX + MW - 20 || q[1] < MY + 40 || q[1] > MY + MH - 10 || q[1] > KTOP - fs * 0.4) return ''; return `<g class="hl" data-sel="h:${i}" filter="url(#fsh)">${T(q[0], q[1] + fs * 0.36, h.t, fs, 900, h.t === 'H' ? '#1f6fe5' : '#e0262b', `text-anchor="middle" stroke="#ffffff" stroke-width="${fs * 0.09}" paint-order="stroke" stroke-linejoin="round"`)}</g>`; }).join(''); }
 let qd = false;
 const redraw = () => { if (qd) return; qd = true; requestAnimationFrame(() => { qd = false; draw(); }); $('fallback').hidden = true; };
 
