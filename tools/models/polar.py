@@ -117,6 +117,8 @@ def main():
         old = json.load(open(lp)); old = old if old.get('ver') == VER else {}
     except Exception: pass
     man = {'ver': VER, 'res': RES, 'ascale': ASCALE, 'models': dict(old.get('models', {}))}
+    try: changed = ussnow(now) or changed
+    except Exception as e: ml.log('polar', 'ussnow', 'failed', repr(e)[:200])
     for key, name, loc, levels, hours, step, wind in SRC:
         try:
             run = newest(loc, levels, hours, step, now)
@@ -134,8 +136,6 @@ def main():
             for f in os.listdir(d):
                 if not f.startswith(rid + '_'): os.remove(os.path.join(d, f))
         except Exception as e: ml.log('polar', key, 'failed', repr(e)[:200])
-    try: changed = ussnow(now) or changed
-    except Exception as e: ml.log('polar', 'ussnow', 'failed', repr(e)[:200])
     if man['models']: save(man, lp, now)
     if not changed: open(os.path.join(os.path.dirname(OUT) or '.', 'SKIP'), 'w').close()
 if __name__ == '__main__':
