@@ -1,0 +1,4 @@
+radar 13
+geocolor 6
+ir 7
+wv 7
