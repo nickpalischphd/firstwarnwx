@@ -403,6 +403,7 @@ footer{border-top-color:var(--gold)}
   <a href="weather-watchers.html" onclick="toggleMenu()">🌩️ Weather Watchers</a>
   <a href="about.html" onclick="toggleMenu()">👤 About Dr. Nick</a>
   <a href="#connect" onclick="toggleMenu()">📧 Contact</a>
+  <a href="window.html" onclick="toggleMenu()">🪟 Dr. Nick's Window</a>
   <a href="newsletter.html" onclick="toggleMenu()">💌 Weekly Newsletter</a>
 </div>
 
@@ -574,6 +575,18 @@ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)ret
     <div style="margin-top:1.2rem;text-align:center">
       <a href="forecast-center.html" class="btn-red">See All Forecasts →</a>
     </div>
+  </div>
+</section>
+
+<!-- WEATHER FROM DR. NICK'S WINDOW: the newest column (weather-blog.json, posted from First Warn Studio) -->
+<section id="window" hidden style="padding:3rem 0">
+  <div class="container">
+    <p class="sec-label">A Weather Column</p>
+    <h2 class="sec-title">Weather From <span>Dr. Nick's Window</span></h2>
+    <a id="winCard" href="window.html" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.4rem;align-items:center;margin-top:1.2rem;background:#fff;color:#0b2547;border-radius:14px;overflow:hidden;text-decoration:none">
+      <img id="winImg" src="wx-window.jpg" alt="" loading="lazy" style="width:100%;height:100%;max-height:340px;object-fit:cover;display:block">
+      <span style="padding:1.3rem 1.5rem;display:block"><b id="winT" style="display:block;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-style:italic;font-size:2rem;line-height:1.08;color:#0b2f66"></b><span id="winD" style="display:block;color:#4b6283;font-weight:600;margin:.4rem 0 .7rem"></span><span id="winX" style="display:block;font-size:1.08rem;line-height:1.6"></span><span style="display:inline-block;margin-top:1rem;background:#f39a1e;color:#0b2547;font-weight:700;border-radius:8px;padding:.7rem 1.2rem">Read the column</span></span>
+    </a>
   </div>
 </section>
 
@@ -964,6 +977,7 @@ fetch(u).then(function(r){return r.json()}).then(function(d){if(!Array.isArray(d
         <a href="#forecast">Today's Forecast</a>
         <a href="forecast-center.html">All Forecasts</a>
         <a href="email-alerts.html">Email Weather Alerts</a>
+        <a href="window.html">Weather From Dr. Nick's Window</a>
         <a href="newsletter.html">Weekly Newsletter</a>
         <a href="about.html">About Dr. Nick</a>
         <a href="advertise.html">Advertise / Sponsor</a>
@@ -1251,44 +1265,21 @@ function observeFadeUps(){
   document.querySelectorAll('.fade-up:not(.visible)').forEach(el=>obs.observe(el));
 }
 
-// ── LOAD WEATHER BLOG (Dr. Nick's Window) ──
+// ── WEATHER FROM DR. NICK'S WINDOW ──
 async function loadWeatherBlog(){
-  try{
-    const res=await fetch('/weather-blog.json?v='+Date.now());
-    if(!res.ok)throw new Error();
-    const posts=await res.json();
-    if(!posts||posts.length===0)throw new Error();
-    document.getElementById('noWindowPosts').style.display='none';
-    document.getElementById('windowPosts').innerHTML=posts.slice(0,4).map(p=>`
-      <a class="window-post" onclick="openWindowPost('${p.id}')" href="javascript:void(0)">
-        <div class="window-post-date">${esc(p.category||'Weather Observation')} · ${esc(p.date||'')}</div>
-        <div class="window-post-title">${esc(p.title)}</div>
-        <div class="window-post-excerpt">${esc(p.excerpt||'')}</div>
-      </a>
-    `).join('');
-    window._weatherBlog=posts;
-  }catch(e){
-    // Keep the "coming soon" message
-    document.getElementById('noWindowPosts').style.display='block';
-  }
-}
-
-function openWindowPost(id){
-  const post=(window._weatherBlog||[]).find(p=>p.id===id);
-  if(!post)return;
-  const paragraphs=(post.content||'').split(/\n\n+/).map(p=>`<p style="font-size:0.95rem;line-height:1.9;color:var(--text-mid);font-weight:300;margin-bottom:1.2rem">${p.trim()}</p>`).join('');
-  document.getElementById('modalContent').innerHTML=`
-    <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.68rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:0.8rem">${esc(post.category||'Weather')} · ${esc(post.date||'')}</div>
-    <h2 style="font-family:'Oswald',sans-serif;font-size:clamp(1.4rem,3vw,2rem);font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#fff;margin-bottom:1.5rem;line-height:1.2">${esc(post.title)}</h2>
-    <div style="border-top:1px solid var(--border);padding-top:1.5rem">${paragraphs}</div>
-  `;
-  document.getElementById('postModal').style.display='block';
-  document.body.style.overflow='hidden';
+  const get=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),RAW='https://raw.githubusercontent.com/nickpalischphd/firstwarnwx/main/';
+  const [a,b]=await Promise.all([get('/weather-blog.json?v='+Date.now()),Promise.race([get(RAW+'weather-blog.json'),new Promise(r=>setTimeout(r,3500,null))])]),T=x=>Array.isArray(x)?Math.max(0,...x.map(c=>Date.parse(c.edited||c.time)||0)):-1;
+  const c=((T(b)>T(a)?b:a)||[]).find(x=>x&&x.id&&x.title&&x.content);if(!c)return;
+  document.getElementById('winCard').href='window.html#'+encodeURIComponent(c.id);document.getElementById('winT').textContent=c.title;document.getElementById('winD').textContent='Dr. Nick Palisch · '+(c.date||'');
+  document.getElementById('winX').textContent=c.excerpt||String(c.content).replace(/^##\s+/gm,'').replace(/\*+/g,'').slice(0,180).replace(/\s+\S*$/,'')+'…';
+  if(/^graphics\/[\w.\/-]+\.(jpe?g|png|webp)$/i.test(c.img||'')){const i=document.getElementById('winImg');i.onerror=()=>{i.onerror=null;i.src='wx-window.jpg';};i.src=c.img;}
+  document.getElementById('window').hidden=false;
 }
 
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 
 // ── INIT ──
+loadWeatherBlog();
 document.getElementById('yr').textContent=new Date().getFullYear();
 // Default storm rain — always visible regardless of forecast data
 (function initWindowRain(){

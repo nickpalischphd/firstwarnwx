@@ -29,11 +29,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        model: [rtma, hrrr, rrfs, hrdps, rap, nbm, rdps, gfs, ecmwf, aifs, gdps, icon, ukmet, gefs, upper]
+        model: [rtma, hrrr, rrfs, hrdps, rap, nbm, rdps, gfs, ecmwf, aifs, gdps, icon, ukmet, gefs, upper, auto]
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: tools/models
+          sparse-checkout: |
+            tools/models
+            ${{ matrix.model == 'auto' && 'tools/auto' || 'tools/models' }}
       - name: Bring back the maps made last time
         uses: actions/cache/restore@v4
         with:
@@ -52,9 +54,11 @@ jobs:
       - name: Make the maps
         if: steps.need.outputs.make == 'yes'
         run: |
-          pip install --quiet pygrib numpy pillow contourpy scipy netCDF4
+          if [ "${{ matrix.model }}" = "auto" ]; then pip install --quiet playwright pillow imageio-ffmpeg && playwright install --with-deps chromium > /dev/null
+          else pip install --quiet pygrib numpy pillow contourpy scipy netCDF4; fi
           mkdir -p out && rm -f out/SKIP
           if [ "${{ matrix.model }}" = "upper" ]; then timeout 30m python3 tools/models/upper.py out || true
+          elif [ "${{ matrix.model }}" = "auto" ]; then timeout 35m python3 tools/auto/render.py out || true
           else MODELS=${{ matrix.model }} timeout 45m python3 tools/models/modellab.py out || true; fi
           tail -5 out/log.txt || true
           if [ -f out/SKIP ]; then echo "changed=no" >> "$GITHUB_ENV"; else echo "changed=yes" >> "$GITHUB_ENV"; fi

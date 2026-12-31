@@ -4,7 +4,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else 'models-data'
 HERE = os.path.dirname(os.path.abspath(__file__))
 ORDER = ['rtma', 'hrrr', 'rrfs', 'hrdps', 'rap', 'nbm', 'rdps', 'gfs', 'ecmwf', 'aifs', 'gdps', 'icon', 'ukmet', 'gefs']
 out = []
-for k in ORDER + sorted(d for d in os.listdir(OUT) if d not in ORDER and d != 'upper'):
+for k in ORDER + sorted(d for d in os.listdir(OUT) if d not in ORDER and d not in ('upper', 'polar', 'auto')):
     p = os.path.join(OUT, k, 'latest.json')
     if not os.path.isfile(p): continue
     try: m = json.load(open(p))
