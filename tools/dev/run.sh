@@ -1,28 +1,17 @@
-O=$1
-python3 - "$O" <<'P'
-import sys,datetime as dt,re,json,numpy as np
-sys.path.insert(0,'tools/models')
-import modellab as ml
-O=sys.argv[1]
-now=dt.datetime.now(dt.timezone.utc).replace(minute=0,second=0,microsecond=0)
-g=ml.GFS();r=now.replace(hour=0)
-t=ml.get(g.url(r,240,True),text=True) or '';print('gfs',g.url(r,240,True));print([l for l in t.splitlines() if re.search(r':(TMP|UGRD|HGT):(10|30|50|850) mb:',l)])
-e=ml.GEFS()
-for q in(r,r-dt.timedelta(hours=6)):
-    t=ml.get(e.url(q,240,True),text=True) or '';print('gefs',e.url(q,240,True));print([l for l in t.splitlines() if re.search(r':(TMP|UGRD|HGT):(10|30|50|850) mb:',l)])
-d=(now-dt.timedelta(days=1)).strftime('%Y%m%d')
-for pre in(d+'/00z/ifs/0p25/enfo/',d+'/00z/aifs-ens/0p25/enfo/',d+'/00z/aifs-single/0p25/oper/',d+'/00z/'):
-    x=ml.get('https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/?list-type=2&max-keys=1000&prefix='+pre,text=True) or '';k=re.findall('<Key>(.*?)</Key>.*?<Size>(\d+)',x);print(pre,len(k),[a for a in k if 'ep' in a[0] or '240h' in a[0]][:14],k[:3])
-    for a,_ in [a for a in k if a[0].endswith('.index') and('ep' in a[0] or '240h' in a[0])][:4]:
-        s=ml.get('https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/'+a,text=True) or '';J=[json.loads(l) for l in s.splitlines() if l.startswith('{')]
-        print(a,len(J),sorted({(j.get('type'),j.get('param'),j.get('levelist')) for j in J if j.get('param') in('t','gh','u') },key=str)[:60],sorted({str(j.get('step')) for j in J})[:50])
+time python3 tools/models/polar.py $1; cat $1/log.txt; du -sh $1/polar $1/polar/*; time python3 tools/models/polar.py $1; ls $1
+for st in MO CO NY; do python3 - $st <<'P'
+import urllib.request,urllib.parse,json,time,sys,datetime
+E={"name":"snow","interval":"dly","duration":"std","season_start":"07-01","reduce":"sum","maxmissing":10};t=time.time()
+p={"state":sys.argv[1],"date":"2026-12-30","meta":["name","ll","sids"],"elems":[E,dict(E,normal="1")]}
+r=urllib.request.urlopen("https://data.rcc-acis.org/MultiStnData?params="+urllib.parse.quote(json.dumps(p)));j=json.load(r);D=j['data'];g=[d for d in D if d['data'][0]!='M' and d['data'][1]!='M'];print(sys.argv[1],round(time.time()-t,1),'s',len(D),len(g),len(json.dumps(j)),g[:3],r.headers.get('access-control-allow-origin'))
 P
-cd /tmp; for u in https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis.derived/pressure/air.mon.ltm.1991-2020.nc https://downloads.psl.noaa.gov/Datasets/ncep.reanalysis/Monthlies/pressure/air.mon.ltm.1991-2020.nc https://psl.noaa.gov/thredds/fileServer/Datasets/ncep.reanalysis/Monthlies/pressure/air.mon.ltm.1991-2020.nc; do curl -sLf -m 120 -o c.nc "$u" -w "%{http_code} %{size_download} $u\n" && break; done; ls -la c.nc
-python3 - "$O" <<'P'
-import netCDF4,numpy as np,sys
-d=netCDF4.Dataset('/tmp/c.nc');print(d.variables.keys(),d['air'].shape,d['level'][:],d['lat'][:4],d['lon'][:4],d['air'].units)
-L=[10,30,50,850];lv=list(d['level'][:]);la=d['lat'][:];k=la>=0
-a=np.stack([d['air'][:,lv.index(l)][:,k] for l in L]);print(a.shape,a.min(),a.max(),[ (l,a[i,0,0].mean().round(1),a[i,0,-1].mean().round(1)) for i,l in enumerate(L)])
-np.savez_compressed(sys.argv[1]+'/polar_climo.npz',t=np.round(a*10).astype('int16'),levels=L)
+done
+python3 - <<'P'
+import urllib.request,urllib.parse,json,time
+E={"name":"snow","interval":"dly","duration":"std","season_start":"07-01","reduce":"sum","maxmissing":10};t=time.time()
+p={"bbox":"-125,24,-66.5,49.5","date":"2026-12-30","meta":["name","ll","sids","state"],"elems":[E,dict(E,normal="1")]}
+try:
+    r=urllib.request.urlopen("https://data.rcc-acis.org/MultiStnData?params="+urllib.parse.quote(json.dumps(p)),timeout=240);b=r.read();j=json.loads(b);D=j['data'];g=[d for d in D if d['data'][0]!='M' and d['data'][1]!='M'];print('US',round(time.time()-t,1),'s',len(D),len(g),len(b),len([d for d in g if any(s.endswith(' 3') for s in d['meta']['sids'])]))
+    import os;json.dump(dict(data=g),open('/tmp/res/ussnow.json','w'))
+except Exception as e:print('US failed',e,time.time()-t)
 P
-ls -la $O
