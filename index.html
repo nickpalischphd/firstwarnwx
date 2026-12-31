@@ -1084,7 +1084,10 @@ async function loadNWSAlerts(){
 // ── DAILY VIDEO FORECAST (posted from First Warn Studio) ──
 (async function(){
   try{
-    const d=await (await fetch('/forecast.json?dv='+Date.now(),{cache:'no-store'})).json(), v=d&&d.dailyVideo;
+    // the published copy, and the copy just saved from the Studio: linked videos show from whichever is newer, so they don't wait for the whole site to publish
+    const site=fetch('/forecast.json?dv='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>d&&d.dailyVideo).catch(()=>null),
+      fresh=Promise.race([fetch('https://raw.githubusercontent.com/nickpalischphd/firstwarnwx/main/forecast.json').then(r=>r.ok?r.json():null).then(d=>d&&d.dailyVideo).catch(()=>null),new Promise(r=>setTimeout(r,3000,null))]);
+    const [v0,v1]=await Promise.all([site,fresh]), T=x=>x&&Date.parse(x.time)||0, v=v1&&v1.src&&v1.kind!=='file'&&T(v1)>T(v0)?v1:v0;
     if(!v||!v.src)return;
     const box=document.getElementById('dvFrame');let ok=false;
     if(v.kind==='file'&&/^\/?videos\/[\w.-]+\.(mp4|webm)$/i.test(v.src)){const el=document.createElement('video');el.controls=true;el.playsInline=true;el.preload='metadata';el.src='/'+v.src.replace(/^\//,'')+'#t=1.2';box.appendChild(el);ok=true;}
