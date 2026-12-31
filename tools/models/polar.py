@@ -2,16 +2,17 @@
 Temperatures high above the North Pole (10, 30 and 50 mb) and the ensemble average about a mile up (850 mb),
 each with its difference from the 1991-2020 normal (NOAA PSL, NCEP/NCAR Reanalysis monthly means). Writes
   polar/latest.json                          runs, hours, grids and the 10 mb wind circling the pole at 60 N
-  polar/<model>/<run>_<level>_<hour>.json    {"a": difference from normal, "t": temperature}: base64 signed bytes, rows from the pole south
+  polar/<model>/<run>_<level>_<hour>.gz      zipped signed bytes: the difference from normal, then the temperature, rows from the pole south
+  polar/ussnow.json                          snow since July 1 and the normal to date at every U.S. station that has both (once a day)
 Usage: python3 polar.py OUTDIR"""
-import base64, datetime as dt, json, os, sys
+import datetime as dt, gzip, json, os, sys, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import pygrib
 import modellab as ml
 
 OUT = os.path.join(sys.argv[1] if len(sys.argv) > 1 else 'out', 'polar')
-VER = 1
+VER = 2
 ASCALE = 0.5                                  # degrees C in one step of "a"; "t" is whole degrees C plus 50
 RES = {'10': 2.0, '30': 2.0, '50': 2.0, '850': 1.5}
 C = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'polar_climo.npz')); CL = {str(l): C['t'][i] / 10.0 for i, l in enumerate(C['levels'])}
@@ -33,7 +34,7 @@ def normal(lv, t):
 def grib(b):
     g = pygrib.fromstring(b); v = np.ma.filled(g.values.astype('float32'), np.nan); la, lo = g.latlons(); return v, la[:, 0], lo[0]
 
-b64 = lambda q: base64.b64encode(np.clip(np.round(q), -127, 127).astype('int8').tobytes()).decode()
+b8 = lambda q: np.clip(np.round(q), -127, 127).astype('int8').tobytes()
 
 def noaa(url, run, fh):
     lines = ml.parse_idx(ml.get(url(run, fh, True), text=True) or ''); got = {}
@@ -73,7 +74,7 @@ def hour(key, loc, levels, run, fh, rid, wind):
         if not b: continue
         v, la, lo = grib(b); lat, lon = axes(lv); t = bilin(v, la, lo, lat, lon) - 273.15; a = t - normal(lv, run + dt.timedelta(hours=fh))
         if not np.isfinite(t).all(): continue
-        with open(os.path.join(d, '%s_%s_%03d.json' % (rid, lv, fh)), 'w') as fp: json.dump({'a': b64(a / ASCALE), 't': b64(t + 50)}, fp, separators=(',', ':'))
+        with open(os.path.join(d, '%s_%s_%03d.gz' % (rid, lv, fh)), 'wb') as fp: fp.write(gzip.compress(b8(a / ASCALE) + b8(t + 50), 9, mtime=0))
         done.append(lv)
     if wind and got.get(('u', '10')):
         b = ml.get(url, got['u', '10'])
@@ -85,6 +86,25 @@ def newest(loc, levels, hours, step, now):
         run = now - dt.timedelta(hours=back)
         if run.hour % step == 0 and all(('t', l) in loc(run, hours[-1])[1] for l in levels): return run
     return None
+
+def ussnow(now):
+    """snow since July 1 against normal, from the ACIS climate records. Yesterday's reports are mostly in by late morning."""
+    day = ((now - dt.timedelta(hours=16)).date() - dt.timedelta(days=1)).isoformat(); fn = os.path.join(OUT, 'ussnow.json')
+    try:
+        if json.load(open(fn))['day'] == day: return False
+    except Exception: pass
+    e = {'name': 'snow', 'interval': 'dly', 'duration': 'std', 'season_start': '07-01', 'reduce': 'sum', 'maxmissing': 10}
+    q = {'bbox': '-125,24,-66.5,49.5', 'date': day, 'meta': ['name', 'll', 'sids', 'state'], 'elems': [e, dict(e, normal='1')]}
+    with urllib.request.urlopen('https://data.rcc-acis.org/MultiStnData?params=' + urllib.parse.quote(json.dumps(q)), timeout=400) as r: data = json.load(r)['data']
+    num = lambda s: 0.0 if s.strip().upper() == 'T' else float(s); rows = []
+    for d in data:
+        try: a, n = num(d['data'][0]), num(d['data'][1])
+        except ValueError: continue
+        ids = [s.split(' ')[0] for s in d['meta']['sids'] if s.endswith(' 3')]
+        rows.append([d['meta']['name'], d['meta'].get('state', ''), round(d['meta']['ll'][1], 2), round(d['meta']['ll'][0], 2), a, n, ids[0] if ids else ''])
+    ml.log('polar', 'ussnow', day, len(rows), 'stations')
+    if len(rows) < 500: return False
+    os.makedirs(OUT, exist_ok=True); json.dump({'day': day, 'rows': rows}, open(fn, 'w'), separators=(',', ':')); return True
 
 def main():
     now = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0); lp = os.path.join(OUT, 'latest.json'); old = {}; changed = False
@@ -109,6 +129,8 @@ def main():
             for f in os.listdir(d):
                 if not f.startswith(rid + '_'): os.remove(os.path.join(d, f))
         except Exception as e: ml.log('polar', key, 'failed', repr(e)[:200])
+    try: changed = ussnow(now) or changed
+    except Exception as e: ml.log('polar', 'ussnow', 'failed', repr(e)[:200])
     if man['models']:
         man['made'] = now.strftime('%Y-%m-%dT%H:%M:%SZ'); os.makedirs(OUT, exist_ok=True); json.dump(man, open(lp, 'w'), separators=(',', ':'))
     if not changed: open(os.path.join(os.path.dirname(OUT) or '.', 'SKIP'), 'w').close()
