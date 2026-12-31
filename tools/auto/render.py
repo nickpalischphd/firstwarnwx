@@ -70,7 +70,15 @@ def views(m, w=8):
             except Exception as e: log('   ', id, 'failed', repr(e)[:120])
         return o
     return f
-def drought(g): click(g, '#dmload', 8); return {'drought': snap(g)}
+def drought(g):
+    click(g, '#dmload', 4); say = "(document.getElementById('dmstatus') || {}).textContent || ''"
+    for _ in range(170):
+        s = g.evaluate(say)
+        if 'Getting' not in s: break
+        g.wait_for_timeout(1000)
+    log('  ', s[:160])
+    if '✅' not in s: raise RuntimeError('no drought map')   # never publish an empty map
+    return {'drought': snap(g)}
 def climate(g):
     o = {}
     for id, p in (('climate610', 'd610'), ('climate814', 'd814'), ('climate30', 'd30'), ('climate90', 'd90')): pick(g, '#period', p, 1.5); pick(g, '#show', 'b', 1); click(g, '#cpcload', 7); log('  ', id, status(g)[:120]); o[id] = snap(g)
@@ -94,7 +102,7 @@ def plain(id): return lambda g: (settle(g, 10), {id: snap(g)})[1]
 LOOK = 3  # add one when the builders change how a graphic looks
 JOBS = [  # name, builder file, #page, what to do, hours between updates
     ('natl', 'National Weather Map', '', natl, 3), ('severe', 'Severe Weather Outlook', '', severe, 1.4), ('future', 'Futurecast Map', '', future, 2.9),
-    ('space', 'Sky Weather', '', views({'aurora': 'aurora', 'tonight': 'tonight', 'moon': 'moon', 'planets': 'planets'}), 3), ('drought', 'Drought Monitor', '', drought, 12), ('climate', 'Climate Outlook', '', climate, 12),
+    ('space', 'Sky Weather', '', views({'aurora': 'aurora', 'tonight': 'tonight', 'moon': 'moon', 'planets': 'planets'}), 3), ('dm', 'Drought Monitor', '', drought, 3), ('climate', 'Climate Outlook', '', climate, 12),
     ('stats', 'Weather History', '', views({'stats': 'stats', 'statdays': 'days', 'stattrend': 'trend', 'statmap': 'statmap', 'records': 'records', 'history': 'today'}, 10), 6), ('almanac', 'Daily Almanac', '', almanac, 6),
     ('fire', 'Fire Weather Outlook', '', looks({'fire': 'map', 'fireweek': 'table'}), 3), ('golf', 'Golf Forecast', '', looks({'golf': 'cards', 'golfweek': 'week'}), 3), ('polar', 'Polar Vortex and Pattern', '', polar, 6)]
 

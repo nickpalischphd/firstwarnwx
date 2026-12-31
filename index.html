@@ -48,7 +48,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(8,12,24,0.97
 .mobile-menu a:hover{color:var(--gold)}
 
 /* ALERTS BANNER */
-#alertsBanner{display:none;background:linear-gradient(90deg,var(--red-dark),var(--red),var(--red-dark));padding:0.7rem 1.5rem;text-align:center;position:relative;z-index:190;margin-top:64px;border-bottom:1px solid rgba(255,255,255,0.2)}
+#alertsBanner{display:none;background:linear-gradient(90deg,var(--red-dark),var(--red),var(--red-dark));padding:0.7rem 1.5rem;text-align:center;position:relative;z-index:190;margin-top:56px;border-bottom:1px solid rgba(255,255,255,0.2)}
 #alertsBanner.show{display:block}
 .alert-banner-inner{display:flex;align-items:center;justify-content:center;gap:1rem;flex-wrap:wrap}
 .alert-banner-icon{font-size:1.5rem;animation:shake 0.6s infinite}
@@ -367,6 +367,42 @@ footer{border-top-color:var(--gold)}
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,800;1,800;1,900&display=swap" rel="stylesheet">
 <style id="fw-navfit">@media(min-width:1100px) and (max-width:1500px){nav{padding:0 1rem}.nav-links{gap:.8rem;margin-left:1rem}.nav-links a{font-size:.68rem;letter-spacing:.04em}.nav-alert-btn{padding:.35rem .6rem;white-space:nowrap}}@media(min-width:769px) and (max-width:1099px){.nav-links{display:none}.hamburger{display:flex}}</style>
 <style>.footer-brand img{max-width:100%;height:auto}.footer-grid>*{min-width:0}.footer-grid a{overflow-wrap:anywhere}</style>
+<style id="tight">
+nav{height:56px}.nav-brand img{height:31px}.mobile-menu{top:56px;max-height:calc(100vh - 56px);overflow:auto}
+section[id],#alert-map{scroll-margin-top:62px}
+.hero{min-height:0;padding:calc(56px + 1.5rem) 2rem 1.6rem}.hero h1{font-size:clamp(2.3rem,5.2vw,4.3rem);line-height:.95;margin-bottom:.45rem}.hero h1 span{display:inline;margin-left:.24em}.hero-eyebrow{margin-bottom:.6rem}.hero-tagline{font-size:clamp(1rem,1.9vw,1.3rem);margin-bottom:.45rem}.hero-desc{font-size:1rem;line-height:1.5;margin-bottom:1rem}.hero-btns{gap:.6rem}.hero .btn-red,.hero .btn-outline-w{padding:.65rem 1.15rem;font-size:.84rem;letter-spacing:.09em}
+.ticker{padding:.35rem 0}
+.radar-section,.forecast-section,.coverage-section,.pollen-section,.social-section,.shop-section,.contact-section{padding:1.7rem 1.6rem}#forecast-center,#signup,#tools{padding:1.7rem 1.6rem!important}#window{padding:1.7rem 1.6rem!important}#now{padding:.9rem 1.6rem!important}
+.sec-label{margin-bottom:.35rem}.sec-title{font-size:clamp(1.55rem,2.6vw,2.1rem);margin-bottom:.45rem!important}.sec-body{line-height:1.55}
+#now .container{display:grid;grid-template-columns:auto 1fr;gap:.2rem 2.2rem;align-items:center}#now .container>div:first-child{flex-direction:column;align-items:flex-start!important;gap:.45rem!important}#nowBox{margin-top:0!important}#nowT{font-size:2.7rem!important}#nowIco{font-size:2.4rem!important}#nowAt{grid-column:1/-1;margin-top:.2rem!important}
+/* small cards: the words open when you point at one */
+.su{gap:.8rem}.su article{position:relative;padding:.95rem 1.05rem;border-top-width:5px;border-radius:11px}.su h3{font-size:1.3rem;margin-bottom:.6rem}.su article a{min-height:44px;padding:.5rem .8rem;margin-top:auto}.su article a+a{margin-top:.45rem}
+#signup .su article:first-child{display:grid;grid-template-columns:1fr 1fr;gap:0 .55rem;align-content:space-between}#signup .su article:first-child h3,#signup .su article:first-child p{grid-column:1/-1}#signup .su article:first-child a{margin-top:0}
+/* live row */
+.fw-media{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:.8rem;align-items:stretch}.fw-mini{display:flex;flex-direction:column}.fw-mini iframe,.fw-mini img{height:auto;min-height:330px;flex:1}
+.lv-map{background:var(--dark);border:1px solid var(--border);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}.lv-map figcaption{display:flex;justify-content:space-between;align-items:center;padding:.55rem .8rem;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.85rem;margin-top:auto}.lv-map figcaption a{color:var(--gold);text-decoration:none}
+.lv-map #fwCountyMap{display:flex;flex-direction:column;align-items:stretch;gap:0}.lv-map #fwCountyMap svg{display:block;width:100%;height:290px;border-radius:0}.lv-map #fwCountyMap text{font-size:23px}.lv-map #fwCountyMap .ls{padding:.6rem .8rem;max-height:150px;overflow:auto;font-size:.9rem}.lv-map #fwCountyMap .ls h3{font-size:1.1rem;margin:0 0 .2rem}.lv-map #fwCountyMap .ls p{margin:.15rem 0;font-size:.88rem;line-height:1.4}
+/* today's forecast: video beside the pictures */
+.fc-row{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,7fr);gap:1rem;margin-top:.8rem;align-items:start}.fc-row:has(#dailyVideo[hidden]){grid-template-columns:minmax(0,1fr)}.fc-row .dv{margin:0;max-width:none;padding:.75rem}.fc-row .dv-title{font-size:1.05rem;margin-top:.5rem}.fc-row .forecast-display{margin:0;padding:.85rem 1rem}.fg-grid{grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:.8rem}.fg-card span{font-size:.72rem;letter-spacing:.05em;padding:.3rem .45rem}.fg-card::after{width:1.45rem;height:1.45rem;font-size:.8rem}
+.forecast-narrative{padding:.8rem 1rem;margin-bottom:0}.forecast-narrative h3{margin-bottom:.35rem;font-size:1rem}#forecastNarrativeText{font-size:.93rem;line-height:1.65}.narr-clip{max-height:7.6em}.narr-clip:after{height:2.4em}
+#winCard{grid-template-columns:minmax(0,1fr) minmax(0,2fr)!important;margin-top:.8rem!important}#winImg{max-height:210px!important}
+/* every forecast */
+.fw-fcgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.55rem;margin-top:.8rem}.ef{position:relative;display:flex;align-items:center;gap:.5rem;min-height:50px;padding:.4rem .7rem;background:var(--dark-mid);border:1px solid var(--border);border-radius:7px;text-decoration:none}.ef i{font-style:normal;font-size:1.25rem}.ef b{font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:800;line-height:1.1;letter-spacing:.02em;color:#fff}.ef span{display:none}
+.ef:hover,.ef:focus-visible{border-color:var(--gold);background:#0f4a97}
+/* explore more */
+#more{background:var(--dark-blue);padding:1.7rem 1.6rem}.mts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.7rem;margin-top:.8rem}.mt{font:inherit;text-align:left;cursor:pointer;color:#fff;background:var(--dark-mid);border:1px solid var(--border);border-bottom:4px solid transparent;border-radius:9px;padding:.7rem .85rem;min-height:92px;display:flex;flex-direction:column;gap:.1rem}.mt i{font-style:normal;font-size:1.4rem;line-height:1.2}.mt b{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;font-weight:800;line-height:1.1}.mt span{font-size:.84rem;line-height:1.3;color:var(--text-mid)}.mt:hover{border-color:var(--gold)}.mt[aria-expanded=true]{border-color:var(--gold);border-bottom-color:var(--gold);background:#0f4a97}.mt:focus-visible,.ef:focus-visible{outline:3px solid var(--gold-light);outline-offset:2px}
+#panels.js>section{display:none}#panels.js>section.on{display:block}#panels .fade-up{opacity:1;transform:none}
+#panels .sec-title{margin-bottom:.4rem!important}.county-grid,.social-grid,.pollen-grid{margin-top:.8rem;gap:1rem}.county-box{padding:1rem 1.2rem}.county-list{line-height:1.75;font-size:.88rem}.social-card{padding:1rem}.social-icon{font-size:1.7rem;margin-bottom:.3rem}.shop-inner{padding:1.4rem 1.6rem}.contact-grid{gap:1.6rem}.contact-form-wrap{padding:1.2rem}
+#pollen .container>div{margin-top:.9rem!important;margin-bottom:1rem!important}.fw-aqgrid{grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:.5rem!important}.fw-pograd{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:.5rem!important}.fw-aqgrid a,.fw-pograd a{padding:.55rem .4rem!important}
+footer{padding:1.6rem 2rem 1rem}.footer-brand img{max-width:min(100%,300px)!important}.footer-col:nth-child(2){columns:2;column-gap:1.4rem}.footer-col:nth-child(2) h4{column-span:all}.footer-grid{grid-template-columns:3fr 4fr 2fr;gap:2rem;margin-bottom:1.1rem}.footer-col:not(:has(img)) a{margin-bottom:.35rem}
+@media(hover:hover) and (min-width:900px){.fw-media .fw-mini:nth-child(2){transform-origin:center top}.fw-media .fw-mini:nth-child(3){transform-origin:right top}
+.su article p{position:absolute;left:0;right:0;top:calc(100% - 10px);margin:0;padding:.6rem 1.05rem .9rem;background:#fff;border-radius:0 0 11px 11px;box-shadow:0 18px 34px rgba(2,14,40,.45);z-index:20;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .15s,transform .15s,visibility .15s}.su article:hover,.su article:focus-within{z-index:21}.su article:hover p,.su article:focus-within p{opacity:1;visibility:visible;transform:none}
+.ef:hover span,.ef:focus-visible span{display:block;position:absolute;left:-1px;right:-1px;top:calc(100% - 3px);padding:.35rem .7rem .55rem;background:#0f4a97;border:1px solid var(--gold);border-top:0;border-radius:0 0 7px 7px;font-size:.88rem;line-height:1.35;color:#fff;z-index:20}.ef:hover{z-index:21}}
+@media(max-width:1099px){.fw-fcgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.mts{grid-template-columns:repeat(3,minmax(0,1fr))}.fw-aqgrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}.fw-pograd{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:899px){.fw-media{grid-template-columns:repeat(2,minmax(0,1fr))}.lv-map{grid-column:1/-1}.fw-mini iframe,.fw-mini img{min-height:230px}.fc-row{grid-template-columns:minmax(0,1fr)}.su article p{display:none}}
+@media(max-width:768px){.footer-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.radar-section,.forecast-section,.coverage-section,.pollen-section,.social-section,.shop-section,.contact-section,#more{padding:1.3rem .9rem}#forecast-center,#signup,#tools,#window{padding:1.3rem .9rem!important}#now{padding:.8rem .9rem!important}#now .container{grid-template-columns:minmax(0,1fr)}#now .container>div:first-child{flex-direction:row;align-items:center!important}.hero{padding:calc(56px + 1.1rem) 1rem 1.2rem}.hero-desc{display:none}.hero-btns{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.hero .btn-red,.hero .btn-outline-w{padding:.6rem .4rem;font-size:.8rem;letter-spacing:.03em;min-height:44px;display:flex;align-items:center;justify-content:center}.fw-fcgrid,.mts,.fw-aqgrid,.fw-pograd{grid-template-columns:repeat(2,minmax(0,1fr))!important}.fg-grid{grid-template-columns:repeat(2,1fr)}.fw-media{grid-template-columns:minmax(0,1fr)}.fw-mini iframe,.fw-mini img{min-height:250px}#winCard{grid-template-columns:minmax(0,1fr)!important}}
+</style>
 </head>
 <body>
 
@@ -427,7 +463,7 @@ footer{border-top-color:var(--gold)}
 </div>
 
 <!-- NWS ALERTS FEED -->
-<div id="nwsAlertsFeed" style="margin-top:64px">
+<div id="nwsAlertsFeed" style="margin-top:56px">
   <div class="container">
     <div class="alerts-feed-title">⚠️ Active Weather Alerts — First Warn Coverage Area</div>
     <div id="alertsList"></div>
@@ -524,24 +560,15 @@ setInterval(function(){saved?byPoint(saved.la,saved.lo).catch(function(){}):home
   </div>
 </section>
 
-<!-- COUNTY ALERT MAP -->
-<section id="alert-map" style="background:var(--dark-blue);padding:3rem 2rem">
-  <div class="container">
-    <p class="sec-label">Live Weather Alerts</p>
-    <h2 class="sec-title">Alerts by <span>County</span></h2>
-    <p class="sec-body" style="margin-bottom:1.4rem">Counties light up when the National Weather Service issues a warning, watch or advisory. <a href="email-alerts.html" style="color:var(--gold)">Get alerts for your county</a>.</p>
-    <div id="fwCountyMap"></div>
-  </div>
-</section>
 <script src="/fw-county-map.js" defer></script>
-
 <!-- LIVE RADAR & SATELLITE -->
 <section class="radar-section" id="radar">
   <div class="container">
-    <p class="sec-label">Live Radar & Satellite</p>
-    <h2 class="sec-title">First Warn <span>Live Radar</span> &amp; <span>Satellite</span></h2>
-    <p class="sec-body">Point at a map to make it bigger, or open the full radar and satellite pages.</p>
+    <p class="sec-label">Live Right Now</p>
+    <h2 class="sec-title">Alerts, <span>Radar</span> &amp; <span>Satellite</span></h2>
+    <p class="sec-body">Counties light up when the National Weather Service issues an alert. Point at the radar or satellite to make it bigger.</p>
     <div class="fw-media fade-up">
+      <figure class="lv-map" id="alert-map"><div id="fwCountyMap"></div><figcaption><span>⚠️ Alerts by County</span><a href="email-alerts.html">Get alerts →</a></figcaption></figure>
       <figure class="fw-mini" tabindex="0" aria-label="Live radar. Point at it or focus it to make it bigger.">
         <iframe src="radar.html?embed=1&amp;mini=1&amp;site=KLSX&amp;product=ref&amp;tilt=0" title="First Warn Live Radar" loading="lazy" allowfullscreen></iframe>
         <figcaption><span>📡 Live Radar</span><a href="radar.html">Full radar →</a></figcaption>
@@ -567,6 +594,7 @@ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)ret
     <p class="sec-label">Dr. Nick's Daily Forecast</p>
     <h2 class="sec-title">Today's <span>Forecast</span></h2>
     <p class="sec-body">Dr. Nick's personally written daily forecast — posted each morning for your coverage area.</p>
+    <div class="fc-row">
     <div id="dailyVideo" class="dv" hidden>
       <div class="dv-head"><span class="dv-badge">▶ Video Forecast</span><span class="dv-when" id="dvWhen"></span></div>
       <div class="dv-frame" id="dvFrame"></div>
@@ -592,7 +620,8 @@ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)ret
         <div id="fg10day" hidden></div>
       </div>
     </div>
-    <div style="margin-top:1.2rem;text-align:center">
+    </div>
+    <div style="margin-top:1rem;text-align:center">
       <a href="forecast-center.html" class="btn-red">See All Forecasts →</a>
     </div>
   </div>
@@ -614,126 +643,72 @@ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)ret
 
 <!-- COVERAGE AREA -->
 <div data-fw-sponsor="home"></div>
-<section class="coverage-section" id="coverage">
-  <div class="container">
-    <p class="sec-label">Coverage Area</p>
-    <h2 class="sec-title">First Warn <span>Coverage Counties</span></h2>
-    <p class="sec-body">First Warn Weather provides dedicated coverage across Missouri and Southern Illinois. If your county is listed — this forecast is for you.</p>
-    <div class="county-grid fade-up">
-      <div class="county-box">
-        <h4>🏛️ Missouri Counties</h4>
-        <div class="county-list">
-          Audrain · Bollinger · Boone · Butler · Callaway · Cape Girardeau · Carter · Cole · Crawford · Dent · Dunklin · Franklin · Gasconade · Iron · Jefferson · Lincoln · Madison · Maries · Miller · Mississippi · Moniteau · Monroe · Montgomery · New Madrid · Osage · Pemiscot · Perry · Phelps · Pike · Ralls · Reynolds · Ripley · Scott · St. Charles · St. Francois · St. Louis · St. Louis City · Ste. Genevieve · Stoddard · Warren · Washington · Wayne
-        </div>
-      </div>
-      <div class="county-box">
-        <h4>🌾 Illinois Counties</h4>
-        <div class="county-list">
-          Adams · Alexander · Bond · Calhoun · Clinton · Fayette · Franklin · Greene · Jackson · Jefferson · Jersey · Johnson · Macoupin · Madison · Marion · Monroe · Montgomery · Perry · Pike · Pulaski · Randolph · Scott · St. Clair · Union · Washington
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="stripe"></div>
-
 <!-- FORECAST CENTER -->
 <section id="forecast-center" style="background:var(--dark-blue);padding:3rem 2rem">
   <div class="container">
     <p class="sec-label">More Forecasts</p>
     <h2 class="sec-title">Every <span>Forecast</span></h2>
     <p class="sec-body">Dr. Nick's 10 day forecast and weather maps, plus snow day chances, allergies, lakes and rivers, activities, hot air balloon and aviation weather, and space weather.</p>
-    <div class="fade-up fw-fcgrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:1.5rem">
-      <a href="forecast-center.html#days" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
-        <div style="font-size:1.8rem">📅</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Today &amp; 10 Day</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">Dr. Nick's day-by-day forecast</div>
+    <div class="fade-up fw-fcgrid" >
+      <a href="forecast-center.html#days" class="ef">
+        <i aria-hidden="true">📅</i><b>Today &amp; 10 Day</b><span>Dr. Nick's day-by-day forecast</span>
       </a>
-      <a href="forecast-center.html#maps" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
-        <div style="font-size:1.8rem">🗺️</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Weather Maps</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">Dr. Nick's highs, lows and fronts</div>
+      <a href="forecast-center.html#maps" class="ef">
+        <i aria-hidden="true">🗺️</i><b>Weather Maps</b><span>Dr. Nick's highs, lows and fronts</span>
       </a>
-      <a href="forecast-center.html#alerts" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
-        <div style="font-size:1.8rem">⚠️</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Alerts</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">Active warnings and watches</div>
+      <a href="forecast-center.html#alerts" class="ef">
+        <i aria-hidden="true">⚠️</i><b>Alerts</b><span>Active warnings and watches</span>
       </a>
-      <a href="forecast-center.html#severe" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
-        <div style="font-size:1.8rem">🌪️</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Severe Weather</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">Outlooks, storm potential, safety</div>
+      <a href="forecast-center.html#severe" class="ef">
+        <i aria-hidden="true">🌪️</i><b>Severe Weather</b><span>Outlooks, storm potential, safety</span>
       </a>
-      <a href="forecast-center.html#rainsnow" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
-        <div style="font-size:1.8rem">🌧️</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Rain &amp; Snow</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">Totals and the next 3 days</div>
+      <a href="forecast-center.html#rainsnow" class="ef">
+        <i aria-hidden="true">🌧️</i><b>Rain &amp; Snow</b><span>Totals and the next 3 days</span>
       </a>
-      <a href="forecast-center.html#snowday" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
-        <div style="font-size:1.8rem">❄️</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Snow Day</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">School closing chances</div>
+      <a href="forecast-center.html#snowday" class="ef">
+        <i aria-hidden="true">❄️</i><b>Snow Day</b><span>School closing chances</span>
       </a>
-      <a href="forecast-center.html#allergy" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
-        <div style="font-size:1.8rem">🌿</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Allergy &amp; Air</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">Pollen and air quality</div>
+      <a href="forecast-center.html#allergy" class="ef">
+        <i aria-hidden="true">🌿</i><b>Allergy &amp; Air</b><span>Pollen and air quality</span>
       </a>
-      <a href="forecast-center.html#uv" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
-        <div style="font-size:1.8rem">🕶️</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">UV Index</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">When to protect your skin</div>
+      <a href="forecast-center.html#uv" class="ef">
+        <i aria-hidden="true">🕶️</i><b>UV Index</b><span>When to protect your skin</span>
       </a>
-      <a href="forecast-center.html#lakes" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
-        <div style="font-size:1.8rem">🌊</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Lakes &amp; Rivers</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">Levels, boating, floods</div>
+      <a href="forecast-center.html#lakes" class="ef">
+        <i aria-hidden="true">🌊</i><b>Lakes &amp; Rivers</b><span>Levels, boating, floods</span>
       </a>
-      <a href="forecast-center.html#activities" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
-        <div style="font-size:1.8rem">⛳</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Activities</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">Best times to get outside</div>
+      <a href="forecast-center.html#activities" class="ef">
+        <i aria-hidden="true">⛳</i><b>Activities</b><span>Best times to get outside</span>
       </a>
-      <a href="forecast-center.html#balloon" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
-        <div style="font-size:1.8rem">🎈</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Hot Air Balloons</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">Morning and evening flying weather</div>
+      <a href="forecast-center.html#balloon" class="ef">
+        <i aria-hidden="true">🎈</i><b>Hot Air Balloons</b><span>Morning and evening flying weather</span>
       </a>
-      <a href="forecast-center.html#aviation" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
-        <div style="font-size:1.8rem">✈️</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Aviation &amp; Travel</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">Airports, delays, roads</div>
+      <a href="forecast-center.html#aviation" class="ef">
+        <i aria-hidden="true">✈️</i><b>Aviation &amp; Travel</b><span>Airports, delays, roads</span>
       </a>
-      <a href="forecast-center.html#almanac" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
-        <div style="font-size:1.8rem">📖</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Almanac</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">Sunrise, sunset, moon, yesterday</div>
+      <a href="forecast-center.html#almanac" class="ef">
+        <i aria-hidden="true">📖</i><b>Almanac</b><span>Sunrise, sunset, moon, yesterday</span>
       </a>
-      <a href="forecast-center.html#climate" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
-        <div style="font-size:1.8rem">🌡️</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Climate</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">Weeks and months ahead, drought</div>
+      <a href="forecast-center.html#climate" class="ef">
+        <i aria-hidden="true">🌡️</i><b>Climate</b><span>Weeks and months ahead, drought</span>
       </a>
-      <a href="forecast-center.html#sky" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
-        <div style="font-size:1.8rem">🔭</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Night Sky</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">Planets, moon phases, meteor showers</div>
+      <a href="forecast-center.html#sky" class="ef">
+        <i aria-hidden="true">🔭</i><b>Night Sky</b><span>Planets, moon phases, meteor showers</span>
       </a>
-      <a href="forecast-center.html#space" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
-        <div style="font-size:1.8rem">🌌</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Space Weather</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">Solar storms, northern lights</div>
+      <a href="forecast-center.html#space" class="ef">
+        <i aria-hidden="true">🌌</i><b>Space Weather</b><span>Solar storms, northern lights</span>
       </a>
-      <a href="forecast-center.html#quakes" style="background:var(--dark-mid);border:1px solid var(--border);border-radius:6px;padding:1.1rem;text-decoration:none;display:block">
-        <div style="font-size:1.8rem">🌐</div>
-        <div style="font-family:'Barlow Condensed',sans-serif;font-size:1.05rem;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#fff;margin:0.2rem 0">Earthquakes</div>
-        <div style="font-size:0.8rem;color:var(--text-mid)">New Madrid zone and the world</div>
+      <a href="forecast-center.html#quakes" class="ef">
+        <i aria-hidden="true">🌐</i><b>Earthquakes</b><span>New Madrid zone and the world</span>
       </a>
     </div>
   </div>
 </section>
 
+<div class="stripe"></div>
+<!-- MORE: six tiles, each opens its part of the page -->
+<section id="more"><div class="container"><p class="sec-label">More From First Warn</p><h2 class="sec-title">Explore <span>More</span></h2><div class="mts"><button type="button" class="mt" data-p="pollen" aria-expanded="false" aria-controls="pollen"><i aria-hidden="true">🌿</i><b>Pollen &amp; Air</b><span>Air quality now, pollen by town</span></button><button type="button" class="mt" data-p="coverage" aria-expanded="false" aria-controls="coverage"><i aria-hidden="true">🗺️</i><b>Our Counties</b><span>See if your county is covered</span></button><button type="button" class="mt" data-p="tools" aria-expanded="false" aria-controls="tools"><i aria-hidden="true">🧮</i><b>Weather Tools</b><span>Calculator, definitions, apparel</span></button><button type="button" class="mt" data-p="social" aria-expanded="false" aria-controls="social"><i aria-hidden="true">📣</i><b>Follow Us</b><span>Facebook, TikTok and more</span></button><button type="button" class="mt" data-p="shop" aria-expanded="false" aria-controls="shop"><i aria-hidden="true">📚</i><b>Shop</b><span>Mogwai&rsquo;s Adventure and gear</span></button><button type="button" class="mt" data-p="connect" aria-expanded="false" aria-controls="connect"><i aria-hidden="true">✉️</i><b>Contact</b><span>Send Dr. Nick a message</span></button></div></div></section>
+<div id="panels">
 <!-- POLLEN & AIR QUALITY -->
 <section class="pollen-section" id="pollen">
   <div class="container">
@@ -871,7 +846,39 @@ fetch(u).then(function(r){return r.json()}).then(function(d){if(!Array.isArray(d
   </div>
 </section>
 
-<div class="stripe"></div>
+
+<section class="coverage-section" id="coverage">
+  <div class="container">
+    <p class="sec-label">Coverage Area</p>
+    <h2 class="sec-title">First Warn <span>Coverage Counties</span></h2>
+    <p class="sec-body">First Warn Weather provides dedicated coverage across Missouri and Southern Illinois. If your county is listed — this forecast is for you.</p>
+    <div class="county-grid fade-up">
+      <div class="county-box">
+        <h4>🏛️ Missouri Counties</h4>
+        <div class="county-list">
+          Audrain · Bollinger · Boone · Butler · Callaway · Cape Girardeau · Carter · Cole · Crawford · Dent · Dunklin · Franklin · Gasconade · Iron · Jefferson · Lincoln · Madison · Maries · Miller · Mississippi · Moniteau · Monroe · Montgomery · New Madrid · Osage · Pemiscot · Perry · Phelps · Pike · Ralls · Reynolds · Ripley · Scott · St. Charles · St. Francois · St. Louis · St. Louis City · Ste. Genevieve · Stoddard · Warren · Washington · Wayne
+        </div>
+      </div>
+      <div class="county-box">
+        <h4>🌾 Illinois Counties</h4>
+        <div class="county-list">
+          Adams · Alexander · Bond · Calhoun · Clinton · Fayette · Franklin · Greene · Jackson · Jefferson · Jersey · Johnson · Macoupin · Madison · Marion · Monroe · Montgomery · Perry · Pike · Pulaski · Randolph · Scott · St. Clair · Union · Washington
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- WEATHER TOOLS -->
+<section id="tools" style="background:var(--dark-blue);padding:2.6rem 2rem">
+  <div class="container"><p class="sec-label">Learn and Look It Up</p><h2 class="sec-title" style="margin-bottom:1.3rem">Weather <span>Tools</span></h2>
+  <div class="su">
+  <article><h3>Weather calculator</h3><p>Heat index, wind chill, dew point, lightning distance, storm arrival and more.</p><a class="one" href="/calculator.html">Open the calculator</a></article>
+  <article><h3>Weather definitions</h3><p>What is a derecho? What does the dew point tell you? Look it up in plain words.</p><a class="one" href="/definitions.html">Look up a word</a></article>
+  <article><h3>First Warn apparel</h3><p>Shirts, hoodies and hats for weather fans. The store is coming soon.</p><a class="two" href="/store.html">Coming soon</a></article>
+  </div></div>
+</section>
 
 <!-- SOCIAL -->
 <section class="social-section" id="social">
@@ -902,17 +909,6 @@ fetch(u).then(function(r){return r.json()}).then(function(d){if(!Array.isArray(d
   </div>
 </section>
 
-<div class="stripe"></div>
-
-<!-- WEATHER TOOLS -->
-<section id="tools" style="background:var(--dark-blue);padding:2.6rem 2rem">
-  <div class="container"><p class="sec-label">Learn and Look It Up</p><h2 class="sec-title" style="margin-bottom:1.3rem">Weather <span>Tools</span></h2>
-  <div class="su">
-  <article><h3>Weather calculator</h3><p>Heat index, wind chill, dew point, lightning distance, storm arrival and more.</p><a class="one" href="/calculator.html">Open the calculator</a></article>
-  <article><h3>Weather definitions</h3><p>What is a derecho? What does the dew point tell you? Look it up in plain words.</p><a class="one" href="/definitions.html">Look up a word</a></article>
-  <article><h3>First Warn apparel</h3><p>Shirts, hoodies and hats for weather fans. The store is coming soon.</p><a class="two" href="/store.html">Coming soon</a></article>
-  </div></div>
-</section>
 
 <!-- SHOP -->
 <section class="shop-section" id="shop">
@@ -940,7 +936,6 @@ fetch(u).then(function(r){return r.json()}).then(function(d){if(!Array.isArray(d
   </div>
 </section>
 
-<div class="stripe"></div>
 
 <!-- CONTACT -->
 <section class="contact-section" id="connect">
@@ -989,6 +984,15 @@ fetch(u).then(function(r){return r.json()}).then(function(d){if(!Array.isArray(d
     </div>
   </div>
 </section>
+
+</div>
+<script>
+(function(){var P=document.getElementById('panels'),B=[].slice.call(document.querySelectorAll('.mt')),S=B.map(function(b){return document.getElementById(b.dataset.p)}),t=0,now='';P.classList.add('js');
+function open(k,go){now=k;B.forEach(function(b,i){var on=b.dataset.p===k;b.setAttribute('aria-expanded',on);S[i].classList.toggle('on',on)});if(k&&go)document.getElementById('more').scrollIntoView({block:'start'})}
+var hover=window.matchMedia&&matchMedia('(hover:hover) and (min-width:900px)').matches;
+B.forEach(function(b){var k=b.dataset.p;b.addEventListener('click',function(){clearTimeout(t);if(b.dataset.h){delete b.dataset.h;return}open(now===k?'':k)});if(!hover)return;b.addEventListener('mouseenter',function(){clearTimeout(t);if(now===k)return;t=setTimeout(function(){open(k);b.dataset.h=1;setTimeout(function(){delete b.dataset.h},900)},170)});b.addEventListener('mouseleave',function(){clearTimeout(t);delete b.dataset.h})});
+function hash(){var k=location.hash.slice(1);if(B.some(function(b){return b.dataset.p===k}))open(k,true)}addEventListener('hashchange',hash);document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;var k=a.getAttribute('href').slice(1);if(B.some(function(b){return b.dataset.p===k})){e.preventDefault();history.replaceState(null,'','#'+k);open(k,true)}});hash();})();
+</script>
 
 <!-- FOOTER -->
 <footer>

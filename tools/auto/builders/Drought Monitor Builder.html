@@ -533,10 +533,12 @@ async function loadUsdm() {
   try {
     if (!window.d3 || !d3.geoTransverseMercator) throw new Error('map tools missing');
     const dt = $('dmdate').value;
-    const r = await fetch('https://mesonet.agron.iastate.edu/geojson/usdm.py' + (dt ? '?date=' + dt : ''));
-    if (!r.ok) throw new Error('The Drought Monitor server said ' + r.status + '.');
-    const gj = await r.json();
-    const feats = (gj.features || []).filter(f => f && f.geometry && f.properties && f.properties.dm != null);
+    // official file first (one per week, named for its Tuesday, out on Thursday), then two backups
+    const T = dt ? new Date(dt + 'T12:00:00Z') : new Date(Date.now() - 2 * 864e5 - 13.4 * 36e5); T.setUTCDate(T.getUTCDate() - (T.getUTCDay() + 5) % 7);
+    const wk = n => new Date(+T - n * 7 * 864e5).toISOString().slice(0, 10), unl = d => ['https://droughtmonitor.unl.edu/data/json/usdm_' + d.replace(/-/g, '') + '.json', d];
+    const src = [unl(wk(0)), ...(dt ? [] : [unl(wk(1))])]; src.splice(1, 0, ['https://mesonet.agron.iastate.edu/geojson/usdm.py?date=' + wk(0), '']); if (!dt) src.splice(2, 0, ['https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/US_Drought_Intensity_v1/FeatureServer/3/query?where=1%3D1&outFields=*&geometryPrecision=3&f=geojson', '']);
+    let feats = [], got = '';
+    for (const [u, d] of src) { try { const r = await fetch(u, {signal: AbortSignal.timeout(45000)}); if (!r.ok) continue; const gj = await r.json(); feats = (gj.features || []).filter(f => f && f.geometry && f.properties && (f.properties.dm ?? f.properties.DM) != null).map(f => ({type: 'Feature', geometry: f.geometry, properties: {...f.properties, dm: f.properties.dm ?? f.properties.DM}})); if (feats.length) { const q = feats[0].properties, z = q.ddate || q.date; got = d || (typeof z === 'number' ? new Date(z).toISOString() : /^\d{8}/.test(z || '') ? z.replace(/^(\d{4})(\d\d)(\d\d).*/, '$1-$2-$3') : String(z || wk(0))).slice(0, 10); break; } } catch (e) { console.warn(u, e); } }
     if (!feats.length) throw new Error('No Drought Monitor map was found for that week.');
     const proj = d3.geoTransverseMercator().rotate([90.6, -39]).scale(9021.439342665632).translate([630.6048066088653, 567.1332105504841]).clipExtent([[-300, -300], [GEO.w + 300, GEO.h + 300]]);
     const path = d3.geoPath(proj), layers = ['', '', '', '', ''];
@@ -546,7 +548,7 @@ async function loadUsdm() {
       return {type: 'Feature', properties: f.properties, geometry: {type: 'MultiPolygon', coordinates: fixed}}; };
     feats.forEach((f, n) => { feats[n] = rewind(f); });
     feats.forEach(f => { const i = Math.max(0, Math.min(4, Math.round(+f.properties.dm))); layers[i] += rnd(path(f)); });
-    const date = String(feats[0].properties.date || dt || '').slice(0, 10);
+    const date = got;
     snapshot();
     st.usdm = {date, layers, pct: measurePct(layers), official: false};
     msg.textContent = 'Map loaded. Getting the official percentages…'; drawUsdm(); drawOverlay(); persist();
