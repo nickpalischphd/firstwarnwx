@@ -91,7 +91,7 @@ def polar(g):
     return o
 def plain(id): return lambda g: (settle(g, 10), {id: snap(g)})[1]
 
-LOOK = 2  # add one when the builders change how a graphic looks
+LOOK = 3  # add one when the builders change how a graphic looks
 JOBS = [  # name, builder file, #page, what to do, hours between updates
     ('natl', 'National Weather Map', '', natl, 3), ('severe', 'Severe Weather Outlook', '', severe, 1.4), ('future', 'Futurecast Map', '', future, 2.9),
     ('space', 'Sky Weather', '', views({'aurora': 'aurora', 'tonight': 'tonight', 'moon': 'moon', 'planets': 'planets'}), 3), ('drought', 'Drought Monitor', '', drought, 12), ('climate', 'Climate Outlook', '', climate, 12),
