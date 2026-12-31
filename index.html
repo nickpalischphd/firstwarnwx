@@ -503,6 +503,17 @@ setInterval(function(){saved?byPoint(saved.la,saved.lo).catch(function(){}):home
 })();
 </script>
 
+<!-- COUNTY ALERT MAP -->
+<section id="alert-map" style="background:var(--dark-blue);padding:3rem 2rem">
+  <div class="container">
+    <p class="sec-label">Live Weather Alerts</p>
+    <h2 class="sec-title">Alerts by <span>County</span></h2>
+    <p class="sec-body" style="margin-bottom:1.4rem">Counties light up when the National Weather Service issues a warning, watch or advisory. <a href="email-alerts.html" style="color:var(--gold)">Get alerts for your county</a>.</p>
+    <div id="fwCountyMap"></div>
+  </div>
+</section>
+<script src="/fw-county-map.js" defer></script>
+
 <!-- LIVE RADAR & SATELLITE -->
 <section class="radar-section" id="radar">
   <div class="container">

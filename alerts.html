@@ -174,18 +174,20 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
 <main id="main"><div class="wrap">
   <div class="card" style="margin-bottom:1.4rem;border-top:5px solid var(--gold);display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between"><div><h2>Sign Up for <span>Alerts</span></h2><p class="sub" style="margin:.3rem 0 0">Free. Pick your counties and the alerts you want, and First Warn sends them to you the moment they're issued.</p></div><div class="row" style="margin:0"><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center;background:var(--gold);color:#062a5c;min-height:52px;font-size:1.1rem;padding:.5rem 1.3rem" href="/email-alerts.html">📧 Email alerts</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center;min-height:52px;font-size:1.1rem;padding:.5rem 1.3rem" href="/app.html#alerts">📱 Phone alerts (First Warn app)</a></div></div>
   <div class="card" id="calm" hidden style="text-align:center;padding:2rem;margin-bottom:1.4rem;border-top:5px solid #2f9e44"><div style="font-size:3rem">✅</div><h2>No Active <span>Alerts</span></h2><p class="sub" style="margin:.4rem auto 0">There are no warnings, watches or advisories in the First Warn area right now. Have a great day!</p></div>
+  <section class="card" id="map" style="margin-bottom:1.4rem;padding:1.3rem;scroll-margin-top:80px"><h2 style="margin-bottom:.8rem">Alerts by <span>County</span></h2><div id="fwCountyMap" data-shared></div></section>
   <div class="posted" id="p-alertsmap" hidden></div>
   <h2 id="listHead" hidden>Active <span>Alerts</span> <span id="cnt" style="color:var(--text-mid);font-size:1.2rem"></span></h2>
   <div class="grid g2" id="alOut" aria-live="polite" style="margin-top:.8rem"><p class="status">Checking for alerts…</p></div>
-  <div class="row" style="margin-top:1.4rem"><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/fw-alerts.html">🗺️ Live alerts map</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/forecast-center.html#severe">🌪️ Severe weather outlook</a></div>
+  <div class="row" style="margin-top:1.4rem"><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/forecast-center.html#severe">🌪️ Severe weather outlook</a></div>
 </div></main>
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Enlarged graphic"><button type="button" id="lbX">Close ✕</button><img id="lbImg" alt=""></div>
 <footer>© First Warn Weather · Dr. Nick Palisch · NWS Weather-Ready Nation Ambassador · <a href="/">firstwarnwx.com</a></footer>
+<script src="/fw-county-map.js"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const fmt = (d, o) => new Date(d).toLocaleString('en-US', {timeZone: 'America/Chicago', ...o});
-const COVER = new Set('29007 29017 29019 29023 29027 29035 29051 29055 29065 29069 29071 29073 29093 29099 29113 29123 29125 29131 29133 29135 29137 29139 29143 29151 29155 29157 29161 29163 29173 29179 29181 29183 29186 29187 29189 29201 29207 29219 29221 29223 29510 17001 17003 17005 17013 17027 17051 17055 17061 17077 17081 17083 17087 17117 17119 17121 17133 17135 17145 17149 17153 17157 17163 17171 17181 17189 29109'.split(' '));
+const COVER = new Set('17001 17003 17005 17013 17027 17051 17055 17061 17077 17081 17083 17087 17117 17119 17121 17133 17135 17145 17149 17153 17157 17163 17171 17181 17189 29007 29017 29019 29023 29027 29031 29035 29051 29055 29065 29069 29071 29073 29093 29099 29113 29123 29125 29131 29133 29135 29137 29139 29143 29151 29155 29157 29161 29163 29173 29179 29181 29183 29186 29187 29189 29201 29207 29219 29221 29223 29510'.split(' '));
 const RANK = {Extreme: 0, Severe: 1, Moderate: 2, Minor: 3};
 const col = p => /tornado/i.test(p.event) ? '#d62828' : /severe thunderstorm/i.test(p.event) ? '#f08c00' : /flash flood|flood warning/i.test(p.event) ? '#2f9e44' : /winter storm|blizzard|ice storm/i.test(p.event) ? '#8e3bbf' : /heat/i.test(p.event) ? '#c2410c' : /watch/i.test(p.event) ? '#e6b800' : '#1565c8';
 let lbBack = null;
@@ -198,9 +200,9 @@ fetch('/forecast.json?v=' + Date.now(), {cache: 'no-store'}).then(r => r.json())
   $('p-alertsmap').innerHTML = `<div class="ph"><span class="badge">From Dr. Nick</span><b>Alerts map</b></div><div class="pg"><figure><button type="button" class="pimg" data-src="${esc(p)}" aria-label="Enlarge the alerts map"><img src="${esc(p)}" alt="Weather alerts map from First Warn Weather"></button><figcaption>Weather alerts map${l ? ' · posted ' + esc(fmt(l.time, {weekday: 'short', hour: 'numeric', minute: '2-digit'})) : ''}</figcaption></figure></div>`; $('p-alertsmap').hidden = false; }).catch(() => {});
 async function load() {
   let list;
-  try { const r = await fetch('https://api.weather.gov/alerts/active?area=MO,IL', {headers: {Accept: 'application/geo+json'}}); if (!r.ok) throw 0; const d = await r.json();
+  try { const r = await fetch('https://api.weather.gov/alerts/active?area=MO,IL', {headers: {Accept: 'application/geo+json'}}); if (!r.ok) throw 0; const d = await r.json(); if (window.FWCountyMap) FWCountyMap.update(d.features || []);
     list = (d.features || []).map(f => f.properties).filter(p => p && p.status === 'Actual' && ((p.geocode && p.geocode.SAME) || []).some(s => COVER.has(String(s).slice(-5))));
-  } catch (e) { $('alOut').innerHTML = '<p class="status err">Alerts are not loading right now. Trying again in a minute.</p>'; return; }
+  } catch (e) { if (window.FWCountyMap) FWCountyMap.fail(); $('alOut').innerHTML = '<p class="status err">Alerts are not loading right now. Trying again in a minute.</p>'; return; }
   list.sort((a, b) => (RANK[a.severity] ?? 4) - (RANK[b.severity] ?? 4) || Date.parse(b.sent) - Date.parse(a.sent));
   const until = p => { const e = p.ends || p.expires; return e ? ' until ' + fmt(e, {weekday: 'short', hour: 'numeric', minute: '2-digit'}) : ''; };
   const areas = (p, n) => { const a = String(p.areaDesc || '').split(';').map(s => s.trim()).filter(Boolean); return a.slice(0, n).join(', ') + (a.length > n ? ' and more' : ''); };

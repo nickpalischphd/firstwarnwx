@@ -272,7 +272,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
 <section class="tab" id="alerts" role="tabpanel" aria-labelledby="t-alerts" hidden>
   <h2>Active <span>Alerts</span></h2>
   <p class="sub" id="alCount" aria-live="polite">Checking for alerts…</p>
-  <div class="row"><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/email-alerts.html">📧 Get alerts by email</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/app.html">📱 Get alerts on your phone</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/fw-alerts.html">🗺️ Alerts map</a></div>
+  <div class="row"><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/email-alerts.html">📧 Get alerts by email</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/app.html">📱 Get alerts on your phone</a><a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="/alerts.html#map">🗺️ Alerts map</a></div>
   <div class="posted" id="p-alertsmap" hidden></div>
   <div class="grid g2" id="alOut"></div>
 </section>
@@ -846,7 +846,7 @@ async function drawBalloon(town) {
 }
 
 // ================= shared: coverage counties for alerts =================
-const COVER = new Set('29007 29017 29019 29023 29027 29035 29051 29055 29065 29069 29071 29073 29093 29099 29113 29123 29125 29131 29133 29135 29137 29139 29143 29151 29155 29157 29161 29163 29173 29179 29181 29183 29186 29187 29189 29201 29207 29219 29221 29223 29510 17001 17003 17005 17013 17027 17051 17055 17061 17077 17081 17083 17087 17117 17119 17121 17133 17135 17145 17149 17153 17157 17163 17171 17181 17189 29109'.split(' '));
+const COVER = new Set('17001 17003 17005 17013 17027 17051 17055 17061 17077 17081 17083 17087 17117 17119 17121 17133 17135 17145 17149 17153 17157 17163 17171 17181 17189 29007 29017 29019 29023 29027 29031 29035 29051 29055 29065 29069 29071 29073 29093 29099 29113 29123 29125 29131 29133 29135 29137 29139 29143 29151 29155 29157 29161 29163 29173 29179 29181 29183 29186 29187 29189 29201 29207 29219 29221 29223 29510'.split(' '));
 const SEVRANK = {Extreme: 0, Severe: 1, Moderate: 2, Minor: 3, Unknown: 4};
 let ALERTS = null;
 async function coverageAlerts() {
