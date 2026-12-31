@@ -408,6 +408,9 @@ footer{border-top-color:var(--gold)}
   <a href="#connect" onclick="toggleMenu()">📧 Contact</a>
   <a href="window.html" onclick="toggleMenu()">🪟 Dr. Nick's Window</a>
   <a href="newsletter.html" onclick="toggleMenu()">💌 Weekly Newsletter</a>
+  <a href="calculator.html" onclick="toggleMenu()">🧮 Weather Calculator</a>
+  <a href="definitions.html" onclick="toggleMenu()">📖 Weather Definitions</a>
+  <a href="store.html" onclick="toggleMenu()">👕 Apparel Store (soon)</a>
 </div>
 
 <!-- NWS ACTIVE ALERTS BANNER -->
@@ -901,6 +904,16 @@ fetch(u).then(function(r){return r.json()}).then(function(d){if(!Array.isArray(d
 
 <div class="stripe"></div>
 
+<!-- WEATHER TOOLS -->
+<section id="tools" style="background:var(--dark-blue);padding:2.6rem 2rem">
+  <div class="container"><p class="sec-label">Learn and Look It Up</p><h2 class="sec-title" style="margin-bottom:1.3rem">Weather <span>Tools</span></h2>
+  <div class="su">
+  <article><h3>Weather calculator</h3><p>Heat index, wind chill, dew point, lightning distance, storm arrival and more.</p><a class="one" href="/calculator.html">Open the calculator</a></article>
+  <article><h3>Weather definitions</h3><p>What is a derecho? What does the dew point tell you? Look it up in plain words.</p><a class="one" href="/definitions.html">Look up a word</a></article>
+  <article><h3>First Warn apparel</h3><p>Shirts, hoodies and hats for weather fans. The store is coming soon.</p><a class="two" href="/store.html">Coming soon</a></article>
+  </div></div>
+</section>
+
 <!-- SHOP -->
 <section class="shop-section" id="shop">
   <div class="container">
@@ -1002,6 +1015,9 @@ fetch(u).then(function(r){return r.json()}).then(function(d){if(!Array.isArray(d
         <a href="privacy.html">Privacy Policy</a>
         <a href="#coverage">Coverage Area</a>
         <a href="#pollen">Pollen & Air Quality</a>
+        <a href="calculator.html">Weather Calculator</a>
+        <a href="definitions.html">Weather Definitions</a>
+        <a href="store.html">Apparel Store (Coming Soon)</a>
         <a href="#shop">Shop</a>
         <a href="#connect">Contact</a>
       </div>
