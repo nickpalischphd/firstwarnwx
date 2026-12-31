@@ -98,7 +98,7 @@ select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-vis
 </label>
 <button type="button" class="btn" id="mapclear" style="margin-bottom:10px">Remove map</button>
 </div>
-<label class="field" for="credit">Map credit (optional)<input id="credit" maxlength="60" autocomplete="off" placeholder="e.g. NOAA Storm Prediction Center"></label>
+<label class="field" for="credit">Small words in the corner of the map (optional)<input id="credit" maxlength="60" autocomplete="off" placeholder="e.g. Updated at 3 PM"></label>
 </div>
 <div class="box">
 <h2>Day and risk</h2>
@@ -253,7 +253,7 @@ function drawMap() {
       if (st.legend) { const used = PAINT.filter(q => st.areas.some(a => a.k === q.k) || Object.values(st.cfill).includes(q.k) || (st.spc && st.spc.layers.some(l => l.k === q.k)));
         if (used.length) { const lw = Math.max(...used.map(q => measure((q.k === 't' ? '' : q.k + ' ') + q.n.toUpperCase(), 18, 800))) + 70, lhh = used.length * 34 + 46, lx = FX + 16, ly = FY + FH - 16 - lhh;
           boxes.push([vx + (lx - 8 - FX) * k, vy + (ly - 8 - FY) * k, vx + (lx + lw + 8 - FX) * k, vy + (ly + lhh + 8 - FY) * k]); } }
-      if (st.spc && st.credit.trim()) boxes.push([vx + (FW - 260 - 10) * k, vy + (FH - 50) * k, vx + vw, vy + vh]);
+      if (st.spc && st.credit.trim() && !/^NOAA Storm Prediction Center$/i.test(st.credit.trim())) boxes.push([vx + (FW - 260 - 10) * k, vy + (FH - 50) * k, vx + vw, vy + vh]);
       for (const c of order) { if (c.t > tier || c.x < vx || c.x > vx + vw || c.y < vy || c.y > vy + vh) continue; const w = measure(c.n.toUpperCase(), fz, 800) * k, bx = [c.x - 6 * k, c.y - fs * 0.9, c.x + 12 * k + w, c.y + fs * 0.6];
         if (boxes.some(o => bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1])) continue; boxes.push(bx);
         s += `<g pointer-events="none"><circle cx="${c.x}" cy="${c.y}" r="${(4.5 * k).toFixed(2)}" fill="#0b2547" stroke="#ffffff" stroke-width="${(1.5 * k).toFixed(2)}"/>` + T(c.x + 8 * k, c.y + fs * 0.35, c.n.toUpperCase(), fs.toFixed(2), 800, '#0b2547', `stroke="#ffffff" stroke-width="${(4 * k).toFixed(2)}" paint-order="stroke" stroke-linejoin="round"`) + '</g>'; } }
@@ -264,7 +264,7 @@ function drawMap() {
         [...used].reverse().forEach((q, i) => { const y = ly + 42 + i * lh; s += `<rect x="${lx + 14}" y="${y}" width="34" height="24" rx="4" fill="${q.c}" stroke="${darker(q.c)}" stroke-width="2"/>` + T(lx + 58, y + 19, (q.k === 't' ? '' : q.k + ' ') + q.n.toUpperCase(), 18, 800, '#0b2547'); }); s += '</g>'; } }
   } else if (mapData) s = `<image href="${mapData}" xlink:href="${mapData}" x="${FX}" y="${FY}" width="${FW}" height="${FH}" preserveAspectRatio="xMidYMid ${st.fit}"/>`;
   else s = T(FX + FW / 2, FY + FH / 2 - 10, 'UPLOAD YOUR OUTLOOK MAP', 40, 800, '#5d6878', 'text-anchor="middle"') + T(FX + FW / 2, FY + FH / 2 + 34, 'Use the Map box below the preview', 24, 600, '#5d6878', 'text-anchor="middle"');
-  if (st.credit.trim()) {
+  if (st.credit.trim() && !/^NOAA Storm Prediction Center$/i.test(st.credit.trim())) {
     const c = st.credit.trim(), w = measure(c, 20, 600) + 24;
     s += `<rect x="${FX + FW - w - 10}" y="${FY + FH - 42}" width="${w.toFixed(1)}" height="32" rx="4" fill="#000000" fill-opacity="0.55"/>` + T(FX + FW - 22, FY + FH - 20, c, 20, 600, '#ffffff', 'text-anchor="end"');
   }
@@ -506,7 +506,6 @@ async function loadSpc(day) {
     if (a) { st.day = ctTime(new Date(+a + 6 * 36e5), {weekday: 'long'}).toUpperCase(); $('day').value = st.day; }
     else if (day >= 4) { const m = /(\d{4})(\d{2})(\d{2})/.exec(String(meta.idp_source || '')), base = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(); const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + day - 1); st.day = d.toLocaleDateString('en-US', {weekday: 'long'}).toUpperCase(); $('day').value = st.day; st.valid = ('DAY ' + day + ' · ' + d.toLocaleDateString('en-US', {month: 'short', day: 'numeric'})).toUpperCase(); $('valid').value = st.valid; }
     if (a && b) { const h = d => ctTime(d, {hour: 'numeric'}).replace(':00', '') + ' ' + ctTime(d, {weekday: 'short'}).toUpperCase(); st.valid = (h(a) + ' – ' + h(b)).slice(0, 40); $('valid').value = st.valid; }
-    if (!st.credit.trim()) { st.credit = 'NOAA Storm Prediction Center'; $('credit').value = st.credit; }
     persist(); redraw();
     const iss = spcTime(st.spc.issue), issTxt = iss ? ' issued ' + ctTime(iss, {hour: 'numeric', minute: '2-digit', weekday: 'short'}) + ' CT' : '';
     const rn = st.risk ? RK[st.risk].n + ' risk (Level ' + st.risk + ' of 5)' : (best === 0 ? 'general thunderstorms only' : 'no severe risk');

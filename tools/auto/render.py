@@ -33,7 +33,7 @@ def severe(g):
         click(g, '[data-spc="%s"]' % n, 6); s = g.evaluate("(document.getElementById('spcstatus') || {}).textContent || ''"); log('   severe', n, s[:160])
         if '⚠' in s or 'could not' in s.lower() or "couldn't" in s.lower(): continue
         risk = g.evaluate("(document.getElementById('risk') || {}).value || ''")
-        note = ('The Storm Prediction Center does not|expect severe storms in our two states.' if n in '123' else 'No severe area is outlined yet.|This far out, that can change.') if not risk else 'See the map for the areas|where storms could turn severe.'
+        note = ('No severe storms are|expected in our two states.' if n in '123' else 'No severe area is outlined yet.|This far out, that can change.') if not risk else 'See the map for the areas|where storms could turn severe.'
         g.evaluate("t => { for (const e of document.querySelectorAll('svg text')) if (/^Set a threat level/.test(e.textContent.trim())) { const L = t.split('|'), x = e.getAttribute('x'); e.setAttribute('font-size', 32); e.setAttribute('font-weight', 700); e.setAttribute('fill', '#0b2547'); e.innerHTML = L.map((l, i) => `<tspan x=\"${x}\" dy=\"${i ? 42 : 0}\">${l}</tspan>`).join(''); } }", note)
         im = snap(g)
         if n in '123': o['spc' + n] = im
@@ -49,7 +49,7 @@ def four(g, far):
         days.append({'u': 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode(), 'day': d.strftime('%A').upper(), 'date': d.strftime('%B ').upper() + str(d.day), 'risk': t, 'bg': bg, 'fg': fg, 'n': n})
     d = g.evaluate("""async D => { const load = u => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = u; }), I = await Promise.all(D.map(d => load(d.u))), c = document.createElement('canvas'); c.width = 1920; c.height = 1080; const x = c.getContext('2d'); x.drawImage(I[0], 0, 0);
       const F = (w, s, it) => { x.font = (it ? 'italic ' : '') + w + ' ' + s + 'px FWArchivo, Archivo, Arial, sans-serif'; }; await Promise.all(['900', '800'].map(w => document.fonts.load(w + ' 40px FWArchivo').catch(() => {})));
-      const g = x.createLinearGradient(0, 209, 0, 1080); g.addColorStop(0, '#1f74d6'); g.addColorStop(1, '#a9cdf2'); x.fillStyle = g; x.fillRect(0, 209, 1920, 871); x.fillStyle = '#fff'; x.fillRect(560, 72, 1050, 124); x.fillStyle = '#0b4a8f'; F(900, 60); x.textAlign = 'left'; x.fillText('SEVERE WEATHER: DAYS 4 TO 7', 602, 138); x.fillStyle = '#1565c8'; F(800, 30); x.fillText(D[0].day + ' THROUGH ' + D[3].day + ' · STORM PREDICTION CENTER', 602, 184);
+      const g = x.createLinearGradient(0, 209, 0, 1080); g.addColorStop(0, '#1f74d6'); g.addColorStop(1, '#a9cdf2'); x.fillStyle = g; x.fillRect(0, 209, 1920, 871); x.fillStyle = '#fff'; x.fillRect(560, 72, 1050, 124); x.fillStyle = '#0b4a8f'; F(900, 60); x.textAlign = 'left'; x.fillText('SEVERE WEATHER: DAYS 4 TO 7', 602, 138); x.fillStyle = '#1565c8'; F(800, 30); x.fillText(D[0].day + ' THROUGH ' + D[3].day, 602, 184);
       D.forEach((d, i) => { const X = 30 + (i % 2) * 940, Y = 232 + (i >> 1) * 418, W = 920, H = 402; x.fillStyle = '#0a1c44'; x.beginPath(); x.roundRect(X, Y, W, H, 16); x.fill(); const mh = H - 24, mw = mh * 1076 / 806; x.save(); x.beginPath(); x.roundRect(X + 12, Y + 12, mw, mh, 10); x.clip(); x.drawImage(I[i], 52, 240, 1076, 806, X + 12, Y + 12, mw, mh); x.restore(); const m = X + 12 + mw + (W - mw - 12) / 2, w = W - mw - 48, fit = (t, s, wt, it) => { F(wt, s, it); while (x.measureText(t).width > w && s > 14) F(wt, --s, it); }; x.textAlign = 'center'; x.fillStyle = '#ffd08a'; fit('DAY ' + d.n, 34, 900, 1); x.fillText('DAY ' + d.n, m, Y + 74); x.fillStyle = '#fff'; fit(d.day, 60, 900, 1); x.fillText(d.day, m, Y + 148); x.fillStyle = '#c6d7f5'; fit(d.date, 36, 800); x.fillText(d.date, m, Y + 198); x.fillStyle = d.bg; x.beginPath(); x.roundRect(m - w / 2, Y + 236, w, 84, 12); x.fill(); x.fillStyle = d.fg; fit(d.risk, 42, 900); x.fillText(d.risk, m, Y + 293); }); return c.toDataURL('image/png').split(',')[1]; }""", days)
     return Image.open(io.BytesIO(base64.b64decode(d))).convert('RGB')
 def future(g):
@@ -91,6 +91,7 @@ def polar(g):
     return o
 def plain(id): return lambda g: (settle(g, 10), {id: snap(g)})[1]
 
+LOOK = 2  # add one when the builders change how a graphic looks
 JOBS = [  # name, builder file, #page, what to do, hours between updates
     ('natl', 'National Weather Map', '', natl, 3), ('severe', 'Severe Weather Outlook', '', severe, 1.4), ('future', 'Futurecast Map', '', future, 2.9),
     ('space', 'Sky Weather', '', views({'aurora': 'aurora', 'tonight': 'tonight', 'moon': 'moon', 'planets': 'planets'}), 3), ('drought', 'Drought Monitor', '', drought, 12), ('climate', 'Climate Outlook', '', climate, 12),
@@ -116,6 +117,7 @@ def main():
     now = dt.datetime.now(dt.timezone.utc); lp = os.path.join(OUT, 'latest.json'); man = {'items': {}, 'ran': {}}; did = False
     try: man = json.load(open(lp))
     except Exception: pass
+    if man.get('look') != LOOK: man['ran'] = {}; man['look'] = LOOK   # the look changed: make every graphic again
     todo = [j for j in JOBS if (j[0] in ONLY if ONLY else now.timestamp() - man['ran'].get(j[0], 0) > j[4] * 3600)]
     if todo:
         with sync_playwright() as p:

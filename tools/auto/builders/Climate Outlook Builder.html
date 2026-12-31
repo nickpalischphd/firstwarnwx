@@ -156,7 +156,7 @@ function sample() {
     grid.p[k] = p > 0.15 ? 2 + Math.min(5, Math.floor((p - 0.15) / 0.38)) : q > 0.25 ? 8 + Math.min(5, Math.floor((q - 0.25) / 0.38)) : (p > -0.05 ? 1 : 0);
   }
 }
-const DEF = () => ({period: 'd30', title: PERIODS.d30[1], valid: PERIODS.d30[2](), sub: '', show: 'b', view: 'national', smooth: true, cities: true, src: 'BASED ON NOAA CLIMATE PREDICTION CENTER OUTLOOKS', place: 'ST. LOUIS AREA', lt: '', lp: '', note: 'Probabilities show the chance of temperatures and precipitation being above, near or below normal for the period.'});
+const DEF = () => ({period: 'd30', title: PERIODS.d30[1], valid: PERIODS.d30[2](), sub: '', show: 'b', view: 'national', smooth: true, cities: true, src: '', place: 'ST. LOUIS AREA', lt: '', lp: '', note: 'Probabilities show the chance of temperatures and precipitation being above, near or below normal for the period.'});
 function clean(s) {
   const d = DEF(); if (!s || typeof s !== 'object') return d;
   return {period: PERIODS[s.period] ? s.period : d.period, title: S(s.title ?? d.title, 34), valid: S(s.valid ?? d.valid, 40), sub: S(s.sub ?? '', 80), show: ['t', 'p', 'b'].includes(s.show) ? s.show : 'b', view: GEO.views[s.view] ? s.view : 'national',
@@ -234,7 +234,7 @@ function draw() {
   if (ttl) { ttl.textContent = title; ttl.setAttribute('font-size', fit(title, sub ? 60 : 70, 1020, 800, 30)); ttl.setAttribute('y', sub ? 138 : 157); }
   $('subg').innerHTML = sub ? T(602, 184, sub, fit(sub, 30, 1020, 800, 14), 800, '#1565c8') : '';
   frames.length = 0; let s = '';
-  const top = 236, bot = 1046, src = st.src.trim().toUpperCase();
+  const top = 236, bot = 1046, src = /NOAA CLIMATE PREDICTION CENTER/i.test(st.src) ? '' : st.src.trim().toUpperCase();
   if (st.show === 'b') {
     const W = (1840 - 24) / 2;
     ['t', 'p'].forEach((k, i) => { const X = 40 + i * (W + 24);
@@ -351,7 +351,7 @@ async function loadCpc() {
     if (pr.start_date && pr.end_date) { const a = new Date(pr.start_date), b = new Date(pr.end_date), u = d => MON[d.getUTCMonth()] + ' ' + d.getUTCDate(); valid = u(a) + ' – ' + u(b) + ' ' + b.getUTCFullYear(); }
     else if (pr.valid_seas) valid = per === 'd30' ? String(pr.valid_seas).toUpperCase().replace(/^([A-Z]{3})\b/, m => MONF[MON.indexOf(m)] || m) : seasTxt(pr.valid_seas);
     if (valid) { st.valid = valid; $('valid').value = valid; }
-    st.src = 'SOURCE: NOAA CLIMATE PREDICTION CENTER'; $('src').value = st.src;
+    st.src = ''; $('src').value = '';
     persist(); redraw();
     const iss = pr.fcst_date ? ' issued ' + new Date(pr.fcst_date).toLocaleDateString('en-US', {month: 'short', day: 'numeric', timeZone: 'UTC'}) : '';
     msg.textContent = '✅ Loaded the official CPC ' + PERIODS[per][0] + ' outlook' + iss + (valid ? ' (valid ' + valid + ')' : '') + '. You can paint over it to adjust.';

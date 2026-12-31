@@ -86,7 +86,7 @@ select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid 
 <button type="button" class="btn primary" id="dmload" style="width:100%;margin-top:4px">Get latest Drought Monitor</button>
 <p id="dmstatus" class="note" aria-live="polite" style="margin:8px 0 0"></p>
 <label class="check"><input type="checkbox" id="dmstats"> Show Missouri &amp; Illinois percentages</label>
-<label class="check"><input type="checkbox" id="dmcredit"> Show valid date and source</label>
+<label class="check"><input type="checkbox" id="dmcredit"> Show the valid date</label>
 <button type="button" class="btn" id="dmclear" style="width:100%;margin-top:6px">Remove Drought Monitor data</button>
 <p class="note" style="margin:8px 0 0">The Drought Monitor updates every Thursday morning with data valid the Tuesday before.</p>
 </div>
@@ -489,7 +489,7 @@ function droughtOverlay() {
     ['MO', 'IL'].forEach((k, j) => { const p = P[k]; const v = p ? p[1] + p[2] + p[3] + p[4] : null; s += `<text x="${x + 380 + j * 80}" y="${yb + 31}" text-anchor="middle" font-family="FWArchivo" font-weight="900" font-size="26" fill="#b8520a">${v == null ? '–' : Math.round(v)}%</text>`; });
   }
   if (st.credit) {
-    const t = `VALID ${fmtDate(st.usdm.date).toUpperCase()}  ·  SOURCE: U.S. DROUGHT MONITOR`;
+    const t = `VALID ${fmtDate(st.usdm.date).toUpperCase()}`;
     const w = measure(t, 20) + 28, x = FX + FW - w - 12, y = FY + 12;
     s += `<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="38" rx="6" fill="#0b2f66" fill-opacity="0.92"/><text x="${(x + 14).toFixed(1)}" y="${y + 26}" font-family="FWArchivo" font-weight="800" font-size="20" fill="#ffffff">${esc(t)}</text>`;
   }
