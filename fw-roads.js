@@ -11,7 +11,7 @@ window.FWRoads = (() => {
     ['Snow on roads', '#ef7d1a', '#fff', 'Snow could cover the roads. Allow extra time.'],
     ['Icy', '#9b3fd1', '#fff', 'Ice is possible. Stay home if you can.']];
   const url = pts => 'https://api.open-meteo.com/v1/forecast?latitude=' + pts.map(p => p[0]).join(',') + '&longitude=' + pts.map(p => p[1]).join(',') + '&hourly=temperature_2m,soil_temperature_0cm,precipitation,snowfall,weather_code,visibility&temperature_unit=fahrenheit&precipitation_unit=inch&past_hours=6&forecast_hours=25&timezone=America%2FChicago';
-  function level(H, k) {
+  function level(H, k, fog = 1400) {
     const at = (n, i) => H[n] && H[n][i] != null ? H[n][i] : null;
     const air = at('temperature_2m', k), ground = at('soil_temperature_0cm', k) ?? air, rain = at('precipitation', k) || 0, snow = at('snowfall', k) || 0, code = at('weather_code', k), vis = at('visibility', k);
     let past = 0; for (let i = Math.max(0, k - 6); i < k; i++) past += at('precipitation', i) || 0;
@@ -21,14 +21,14 @@ window.FWRoads = (() => {
     if (snow >= 0.02 && ground <= 34) return 4;
     if (ground <= 32 && past >= 0.02) return 4;
     if (rain >= 0.3) return 3;
-    if (vis != null && vis < 1400) return 2;          /* visibility comes in feet with inches */
+    if (vis != null && vis < fog) return 2;
     if (rain >= 0.01 || past >= 0.05) return 1;
     return 0;
   }
   /* now, then three stretches covering the next 24 hours; each shows the worst hour in it */
   function read(r) {
-    const H = r.hourly, base = Math.max(0, H.time.length - 25), n = H.time.length, hr = k => { const h = +H.time[Math.min(k, n - 1)].slice(11, 13); return (h % 12 || 12) + (h < 12 ? ' AM' : ' PM'); };
-    const parts = [[0, 1], [1, 7], [7, 13], [13, 25]].map(([a, b], i) => { let w = 0; for (let k = base + a; k < Math.min(base + b, n); k++) w = Math.max(w, level(H, k)); return {when: i ? hr(base + a) + '–' + hr(base + b) : 'Now', lv: w}; });
+    const H = r.hourly, fog = (r.hourly_units || {}).visibility === 'm' ? 430 : 1400, base = Math.max(0, H.time.length - 25), n = H.time.length, hr = k => { const h = +H.time[Math.min(k, n - 1)].slice(11, 13); return (h % 12 || 12) + (h < 12 ? ' AM' : ' PM'); };
+    const parts = [[0, 1], [1, 7], [7, 13], [13, 25]].map(([a, b], i) => { let w = 0; for (let k = base + a; k < Math.min(base + b, n); k++) w = Math.max(w, level(H, k, fog)); return {when: i ? hr(base + a) + '–' + hr(base + b) : 'Now', lv: w}; });
     const g = H.soil_temperature_0cm && H.soil_temperature_0cm[base];
     return {parts, worst: Math.max(...parts.map(p => p.lv)), ground: g == null ? null : Math.round(g), air: H.temperature_2m[base] == null ? null : Math.round(H.temperature_2m[base])};
   }
