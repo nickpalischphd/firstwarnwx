@@ -34,7 +34,7 @@ body{font-family:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;backgro
 .app{max-width:560px;margin:0 auto;min-height:100%;background:linear-gradient(180deg,var(--navy) 0,var(--deep) 100%);position:relative;padding-bottom:calc(74px + var(--sb))}
 /* header */
 header{position:sticky;top:0;z-index:20;background:#fff;padding:calc(10px + var(--st)) 14px 10px;display:flex;align-items:center;gap:10px;border-bottom:4px solid var(--orange);box-shadow:0 6px 18px rgba(4,30,80,.3)}
-header img{height:30px;display:block}
+header img{height:30px;display:block;min-width:0;object-fit:contain}
 header .sp{flex:1}
 .upd{font-size:10.5px;font-weight:600;color:#4a6489;text-align:right;line-height:1.2}
 .rf{width:36px;height:36px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:18px;display:grid;place-items:center;cursor:pointer}
@@ -74,6 +74,12 @@ h2::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--or
 .stats div{background:rgba(4,31,71,.35);border-radius:10px;padding:8px 6px;text-align:center}
 .stats b{display:block;font-size:16px;font-weight:900;font-style:italic}
 .stats small{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#d6e8ff}
+/* condition tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tiles a{display:block;min-width:0;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:14px;padding:11px 12px;color:#fff;text-decoration:none}
+.tiles small{display:block;font-size:12px;font-weight:700;color:var(--mid)}
+.tiles b{display:block;font-size:20px;font-weight:900;font-style:italic;line-height:1.15;margin:4px 0 2px}
+.tiles span{display:block;font-size:12.5px;line-height:1.3;color:#e3f0ff}
 /* dr nick */
 .nick{display:flex;gap:12px;align-items:center;margin-bottom:10px}
 .nick img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--orange)}
@@ -188,6 +194,16 @@ html.native button,html.native nav,html.native .card b{-webkit-user-select:none;
     </div>
   </div>
 
+  <h2>Today's <em>Conditions</em></h2>
+  <div class="tiles" id="tiles">
+    <a href="forecast-center.html?app=1#uv"><small>☀️ UV Index</small><b id="tlUv">–</b><span id="tlUvT">&nbsp;</span></a>
+    <a href="forecast-center.html?app=1#roads"><small>🚗 Roads</small><b id="tlRd">–</b><span id="tlRdT">&nbsp;</span></a>
+    <a href="forecast-center.html?app=1#sky"><small>🌙 Tonight's Sky</small><b id="tlSk">–</b><span id="tlSkT">&nbsp;</span></a>
+    <a href="forecast-center.html?app=1#allergy"><small>🍃 Air Quality</small><b id="tlAq">–</b><span id="tlAqT">&nbsp;</span></a>
+    <a href="forecast-center.html?app=1#almanac"><small>🌅 Sun</small><b id="tlSn">–</b><span id="tlSnT">&nbsp;</span></a>
+    <a href="forecast-center.html?app=1#space"><small>🌌 Northern Lights</small><b id="tlKp">–</b><span id="tlKpT">&nbsp;</span></a>
+  </div>
+
   <h2>Dr. Nick's <em>Forecast</em></h2>
   <div class="card">
     <div class="nick"><img src="dr-nick.jpg" alt="Dr. Nick Palisch"><div><b>Dr. Nick Palisch</b><span class="tiny" id="fDate">Loading forecast…</span></div></div>
@@ -275,6 +291,29 @@ html.native button,html.native nav,html.native .card b{-webkit-user-select:none;
     <a href="email-alerts.html"><span class="i">📧</span>Email Me Weather Alerts</a>
     <a href="newsletter.html"><span class="i">💌</span>Weekly Newsletter</a>
     <a href="pet.html"><span class="i">🐾</span>Submit Your Pet for Pet of the Day</a>
+  </div>
+  <h2>Forecasts &amp; <em>Conditions</em></h2>
+  <div class="card links">
+    <a href="forecast-center.html?app=1#roads"><span class="i">🚗</span>Road Conditions</a>
+    <a href="forecast-center.html?app=1#uv"><span class="i">☀️</span>UV Index</a>
+    <a href="forecast-center.html?app=1#allergy"><span class="i">🌿</span>Allergy &amp; Air Quality</a>
+    <a href="forecast-center.html?app=1#activities"><span class="i">⛳</span>Activities: Golf, Fishing &amp; More</a>
+    <a href="forecast-center.html?app=1#lakes"><span class="i">🌊</span>Lakes &amp; Rivers</a>
+    <a href="forecast-center.html?app=1#snowday"><span class="i">❄️</span>Snow Day Forecast</a>
+    <a href="forecast-center.html?app=1#rainsnow"><span class="i">🌧️</span>Rain &amp; Snow</a>
+    <a href="forecast-center.html?app=1#severe"><span class="i">⛈️</span>Severe Weather Outlook</a>
+    <a href="forecast-center.html?app=1#fire"><span class="i">🔥</span>Fire Weather</a>
+    <a href="forecast-center.html?app=1#balloon"><span class="i">🎈</span>Hot Air Balloon Forecast</a>
+    <a href="forecast-center.html?app=1#aviation"><span class="i">✈️</span>Aviation &amp; Travel</a>
+  </div>
+  <h2>Sky &amp; <em>Records</em></h2>
+  <div class="card links">
+    <a href="forecast-center.html?app=1#sky"><span class="i">🌙</span>Night Sky: Moon &amp; Planets</a>
+    <a href="forecast-center.html?app=1#space"><span class="i">🌌</span>Space Weather &amp; Northern Lights</a>
+    <a href="forecast-center.html?app=1#almanac"><span class="i">🌅</span>Sun &amp; Moon Almanac</a>
+    <a href="forecast-center.html?app=1#stats"><span class="i">📊</span>Weather Stats &amp; Records</a>
+    <a href="forecast-center.html?app=1#climate"><span class="i">🗓️</span>Climate Outlook</a>
+    <a href="forecast-center.html?app=1#quakes"><span class="i">🌎</span>Earthquakes</a>
   </div>
   <h2>Weather <em>Tools</em></h2>
   <div class="card links">
@@ -418,7 +457,7 @@ async function nowStations(){
   return [['KSTL','St. Louis (Lambert)']];
 }
 function nowSwitchLabel(){const p=nowPref();$('nowSwitch').textContent=p.mode==='auto'?'Use St. Louis':'📍 Use my location'}
-$('nowSwitch').onclick=()=>{const p=nowPref();setNowPref(p.mode==='auto'?{mode:'stl'}:{mode:'auto'});nowSwitchLabel();loadNow()};
+$('nowSwitch').onclick=()=>{const p=nowPref();setNowPref(p.mode==='auto'?{mode:'stl'}:{mode:'auto'});nowSwitchLabel();loadNow().finally(loadTiles)};
 async function loadNow(){
   nowSwitchLabel();
   const sts=await nowStations();let r=null,name='';
@@ -476,9 +515,27 @@ async function loadBlog(){
 }
 
 /* ---------- refresh ---------- */
+/* ---------- Today's Conditions tiles: each one fills in by itself, and one that fails shows a dash ---------- */
+const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+const clock=t=>{const h=+t.slice(11,13);return (h%12||12)+':'+t.slice(14,16)+(h<12?' AM':' PM')};
+const tile=(k,b,s)=>{$('tl'+k).textContent=b;$('tl'+k+'T').textContent=s};
+async function loadTiles(){
+  const p=nowPref(),m=p.mode==='auto'&&/^(-?[\d.]+),(-?[\d.]+)$/.exec(p.at||''),la=m?m[1]:'38.627',lo=m?m[2]:'-90.199',J=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+  const dash=(...k)=>k.forEach(x=>{if($('tl'+x).textContent==='–')$('tl'+x+'T').textContent='Tap to see it'});
+  await Promise.allSettled([
+    J(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&daily=uv_index_max,sunrise,sunset&forecast_days=1&timezone=America%2FChicago`).then(d=>{const D=d.daily,u=Math.round(D.uv_index_max[0]);
+      if(D.uv_index_max[0]!=null)tile('Uv',u+' '+(u<3?'Low':u<6?'Moderate':u<8?'High':u<11?'Very High':'Extreme'),u<3?'Highest today':'Wear sunscreen today');
+      tile('Sn',clock(D.sunset[0]),'Sunset. Sunrise '+clock(D.sunrise[0]))}).catch(()=>dash('Uv','Sn')),
+    (window.FWRoads?Promise.resolve():script('fw-roads.js?v=1')).then(()=>FWRoads.load([[la,lo]])).then(([r])=>{const now=r.parts[0],w=r.parts.find(q=>q.lv===r.worst);tile('Rd',FWRoads.LEVELS[now.lv][0],r.worst>now.lv?FWRoads.LEVELS[r.worst][0]+' '+w.when:'No worse in the next 24 hours')}).catch(()=>dash('Rd')),
+    (window.Astronomy?Promise.resolve():script('astronomy.min.js')).then(()=>{const a=Astronomy.MoonPhase(new Date()),il=Math.round(Astronomy.Illumination('Moon',new Date()).phase_fraction*100);
+      const n=a<11.25||a>=348.75?'New Moon':a<78.75?'Waxing Crescent':a<101.25?'First Quarter':a<168.75?'Waxing Gibbous':a<191.25?'Full Moon':a<258.75?'Waning Gibbous':a<281.25?'Last Quarter':'Waning Crescent';tile('Sk',n,il+'% lit. See the planets')}).catch(()=>dash('Sk')),
+    J(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${la}&longitude=${lo}&current=us_aqi&timezone=America%2FChicago`).then(d=>{const q=Math.round(d.current.us_aqi);if(d.current.us_aqi==null)throw 0;tile('Aq',q+' '+(q<=50?'Good':q<=100?'Moderate':q<=150?'Sensitive':q<=200?'Unhealthy':'Very Bad'),q<=50?'Pollen and air details':q<=100?'Fine for most people':q<=150?'Take care with asthma':'Limit time outside')}).catch(()=>dash('Aq')),
+    J('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json').then(d=>{const t0=Date.now()-3*36e5,rows=d.map(r=>Array.isArray(r)?[r[0],+r[1]]:[r.time_tag,+(r.kp??r.Kp)]).filter(r=>{const t=Date.parse(String(r[0]).replace(' ','T').replace(/Z?$/,'Z'));return t>=t0&&t<t0+27*36e5&&!isNaN(r[1])});
+      if(!rows.length)throw 0;const k=Math.max(...rows.map(r=>r[1]));tile('Kp',k>=8?'Likely':k>=7?'Possible':k>=6?'Slight Chance':'Not Expected','Highest Kp next 24 hours: '+Math.round(k))}).catch(()=>dash('Kp'))]);
+}
 async function refresh(){
   $('rf').classList.add('spin');
-  await Promise.allSettled([loadForecast(),loadNow(),loadAlerts(),loadBlog()]);
+  await Promise.allSettled([loadForecast(),loadNow().finally(loadTiles),loadAlerts(),loadBlog()]);
   $('rf').classList.remove('spin'); lastUpdate=Date.now(); stamp();
 }
 function stamp(){

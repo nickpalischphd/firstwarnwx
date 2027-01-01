@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover">
 <!-- Google Analytics (visit counts only: no ad features; web addresses sent without their ?… part) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-WPRQY4TVQ0"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-WPRQY4TVQ0',{allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname,page_referrer:document.referrer?document.referrer.split(/[?#]/)[0]:''});</script>
@@ -154,9 +154,19 @@ pre.msg{white-space:pre-wrap;font:500 .88rem/1.45 'Barlow',sans-serif;color:var(
 footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text-mid);font-size:.88rem;text-align:center}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media(max-width:1400px){.navl{gap:.8rem;flex-wrap:nowrap}.navl a{font-size:.88rem;letter-spacing:.03em;white-space:nowrap}nav .brand small{display:none}}@media(max-width:900px){nav .navl li{display:none}nav .navl li:not(.opt):not(:first-child){display:block}nav .navl a{font-size:1rem}}
+/* opened from the First Warn app: no website menus, just the topic and a way back */
+.appbar{display:none}
+html.inapp body>nav,html.inapp .hero,html.inapp footer,html.inapp .sr{display:none!important}
+html.inapp .appbar{display:flex;position:sticky;top:0;z-index:60;align-items:center;gap:12px;background:#fff;border-bottom:4px solid #f39a1e;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px}
+html.inapp .appbar button{border:0;background:#062a5c;color:#fff;font:800 1rem 'Barlow',sans-serif;border-radius:999px;min-height:40px;padding:0 18px 0 12px;cursor:pointer}
+html.inapp .appbar img{height:26px;margin-left:auto}
+html.inapp main{padding-top:1rem}
+html.inapp main>.wrap{display:flex;flex-direction:column}html.inapp main>.wrap>*{min-width:0}html.inapp main>.wrap>[data-fw-sponsor]{order:9}
 </style>
+<script>if(/[?&]app=1/.test(location.search)||/FirstWarnApp/.test(navigator.userAgent))document.documentElement.classList.add('inapp')</script>
 </head>
 <body>
+<div class="appbar"><button type="button" onclick="if(/\/app\.html/.test(document.referrer)&&history.length>1)history.back();else location.href='/app.html#today'">‹ Back</button><img src="/fw-logo.png" alt="First Warn Weather"></div>
 <a class="sr" href="#main">Skip to the forecast</a>
 <nav aria-label="Main">
   <a class="brand" href="/"><img src="/fw-logo.png" alt=""><span><small>Forecast</small></span></a>
@@ -171,7 +181,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
     <div class="tabs" id="tabs" role="tablist" aria-label="Forecasts">
       <div class="tg" role="presentation"><span class="tl" aria-hidden="true">Forecast</span><div role="presentation"><button role="tab" id="t-days" aria-controls="days" aria-selected="true">Today &amp; 10 Day</button><button role="tab" id="t-maps" aria-controls="maps" aria-selected="false" tabindex="-1">Weather Maps</button><button role="tab" id="t-rainsnow" aria-controls="rainsnow" aria-selected="false" tabindex="-1">Rain &amp; Snow</button><button role="tab" id="t-snowday" aria-controls="snowday" aria-selected="false" tabindex="-1">Snow Day</button></div></div>
       <div class="tg" role="presentation"><span class="tl" aria-hidden="true">Alerts &amp; storms</span><div role="presentation"><button role="tab" id="t-alerts" aria-controls="alerts" aria-selected="false" tabindex="-1">Alerts</button><button role="tab" id="t-severe" aria-controls="severe" aria-selected="false" tabindex="-1">Severe Weather</button><button role="tab" id="t-fire" aria-controls="fire" aria-selected="false" tabindex="-1">Fire Weather</button></div></div>
-      <div class="tg" role="presentation"><span class="tl" aria-hidden="true">Health &amp; outdoors</span><div role="presentation"><button role="tab" id="t-allergy" aria-controls="allergy" aria-selected="false" tabindex="-1">Allergy &amp; Air</button><button role="tab" id="t-uv" aria-controls="uv" aria-selected="false" tabindex="-1">UV Index</button><button role="tab" id="t-activities" aria-controls="activities" aria-selected="false" tabindex="-1">Activities</button><button role="tab" id="t-lakes" aria-controls="lakes" aria-selected="false" tabindex="-1">Lakes &amp; Rivers</button><button role="tab" id="t-balloon" aria-controls="balloon" aria-selected="false" tabindex="-1">Hot Air Balloons</button><button role="tab" id="t-aviation" aria-controls="aviation" aria-selected="false" tabindex="-1">Aviation &amp; Travel</button></div></div>
+      <div class="tg" role="presentation"><span class="tl" aria-hidden="true">Health &amp; outdoors</span><div role="presentation"><button role="tab" id="t-allergy" aria-controls="allergy" aria-selected="false" tabindex="-1">Allergy &amp; Air</button><button role="tab" id="t-uv" aria-controls="uv" aria-selected="false" tabindex="-1">UV Index</button><button role="tab" id="t-activities" aria-controls="activities" aria-selected="false" tabindex="-1">Activities</button><button role="tab" id="t-lakes" aria-controls="lakes" aria-selected="false" tabindex="-1">Lakes &amp; Rivers</button><button role="tab" id="t-balloon" aria-controls="balloon" aria-selected="false" tabindex="-1">Hot Air Balloons</button><button role="tab" id="t-roads" aria-controls="roads" aria-selected="false" tabindex="-1">Road Conditions</button><button role="tab" id="t-aviation" aria-controls="aviation" aria-selected="false" tabindex="-1">Aviation &amp; Travel</button></div></div>
       <div class="tg" role="presentation"><span class="tl" aria-hidden="true">Sky &amp; records</span><div role="presentation"><button role="tab" id="t-almanac" aria-controls="almanac" aria-selected="false" tabindex="-1">Almanac</button><button role="tab" id="t-stats" aria-controls="stats" aria-selected="false" tabindex="-1">Weather Stats</button><button role="tab" id="t-climate" aria-controls="climate" aria-selected="false" tabindex="-1">Climate</button><button role="tab" id="t-sky" aria-controls="sky" aria-selected="false" tabindex="-1">Night Sky</button><button role="tab" id="t-space" aria-controls="space" aria-selected="false" tabindex="-1">Space Weather</button><button role="tab" id="t-quakes" aria-controls="quakes" aria-selected="false" tabindex="-1">Earthquakes</button></div></div>
     </div>
   </div>
@@ -260,6 +270,16 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
   <div class="row"><label class="pick" for="bTown">Launch area <select id="bTown"></select></label></div>
   <div class="grid g3" id="bOut" aria-live="polite"><p class="status">Checking flying weather…</p></div>
   <p class="note">Ratings use the hour-by-hour surface wind, rain and storm forecast for the 2½ hours after sunrise and before sunset. Winds a few hundred feet up are often stronger, so pilots should always check winds aloft and get an official briefing before flying.</p>
+</section>
+
+<section class="tab" id="roads" role="tabpanel" aria-labelledby="t-roads" hidden>
+  <h2>Road <span>Conditions</span></h2>
+  <p class="sub">How the weather is likely to affect the roads over the next 24 hours, town by town.</p>
+  <div class="posted" id="p-roads" hidden></div>
+  <div class="grid g3" id="rdOut" aria-live="polite"><p class="status">Getting the road outlook…</p></div>
+  <h3 style="margin:1.4rem 0 .6rem">Official road reports</h3>
+  <div class="grid g3" id="rdLinks"></div>
+  <p class="note">This is a First Warn outlook worked out from Open-Meteo's hourly forecast of pavement-level temperature, rain, snow and visibility. It is not a report from road crews. Check the official maps before you travel in bad weather.</p>
 </section>
 
 <section class="tab" id="aviation" role="tabpanel" aria-labelledby="t-aviation" hidden>
@@ -385,6 +405,7 @@ footer{border-top:1px solid var(--border);padding:1.5rem 1.2rem;color:var(--text
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Enlarged graphic"><button type="button" id="lbX">Close ✕</button><img id="lbImg" alt=""></div>
 <footer><p style="font-size:.85rem;margin:0 auto .7rem;max-width:900px">Weather data and outlooks behind our graphics: National Weather Service and NOAA (including the Storm Prediction, Weather Prediction, Climate Prediction and Space Weather Prediction Centers), the U.S. Drought Monitor, the USGS, and ECMWF open data (CC BY 4.0, changed by First Warn Weather).</p>© First Warn Weather · Dr. Nick Palisch · NWS Weather-Ready Nation Ambassador · <a href="/">firstwarnwx.com</a></footer>
 <script src="/astronomy.min.js"></script>
+<script src="/fw-roads.js?v=1"></script>
 <script>
 (() => {
 'use strict';
@@ -462,7 +483,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lb').h
 document.addEventListener('click', e => { const b = e.target.closest('button[data-src]'); if (b) openLB(b.dataset.src, (b.querySelector('img') || {}).alt); });
 
 // ---------- tabs ----------
-const TABS = ['days', 'maps', 'rainsnow', 'snowday', 'alerts', 'severe', 'fire', 'allergy', 'uv', 'activities', 'lakes', 'balloon', 'aviation', 'almanac', 'stats', 'climate', 'sky', 'space', 'quakes'];
+const TABS = ['days', 'maps', 'rainsnow', 'snowday', 'alerts', 'severe', 'fire', 'allergy', 'uv', 'activities', 'lakes', 'balloon', 'roads', 'aviation', 'almanac', 'stats', 'climate', 'sky', 'space', 'quakes'];
 const loaded = {};
 function openTabs(on) { $('tabs').classList.toggle('open', on); $('tbtn').setAttribute('aria-expanded', on); }
 $('tbtn').addEventListener('click', () => openTabs(!$('tabs').classList.contains('open')));
@@ -934,6 +955,15 @@ async function loadRainSnow() {
 const UV_TOWNS = [['St. Louis', 38.627, -90.199], ['St. Charles', 38.788, -90.497], ['Columbia', 38.951, -92.334], ['Jefferson City', 38.577, -92.173], ['Rolla', 37.951, -91.771], ['Perryville', 37.724, -89.861], ['Cape Girardeau', 37.306, -89.518], ['Poplar Bluff', 36.757, -90.393], ['Hannibal', 39.708, -91.358], ['Alton', 38.891, -90.184], ['Belleville', 38.520, -89.984], ['Carbondale', 37.727, -89.217]];
 const uvCat = v0 => { const v = Math.round(v0 || 0); return uvCat0(v); };
 const uvCat0 = v => v < 3 ? ['Low', 'l1', 'No protection needed for most people.'] : v < 6 ? ['Moderate', 'l2', 'Sunscreen and sunglasses if you are out long.'] : v < 8 ? ['High', 'l3', 'Sunscreen SPF 30+, hat and shade at midday.'] : v < 11 ? ['Very high', 'l4', 'Avoid the midday sun. Burns can happen in 15 minutes.'] : ['Extreme', 'l5', 'Stay in the shade at midday. Unprotected skin burns fast.'];
+async function loadRoads() {
+  posted('p-roads', [['img_roads', 'Road conditions']], 'Dr. Nick\'s road conditions');
+  const out = $('rdOut'), R = window.FWRoads;
+  $('rdLinks').innerHTML = R.LINKS.map(([t, s, u]) => `<a class="card" href="${u}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><h3>${esc(t)}</h3><p class="dt">${esc(s)} ↗</p></a>`).join('');
+  try {
+    const d = await R.load(R.TOWNS.map(t => [t[1], t[2]])), chip = l => `<span class="lvl" style="background:${R.LEVELS[l][1]};color:${R.LEVELS[l][2]}">${R.LEVELS[l][0]}</span>`;
+    out.innerHTML = d.map((r, i) => `<article class="card"><div class="town"><div><h3>${esc(R.TOWNS[i][0])}</h3>${chip(r.parts[0].lv)}</div>${r.ground == null ? '' : `<div style="text-align:right"><div class="pct">${r.ground}°</div><small style="color:var(--text-mid)">Ground now</small></div>`}</div><p style="font-size:.9rem;margin:.4rem 0">${esc(R.LEVELS[r.worst][3])}</p><div class="facts" style="grid-template-columns:repeat(3,1fr)">${r.parts.slice(1).map(p => `<div>${esc(p.when)}<b style="font-size:.85rem">${chip(p.lv)}</b></div>`).join('')}</div></article>`).join('');
+  } catch (e) { out.innerHTML = '<p class="status err">The road outlook is not answering right now. Use the official maps below.</p>'; }
+}
 async function loadUV() {
   posted('p-uv', [['img_uv', 'UV Index Forecast']], 'Dr. Nick\'s UV Index Forecast');
   const out = $('uvOut');
@@ -1021,8 +1051,9 @@ async function loadSky() {
   $('skyEvents').innerHTML = soon.map(([d, n, note]) => `<tr><td class="num" style="white-space:nowrap">${esc(dayFmt(d, {weekday: 'short', month: 'short', day: 'numeric'}))}</td><td><b>${esc(n)}</b>${note ? `<br><span style="color:var(--text-mid);font-size:.9rem">${esc(note)}</span>` : ''}</td></tr>`).join('');
 }
 
-const LOAD = {stats: async () => { const a = await autoG('a-stats', [['stats', 'This year so far'], ['statdays', 'Weather by the numbers'], ['stattrend', 'Year by year'], ['statmap', 'Stats map'], ['records', 'All-time records'], ['history', 'This day in weather history'], ['ussnow', 'U.S. snow compared to normal']], 'St. Louis weather stats', 30); $('stNone').hidden = !!a.length; }, fire: async () => { const a = await autoG('a-fire', [['fire', 'Today'], ['fireweek', 'Next 7 days']], 'Fire weather outlook', 14); $('fiNone').hidden = !!a.length; }, days: loadDays, maps: loadMaps, snowday: loadSnowday, allergy: loadAllergy, lakes: loadLakes, activities: loadActivities, balloon: loadBalloon, aviation: loadAviation, space: loadSpace, quakes: loadQuakes, alerts: loadAlerts, severe: loadSevere, rainsnow: loadRainSnow, uv: loadUV, almanac: loadAlmanac, climate: loadClimate, sky: loadSky};
+const LOAD = {roads: loadRoads, stats: async () => { const a = await autoG('a-stats', [['stats', 'This year so far'], ['statdays', 'Weather by the numbers'], ['stattrend', 'Year by year'], ['statmap', 'Stats map'], ['records', 'All-time records'], ['history', 'This day in weather history'], ['ussnow', 'U.S. snow compared to normal']], 'St. Louis weather stats', 30); $('stNone').hidden = !!a.length; }, fire: async () => { const a = await autoG('a-fire', [['fire', 'Today'], ['fireweek', 'Next 7 days']], 'Fire weather outlook', 14); $('fiNone').hidden = !!a.length; }, days: loadDays, maps: loadMaps, snowday: loadSnowday, allergy: loadAllergy, lakes: loadLakes, activities: loadActivities, balloon: loadBalloon, aviation: loadAviation, space: loadSpace, quakes: loadQuakes, alerts: loadAlerts, severe: loadSevere, rainsnow: loadRainSnow, uv: loadUV, almanac: loadAlmanac, climate: loadClimate, sky: loadSky};
 showTab(location.hash.slice(1) || 'days');
+if (document.documentElement.classList.contains('inapp')) { const top = () => scrollTo(0, 0); top(); addEventListener('load', () => setTimeout(top, 0), {once: true}); } // the app opens a topic at its top
 
 })();
 
