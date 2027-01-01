@@ -1,7 +1,7 @@
 // First Warn Weather — Service Worker
 // Caches core assets for offline use and fast loading
 
-const CACHE_NAME = 'firstwarnwx-v10';
+const CACHE_NAME = 'firstwarnwx-v11';
 const OFFLINE_URL = '/offline.html';
 
 // Files to cache immediately on install
@@ -109,40 +109,6 @@ self.addEventListener('fetch', event => {
     })
   );
 });
-
-// ── PUSH NOTIFICATIONS (ready for future use) ──
-self.addEventListener('push', event => {
-  const data = event.data ? event.data.json() : {};
-  const title = data.title || '⚡ First Warn Weather Alert';
-  const options = {
-    body: data.body || 'Tap to check the latest weather update.',
-    icon: '/icons/icon-192.png',
-    badge: '/icons/icon-96.png',
-    tag: 'firstwarnwx-alert',
-    renotify: true,
-    vibrate: [200, 100, 200],
-    data: { url: data.url || '/index.html' }
-  };
-  event.waitUntil(self.registration.showNotification(title, options));
-});
-
-// ── NOTIFICATION CLICK ──
-self.addEventListener('notificationclick', event => {
-  event.notification.close();
-  const url = event.notification.data?.url || '/index.html';
-  event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
-      for (const client of clientList) {
-        if (client.url.includes(self.location.origin) && 'focus' in client) {
-          client.navigate(url);
-          return client.focus();
-        }
-      }
-      return clients.openWindow(url);
-    })
-  );
-});
-
 
 // ── PUSH: personal alerts from First Warn ──
 self.addEventListener('push', event => {
