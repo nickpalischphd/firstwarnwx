@@ -519,19 +519,19 @@ async function loadBlog(){
 /* ---------- refresh ---------- */
 /* ---------- Today's Conditions tiles: each one fills in by itself, and one that fails shows a dash ---------- */
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-const clock=t=>{const h=+t.slice(11,13);return (h%12||12)+':'+t.slice(14,16)+(h<12?' AM':' PM')};
+const TZN='America/Chicago';
 const tile=(k,b,s)=>{$('tl'+k).textContent=b;$('tl'+k+'T').textContent=s};
 async function loadTiles(){
   const p=nowPref(),m=p.mode==='auto'&&/^(-?[\d.]+),(-?[\d.]+)$/.exec(p.at||''),la=m?m[1]:'38.627',lo=m?m[2]:'-90.199',J=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
   const dash=(...k)=>k.forEach(x=>{if($('tl'+x).textContent==='–')$('tl'+x+'T').textContent='Tap to see it'});
+  const need=Promise.all([window.Astronomy||script('astronomy.min.js'),window.FWOut||script('fw-outdoor.js?v=1')]);
   await Promise.allSettled([
-    J(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&daily=uv_index_max,sunrise,sunset&forecast_days=1&timezone=America%2FChicago`).then(d=>{const D=d.daily,u=Math.round(D.uv_index_max[0]);
-      if(D.uv_index_max[0]!=null)tile('Uv',u+' '+(u<3?'Low':u<6?'Moderate':u<8?'High':u<11?'Very High':'Extreme'),u<3?'Highest today':'Wear sunscreen today');
-      tile('Sn',clock(D.sunset[0]),'Sunset. Sunrise '+clock(D.sunrise[0]))}).catch(()=>dash('Uv','Sn')),
-    (window.FWRoads?Promise.resolve():script('fw-roads.js?v=4')).then(()=>FWRoads.load([[la,lo]])).then(([r])=>{const now=r.parts[0],w=r.parts.find(q=>q.lv===r.worst);tile('Rd',FWRoads.LEVELS[now.lv][0],r.worst>now.lv?FWRoads.LEVELS[r.worst][0]+' '+w.when:r.alerts[0]||(now.lv?'Slow down and allow more time':'No trouble next 24 hours'))}).catch(()=>dash('Rd')),
-    (window.Astronomy?Promise.resolve():script('astronomy.min.js')).then(()=>{const a=Astronomy.MoonPhase(new Date()),il=Math.round(Astronomy.Illumination('Moon',new Date()).phase_fraction*100);
+    need.then(()=>FWOut.uv([FWOut.at(la,lo)],1)).then(([r])=>{const u=Math.round(r.days[0].max);tile('Uv',u+' '+(u<3?'Low':u<6?'Moderate':u<8?'High':u<11?'Very High':'Extreme'),u<3?'Highest today':'Wear sunscreen today')}).catch(()=>dash('Uv')),
+    need.then(()=>{const A=Astronomy,o=new A.Observer(+la,+lo,150),n=new Date(),d=new Date(Date.parse(n.toLocaleDateString('en-CA',{timeZone:TZN})+'T10:00:00Z')),f=t=>t?t.date.toLocaleTimeString('en-US',{timeZone:TZN,hour:'numeric',minute:'2-digit'}):'–';tile('Sn',f(A.SearchRiseSet('Sun',o,-1,d,1)),'Sunset. Sunrise '+f(A.SearchRiseSet('Sun',o,1,d,1)))}).catch(()=>dash('Sn')),
+    need.then(()=>FWOut.roads([FWOut.at(la,lo)])).then(([r])=>{const now=r.parts[0],w=r.parts.find(q=>q.lv===r.worst);tile('Rd',FWOut.LEVELS[now.lv][0],r.worst>now.lv?FWOut.LEVELS[r.worst][0]+' '+w.when:r.alerts[0]||(now.lv?'Slow down and allow more time':'No trouble next 24 hours'))}).catch(()=>dash('Rd')),
+    need.then(()=>{const a=Astronomy.MoonPhase(new Date()),il=Math.round(Astronomy.Illumination('Moon',new Date()).phase_fraction*100);
       const n=a<11.25||a>=348.75?'New Moon':a<78.75?'Waxing Crescent':a<101.25?'First Quarter':a<168.75?'Waxing Gibbous':a<191.25?'Full Moon':a<258.75?'Waning Gibbous':a<281.25?'Last Quarter':'Waning Crescent';tile('Sk',n,il+'% lit. See the planets')}).catch(()=>dash('Sk')),
-    J(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${la}&longitude=${lo}&current=us_aqi&timezone=America%2FChicago`).then(d=>{const q=Math.round(d.current.us_aqi);if(d.current.us_aqi==null)throw 0;tile('Aq',q+' '+(q<=50?'Good':q<=100?'Moderate':q<=150?'Sensitive':q<=200?'Unhealthy':'Very Bad'),q<=50?'Pollen and air details':q<=100?'Fine for most people':q<=150?'Take care with asthma':'Limit time outside')}).catch(()=>dash('Aq')),
+    need.then(()=>FWOut.air([FWOut.at(la,lo)])).then(([r])=>{const N=['','Good','Moderate','Sensitive','Unhealthy','Very Bad','Hazardous'],q=r.now&&r.now.aqi,k=r.now?(q<=50?1:q<=100?2:q<=150?3:q<=200?4:q<=300?5:6):r.days[0]&&r.days[0].n;if(!k)throw 0;tile('Aq',(r.now?q+' ':'')+N[k],k===1?'Pollen and air details':k===2?'Fine for most people':k===3?'Take care with asthma':'Limit time outside')}).catch(()=>dash('Aq')),
     J('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json').then(d=>{const t0=Date.now()-3*36e5,rows=d.map(r=>Array.isArray(r)?[r[0],+r[1]]:[r.time_tag,+(r.kp??r.Kp)]).filter(r=>{const t=Date.parse(String(r[0]).replace(' ','T').replace(/Z?$/,'Z'));return t>=t0&&t<t0+27*36e5&&!isNaN(r[1])});
       if(!rows.length)throw 0;const k=Math.max(...rows.map(r=>r[1]));tile('Kp',k>=8?'Likely':k>=7?'Possible':k>=6?'Slight Chance':'Not Expected','Highest Kp next 24 hours: '+Math.round(k))}).catch(()=>dash('Kp'))]);
 }

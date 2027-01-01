@@ -233,9 +233,9 @@ html.inapp main>.wrap{display:flex;flex-direction:column}html.inapp main>.wrap>*
   <p class="sub">Dr. Nick's allergy outlook, the air quality forecast for towns across the area, and what is in the air this time of year.</p>
   <div class="posted" id="p-allergy" hidden></div>
   <div class="card" id="season" style="margin-bottom:1.2rem"></div>
-  <h3 style="margin-bottom:.6rem">Air quality: today and the next 3 days</h3>
+  <h3 style="margin-bottom:.6rem">Air quality now and the official forecast</h3>
   <div class="grid g4" id="aqOut" aria-live="polite"><p class="status">Getting the air quality forecast…</p></div>
-  <p class="note">Air quality index (U.S. EPA scale) forecast from Open-Meteo (Copernicus CAMS). Pollen counts: tap a town for its pollen.com forecast. Official readings: <a href="https://www.airnow.gov/" target="_blank" rel="noopener">AirNow.gov</a>.</p>
+  <p class="note">Air quality readings and forecasts from AirNow (U.S. EPA and state agencies). Readings are preliminary and come from the nearest monitors. Pollen counts: tap a town for its pollen.com forecast. Official readings: <a href="https://www.airnow.gov/" target="_blank" rel="noopener">AirNow.gov</a>.</p>
   <h3 style="margin:1.4rem 0 .6rem">Pollen forecast by town</h3>
   <div class="row" id="pollenLinks"></div>
 </section>
@@ -279,7 +279,7 @@ html.inapp main>.wrap{display:flex;flex-direction:column}html.inapp main>.wrap>*
   <div class="grid g3" id="rdOut" aria-live="polite"><p class="status">Getting the road outlook…</p></div>
   <h3 style="margin:1.4rem 0 .6rem">Official road reports</h3>
   <div class="grid g3" id="rdLinks"></div>
-  <p class="note">This is a First Warn outlook worked out from Open-Meteo's hourly forecast of pavement-level temperature, rain, snow and visibility, plus active National Weather Service alerts. It is not a report from road crews. Check the official maps before you travel in bad weather.</p>
+  <p class="note">This is a First Warn outlook worked out from the National Weather Service forecast of temperature, rain, snow, ice and visibility, plus active alerts. It is not a report from road crews. Check the official maps before you travel in bad weather.</p>
 </section>
 
 <section class="tab" id="aviation" role="tabpanel" aria-labelledby="t-aviation" hidden>
@@ -325,7 +325,7 @@ html.inapp main>.wrap{display:flex;flex-direction:column}html.inapp main>.wrap>*
   <p class="sub">How strong the sun is today and the next 3 days, and when to protect your skin.</p>
   <div class="posted" id="p-uv" hidden></div>
   <div class="grid g4" id="uvOut"><p class="status">Getting the UV forecast…</p></div>
-  <p class="note">UV forecast from Open-Meteo. 0–2 low, 3–5 moderate, 6–7 high, 8–10 very high, 11+ extreme.</p>
+  <p class="note">First Warn UV forecast, worked out from the height of the sun and the National Weather Service cloud forecast. 0–2 low, 3–5 moderate, 6–7 high, 8–10 very high, 11+ extreme.</p>
 </section>
 
 <section class="tab" id="almanac" role="tabpanel" aria-labelledby="t-almanac" hidden>
@@ -405,7 +405,7 @@ html.inapp main>.wrap{display:flex;flex-direction:column}html.inapp main>.wrap>*
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Enlarged graphic"><button type="button" id="lbX">Close ✕</button><img id="lbImg" alt=""></div>
 <footer><p style="font-size:.85rem;margin:0 auto .7rem;max-width:900px">Weather data and outlooks behind our graphics: National Weather Service and NOAA (including the Storm Prediction, Weather Prediction, Climate Prediction and Space Weather Prediction Centers), the U.S. Drought Monitor, the USGS, and ECMWF open data (CC BY 4.0, changed by First Warn Weather).</p>© First Warn Weather · Dr. Nick Palisch · NWS Weather-Ready Nation Ambassador · <a href="/">firstwarnwx.com</a></footer>
 <script src="/astronomy.min.js"></script>
-<script src="/fw-roads.js?v=4"></script>
+<script src="/fw-outdoor.js?v=1"></script>
 <script>
 (() => {
 'use strict';
@@ -605,8 +605,8 @@ async function addTown(q) {
   msg.textContent = 'Looking up ' + q + '…';
   try {
     const name = q.replace(/,?\s*(mo|il|missouri|illinois)$/i, '').trim(), want = /(il|illinois)$/i.test(q) ? 'Illinois' : /(mo|missouri)$/i.test(q) ? 'Missouri' : null;
-    const d = await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=20&language=en&format=json&countryCode=US&name=' + encodeURIComponent(name));
-    const r = ((d && d.results) || []).filter(x => ['Missouri', 'Illinois'].includes(x.admin1) && (!want || x.admin1 === want));
+    const all = await getJSON('/towns.json'), key = s => s.toLowerCase().replace(/^(saint|st\.?) /, 'st ').replace(/^(sainte|ste\.?) /, 'ste ').replace(/^(mount|mt\.?) /, 'mt ').replace(/[^a-z0-9]/g, '');
+    const r = (all || []).filter(x => key(x[0]) === key(name)).map(x => ({name: x[0], admin1: x[1] === 'IL' ? 'Illinois' : 'Missouri', latitude: x[2], longitude: x[3]})).filter(x => !want || x.admin1 === want);
     if (!r.length) { msg.textContent = 'Couldn\'t find ' + q + ' in Missouri or Illinois. Check the spelling, or add MO or IL.'; return; }
     const x = r[0], st = x.admin1 === 'Illinois' ? 'IL' : 'MO', n = x.name + ' ' + st;
     TOWNS[n] = [x.latitude, x.longitude]; SDST[n] = st; sdMine = [{n, la: x.latitude, lo: x.longitude, st}, ...sdMine.filter(y => y.n !== n)].slice(0, 8); saveMine();
@@ -660,14 +660,10 @@ async function loadAllergy() {
   $('pollenLinks').innerHTML = AQ_TOWNS.map(([n, , , z]) => `<a class="chip" style="text-decoration:none;display:inline-flex;align-items:center" href="https://www.pollen.com/forecast/current/pollen/${z}" target="_blank" rel="noopener">${esc(n)} · ${z}</a>`).join('');
   const out = $('aqOut');
   try {
-    const u = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + AQ_TOWNS.map(t => t[1]).join(',') + '&longitude=' + AQ_TOWNS.map(t => t[2]).join(',') + '&hourly=us_aqi,pm2_5,ozone&forecast_days=4&timezone=America%2FChicago';
-    let d = await getJSON(u); if (!Array.isArray(d)) d = [d];
-    const nowKey = ymd(new Date()) + 'T' + String(hourOf(new Date())).padStart(2, '0') + ':00';
+    const d = await window.FWOut.air(AQ_TOWNS), SHORT = {1: 'Good', 2: 'Moderate', 3: 'Sensitive', 4: 'Unhealthy', 5: 'Very bad', 6: 'Hazardous'};
     out.innerHTML = d.map((r, i) => {
-      const [n, , , , st] = AQ_TOWNS[i], H = r.hourly, idx = Math.max(0, H.time.indexOf(nowKey)), now = H.us_aqi[idx];
-      const byDay = {}; H.time.forEach((t, k) => { const dd = t.slice(0, 10); if (H.us_aqi[k] != null) byDay[dd] = Math.max(byDay[dd] || 0, H.us_aqi[k]); });
-      const days = Object.keys(byDay).sort().slice(0, 4), [cat, cl] = aqCat(now);
-      return `<article class="card"><div class="town"><div><h3>${esc(n)}</h3><span class="lvl ${cl}">${esc(cat)}</span></div><div style="text-align:right"><div class="pct">${now == null ? '—' : Math.round(now)}</div><small style="color:var(--text-mid)">AQI now</small></div></div><div class="facts" style="grid-template-columns:repeat(${days.length},1fr)">${days.map((dd, k) => { const v = Math.round(byDay[dd]), [c2, cl2] = aqCat(v); return `<div title="${esc(c2)}">${k === 0 ? 'Today' : esc(dayFmt(dd + 'T12:00:00', {weekday: 'short'}))}<b><span class="lvl ${cl2}" style="font-size:.85rem;padding:0 .35rem">${v}</span></b></div>`; }).join('')}</div><p style="margin-top:.5rem;font-size:.85rem"><a href="https://www.airnow.gov/?city=${encodeURIComponent(n)}&state=${st}&country=USA" target="_blank" rel="noopener">Official AirNow reading →</a></p></article>`;
+      const [n, , , , st] = AQ_TOWNS[i], today = r.days[0], v = r.now ? r.now.aqi : null, [cat, cl] = v != null ? aqCat(v) : today && today.n ? [today.cat, 'l' + today.n] : ['No monitor nearby', 'l0'];
+      return `<article class="card"><div class="town"><div><h3>${esc(n)}</h3><span class="lvl ${cl}">${esc(cat)}</span></div><div style="text-align:right"><div class="pct">${v == null ? '—' : v}</div><small style="color:var(--text-mid)">${v == null ? 'Forecast only' : 'AQI now'}</small></div></div>${r.now ? `<p class="dt" style="margin:.4rem 0">${esc(r.now.what)}, measured ${r.now.miles < 2 ? 'in town' : 'about ' + r.now.miles + ' miles away'}.</p>` : ''}${r.days.length ? `<div class="facts" style="grid-template-columns:repeat(${Math.min(3, r.days.length)},1fr)">${r.days.slice(0, 3).map(x => `<div>${x.d === ymd(new Date()) ? 'Today' : esc(dayFmt(x.d + 'T12:00:00', {weekday: 'short'}))}<b><span class="lvl l${x.n}" style="font-size:.8rem;padding:0 .35rem">${x.aqi != null ? x.aqi : SHORT[x.n] || '—'}</span></b></div>`).join('')}</div><p class="dt" style="margin-top:.4rem">Forecast for ${esc(r.area)}</p>` : '<p class="dt" style="margin:.4rem 0">No official forecast is made for this area.</p>'}<p style="margin-top:.5rem;font-size:.85rem"><a href="https://www.airnow.gov/?city=${encodeURIComponent(n)}&state=${st}&country=USA" target="_blank" rel="noopener">See it on AirNow →</a></p></article>`;
     }).join('');
   } catch (e) { out.innerHTML = '<p class="status err">The air quality forecast is not answering right now. Try again in a few minutes.</p>'; }
 }
@@ -957,23 +953,20 @@ const uvCat = v0 => { const v = Math.round(v0 || 0); return uvCat0(v); };
 const uvCat0 = v => v < 3 ? ['Low', 'l1', 'No protection needed for most people.'] : v < 6 ? ['Moderate', 'l2', 'Sunscreen and sunglasses if you are out long.'] : v < 8 ? ['High', 'l3', 'Sunscreen SPF 30+, hat and shade at midday.'] : v < 11 ? ['Very high', 'l4', 'Avoid the midday sun. Burns can happen in 15 minutes.'] : ['Extreme', 'l5', 'Stay in the shade at midday. Unprotected skin burns fast.'];
 async function loadRoads() {
   posted('p-roads', [['img_roads', 'Road conditions']], 'Dr. Nick\'s road conditions');
-  const out = $('rdOut'), R = window.FWRoads;
+  const out = $('rdOut'), R = window.FWOut;
   $('rdLinks').innerHTML = R.LINKS.map(([t, s, u]) => `<a class="card" href="${u}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><h3>${esc(t)}</h3><p class="dt">${esc(s)} ↗</p></a>`).join('');
   try {
-    const d = await R.load(R.TOWNS.map(t => [t[1], t[2]])), chip = l => `<span class="lvl" style="background:${R.LEVELS[l][1]};color:${R.LEVELS[l][2]}">${R.LEVELS[l][0]}</span>`;
-    out.innerHTML = d.map((r, i) => `<article class="card"><div class="town"><div><h3>${esc(R.TOWNS[i][0])}</h3>${chip(r.parts[0].lv)}</div>${r.ground == null ? '' : `<div style="text-align:right"><div class="pct">${r.ground}°</div><small style="color:var(--text-mid)">Ground now</small></div>`}</div>${r.alerts.length ? `<p style="font-size:.92rem;font-weight:700;color:#ffc56b;margin:.4rem 0 0">⚠️ ${esc(r.alerts.join(', '))}</p>` : ''}<p style="font-size:.9rem;margin:.4rem 0">${esc(R.LEVELS[r.worst][3])}</p><div class="facts" style="grid-template-columns:repeat(3,1fr)">${r.parts.slice(1).map(p => `<div>${esc(p.when)}<b style="font-size:.85rem">${chip(p.lv)}</b></div>`).join('')}</div></article>`).join('');
+    const d = await R.roads(R.TOWNS), chip = l => `<span class="lvl" style="background:${R.LEVELS[l][1]};color:${R.LEVELS[l][2]}">${R.LEVELS[l][0]}</span>`;
+    out.innerHTML = d.map((r, i) => `<article class="card"><div class="town"><div><h3>${esc(r.town)}</h3>${chip(r.parts[0].lv)}</div>${r.air == null ? '' : `<div style="text-align:right"><div class="pct">${r.air}°</div><small style="color:var(--text-mid)">Now · low ${r.low}°</small></div>`}</div>${r.alerts.length ? `<p style="font-size:.92rem;font-weight:700;color:#ffc56b;margin:.4rem 0 0">⚠️ ${esc(r.alerts.join(', '))}</p>` : ''}<p style="font-size:.9rem;margin:.4rem 0">${esc(R.LEVELS[r.worst][3])}</p><div class="facts" style="grid-template-columns:repeat(3,1fr)">${r.parts.slice(1).map(p => `<div>${esc(p.when)}<b style="font-size:.85rem">${chip(p.lv)}</b></div>`).join('')}</div></article>`).join('');
   } catch (e) { out.innerHTML = '<p class="status err">The road outlook is not answering right now. Use the official maps below.</p>'; }
 }
 async function loadUV() {
   posted('p-uv', [['img_uv', 'UV Index Forecast']], 'Dr. Nick\'s UV Index Forecast');
   const out = $('uvOut');
   try {
-    let d = await getJSON('https://api.open-meteo.com/v1/forecast?latitude=' + UV_TOWNS.map(t => t[1]).join(',') + '&longitude=' + UV_TOWNS.map(t => t[2]).join(',') + '&daily=uv_index_max&hourly=uv_index&forecast_days=4&timezone=America%2FChicago');
-    if (!Array.isArray(d)) d = [d];
-    out.innerHTML = d.map((r, i) => { const D = r.daily, today = D.uv_index_max[0], [c, cl, tip] = uvCat(today || 0);
-      const hrs = r.hourly.time.map((t, k) => [t, r.hourly.uv_index[k]]).filter(([t, v]) => t.startsWith(D.time[0]) && v >= 3), peak = r.hourly.time.reduce((b, t, k) => t.startsWith(D.time[0]) && r.hourly.uv_index[k] > b[1] ? [t, r.hourly.uv_index[k]] : b, ['', -1]);
-      const win = hrs.length ? hrLabel(+hrs[0][0].slice(11, 13)) + '–' + hrLabel((+hrs[hrs.length - 1][0].slice(11, 13) + 1) % 24) : '';
-      return `<article class="card"><div class="town"><div><h3>${esc(UV_TOWNS[i][0])}</h3><span class="lvl ${cl}">${c}</span></div><div style="text-align:right"><div class="pct">${today == null ? '—' : Math.round(today)}</div><small style="color:var(--text-mid)">Peak UV today</small></div></div><p style="font-size:.9rem;margin:.4rem 0">${esc(tip)}${win ? ` Protect your skin <b>${win}</b>.` : ''}${peak[0] ? ` Highest around <b>${hrLabel(+peak[0].slice(11, 13))}</b>.` : ''}</p><div class="facts" style="grid-template-columns:repeat(3,1fr)">${D.time.slice(1, 4).map((t, k) => { const v = D.uv_index_max[k + 1], [c2, cl2] = uvCat(v || 0); return `<div>${esc(dayFmt(t + 'T12:00:00', {weekday: 'short'}))}<b><span class="lvl ${cl2}" style="font-size:.85rem;padding:0 .35rem">${v == null ? '—' : Math.round(v)}</span></b></div>`; }).join('')}</div></article>`; }).join('');
+    const G = Object.entries(TOWNS), d = await window.FWOut.uv(UV_TOWNS.map(t => { const g = G.find(([, v]) => v.length > 4 && Math.abs(v[0] - t[1]) < 0.01 && Math.abs(v[1] - t[2]) < 0.01); return g ? [t[0], ...g[1]] : t; }));
+    out.innerHTML = d.map(r => { const T = r.days[0], [c, cl, tip] = uvCat(T.max);
+      return `<article class="card"><div class="town"><div><h3>${esc(r.town)}</h3><span class="lvl ${cl}">${c}</span></div><div style="text-align:right"><div class="pct">${Math.round(T.max)}</div><small style="color:var(--text-mid)">Peak UV today</small></div></div><p style="font-size:.9rem;margin:.4rem 0">${esc(tip)}${T.from ? ` Protect your skin <b>${T.from}–${T.to}</b>.` : ''} Highest around <b>${T.peak}</b>.</p><div class="facts" style="grid-template-columns:repeat(3,1fr)">${r.days.slice(1, 4).map(x => { const [c2, cl2] = uvCat(x.max); return `<div>${esc(dayFmt(x.d + 'T12:00:00', {weekday: 'short'}))}<b><span class="lvl ${cl2}" style="font-size:.85rem;padding:0 .35rem">${Math.round(x.max)}</span></b></div>`; }).join('')}</div></article>`; }).join('');
   } catch (e) { out.innerHTML = '<p class="status err">The UV forecast is not answering right now. Try again in a minute.</p>'; }
 }
 
