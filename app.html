@@ -74,6 +74,16 @@ h2::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,var(--or
 .stats div{background:rgba(4,31,71,.35);border-radius:10px;padding:8px 6px;text-align:center}
 .stats b{display:block;font-size:16px;font-weight:900;font-style:italic}
 .stats small{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#d6e8ff}
+/* an alert that arrives while the app is open */
+#pops{position:fixed;z-index:90;left:10px;right:10px;top:calc(66px + var(--st));max-width:540px;margin:0 auto;display:grid;gap:8px}
+.pop{display:flex;align-items:flex-start;background:#fff;color:#0b2547;border-left:8px solid var(--orange);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.pop.w{border-left-color:var(--red)}
+.pop button{border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.pop .pb{flex:1;min-width:0;text-align:left;padding:13px 4px 13px 13px}
+.pop b{display:block;font-size:17px;font-weight:900;line-height:1.25}
+.pop span{display:block;font-size:14.5px;line-height:1.4;margin:3px 0 6px}
+.pop i{font-style:normal;font-weight:800;font-size:14px;color:#1565c8}
+.pop .px{width:48px;height:48px;font-size:26px;flex:none;color:#4a6489}
 /* condition tiles */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .tiles a{display:block;min-width:0;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:14px;padding:11px 12px;color:#fff;text-decoration:none}
@@ -648,9 +658,19 @@ function nativeSub(ask) {
     } catch (e) { no(e); }
   });
 }
+/* an alert that comes in while the app is open stays on the screen until it is tapped or closed */
+function openAlert(u) { const m = /^\/app\.html#(\w+)$/.exec(u || ''); if (m && $('v-' + m[1])) go(m[1]); else if (/^\/[\w.#?=&-]*$/.test(u || '')) location.href = u; }
+function holdAlert(t, b, u) {
+  const d = document.createElement('div'), warn = /warning/i.test(t); d.className = 'pop' + (warn ? ' w' : ''); d.setAttribute('role', 'alert');
+  d.innerHTML = '<button type="button" class="pb"><b></b><span></span><i>Tap to open</i></button><button type="button" class="px" aria-label="Close">×</button>';
+  d.querySelector('b').textContent = t || 'First Warn alert'; d.querySelector('span').textContent = b || '';
+  d.querySelector('.pb').onclick = () => { d.remove(); openAlert(u); }; d.querySelector('.px').onclick = () => d.remove();
+  let box = $('pops'); if (!box) { box = document.createElement('div'); box.id = 'pops'; document.body.appendChild(box); }
+  box.prepend(d); while (box.children.length > 3) box.lastChild.remove();
+}
 if (NP) {
-  NP.addListener('pushNotificationActionPerformed', e => { const u = ((e.notification || {}).data || {}).url || ''; const m = /^\/app\.html#(\w+)$/.exec(u); if (m && $('v-' + m[1])) go(m[1]); else if (/^\/[\w.#?=&-]*$/.test(u)) location.href = u; });
-  try { NP.removeAllDeliveredNotifications(); } catch (e) {}
+  NP.addListener('pushNotificationActionPerformed', e => { const n = e.notification || {}; document.querySelectorAll('#pops .pop').forEach(x => x.remove()); openAlert((n.data || {}).url); });
+  NP.addListener('pushNotificationReceived', n => holdAlert(n.title, n.body, (n.data || {}).url));
 }
 if (NATIVE && window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.Share) {
   $('shareF').style.display = '';
