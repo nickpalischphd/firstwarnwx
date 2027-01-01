@@ -279,7 +279,7 @@ html.inapp main>.wrap{display:flex;flex-direction:column}html.inapp main>.wrap>*
   <div class="grid g3" id="rdOut" aria-live="polite"><p class="status">Getting the road outlook…</p></div>
   <h3 style="margin:1.4rem 0 .6rem">Official road reports</h3>
   <div class="grid g3" id="rdLinks"></div>
-  <p class="note">This is a First Warn outlook worked out from Open-Meteo's hourly forecast of pavement-level temperature, rain, snow and visibility. It is not a report from road crews. Check the official maps before you travel in bad weather.</p>
+  <p class="note">This is a First Warn outlook worked out from Open-Meteo's hourly forecast of pavement-level temperature, rain, snow and visibility, plus active National Weather Service alerts. It is not a report from road crews. Check the official maps before you travel in bad weather.</p>
 </section>
 
 <section class="tab" id="aviation" role="tabpanel" aria-labelledby="t-aviation" hidden>
@@ -405,7 +405,7 @@ html.inapp main>.wrap{display:flex;flex-direction:column}html.inapp main>.wrap>*
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Enlarged graphic"><button type="button" id="lbX">Close ✕</button><img id="lbImg" alt=""></div>
 <footer><p style="font-size:.85rem;margin:0 auto .7rem;max-width:900px">Weather data and outlooks behind our graphics: National Weather Service and NOAA (including the Storm Prediction, Weather Prediction, Climate Prediction and Space Weather Prediction Centers), the U.S. Drought Monitor, the USGS, and ECMWF open data (CC BY 4.0, changed by First Warn Weather).</p>© First Warn Weather · Dr. Nick Palisch · NWS Weather-Ready Nation Ambassador · <a href="/">firstwarnwx.com</a></footer>
 <script src="/astronomy.min.js"></script>
-<script src="/fw-roads.js?v=2"></script>
+<script src="/fw-roads.js?v=3"></script>
 <script>
 (() => {
 'use strict';
@@ -961,7 +961,7 @@ async function loadRoads() {
   $('rdLinks').innerHTML = R.LINKS.map(([t, s, u]) => `<a class="card" href="${u}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><h3>${esc(t)}</h3><p class="dt">${esc(s)} ↗</p></a>`).join('');
   try {
     const d = await R.load(R.TOWNS.map(t => [t[1], t[2]])), chip = l => `<span class="lvl" style="background:${R.LEVELS[l][1]};color:${R.LEVELS[l][2]}">${R.LEVELS[l][0]}</span>`;
-    out.innerHTML = d.map((r, i) => `<article class="card"><div class="town"><div><h3>${esc(R.TOWNS[i][0])}</h3>${chip(r.parts[0].lv)}</div>${r.ground == null ? '' : `<div style="text-align:right"><div class="pct">${r.ground}°</div><small style="color:var(--text-mid)">Ground now</small></div>`}</div><p style="font-size:.9rem;margin:.4rem 0">${esc(R.LEVELS[r.worst][3])}</p><div class="facts" style="grid-template-columns:repeat(3,1fr)">${r.parts.slice(1).map(p => `<div>${esc(p.when)}<b style="font-size:.85rem">${chip(p.lv)}</b></div>`).join('')}</div></article>`).join('');
+    out.innerHTML = d.map((r, i) => `<article class="card"><div class="town"><div><h3>${esc(R.TOWNS[i][0])}</h3>${chip(r.parts[0].lv)}</div>${r.ground == null ? '' : `<div style="text-align:right"><div class="pct">${r.ground}°</div><small style="color:var(--text-mid)">Ground now</small></div>`}</div>${r.alerts.length ? `<p style="font-size:.92rem;font-weight:700;color:#ffc56b;margin:.4rem 0 0">⚠️ ${esc(r.alerts.join(', '))}</p>` : ''}<p style="font-size:.9rem;margin:.4rem 0">${esc(R.LEVELS[r.worst][3])}</p><div class="facts" style="grid-template-columns:repeat(3,1fr)">${r.parts.slice(1).map(p => `<div>${esc(p.when)}<b style="font-size:.85rem">${chip(p.lv)}</b></div>`).join('')}</div></article>`).join('');
   } catch (e) { out.innerHTML = '<p class="status err">The road outlook is not answering right now. Use the official maps below.</p>'; }
 }
 async function loadUV() {
@@ -1053,7 +1053,7 @@ async function loadSky() {
 
 const LOAD = {roads: loadRoads, stats: async () => { const a = await autoG('a-stats', [['stats', 'This year so far'], ['statdays', 'Weather by the numbers'], ['stattrend', 'Year by year'], ['statmap', 'Stats map'], ['records', 'All-time records'], ['history', 'This day in weather history'], ['ussnow', 'U.S. snow compared to normal']], 'St. Louis weather stats', 30); $('stNone').hidden = !!a.length; }, fire: async () => { const a = await autoG('a-fire', [['fire', 'Today'], ['fireweek', 'Next 7 days']], 'Fire weather outlook', 14); $('fiNone').hidden = !!a.length; }, days: loadDays, maps: loadMaps, snowday: loadSnowday, allergy: loadAllergy, lakes: loadLakes, activities: loadActivities, balloon: loadBalloon, aviation: loadAviation, space: loadSpace, quakes: loadQuakes, alerts: loadAlerts, severe: loadSevere, rainsnow: loadRainSnow, uv: loadUV, almanac: loadAlmanac, climate: loadClimate, sky: loadSky};
 showTab(location.hash.slice(1) || 'days');
-if (document.documentElement.classList.contains('inapp')) { const top = () => scrollTo(0, 0); top(); addEventListener('load', () => setTimeout(top, 0), {once: true}); } // the app opens a topic at its top
+if (document.documentElement.classList.contains('inapp')) { const top = () => scrollTo(0, 0); top(); addEventListener('load', () => { let moved = false; ['touchstart', 'wheel', 'keydown'].forEach(n => addEventListener(n, () => { moved = true; }, {once: true, passive: true})); [0, 300, 900].forEach(ms => setTimeout(() => { if (!moved) top(); }, ms)); }, {once: true}); } // the app opens a topic at its top
 
 })();
 

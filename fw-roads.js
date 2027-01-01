@@ -26,13 +26,21 @@ window.FWRoads = (() => {
     return 0;
   }
   /* now, then three stretches covering the next 24 hours; each shows the worst hour in it */
-  function read(r) {
-    const H = r.hourly, fog = (r.hourly_units || {}).visibility === 'm' ? 430 : 1400, base = Math.max(0, H.time.length - 25), n = H.time.length, hr = k => { const h = +H.time[Math.min(k, n - 1)].slice(11, 13); return (h % 12 || 12) + (h < 12 ? ' AM' : ' PM'); };
-    const parts = [[0, 1], [1, 7], [7, 13], [13, 25]].map(([a, b], i) => { let w = 0; for (let k = base + a; k < Math.min(base + b, n); k++) w = Math.max(w, level(H, k, fog)); return {when: i ? hr(base + a) + '–' + hr(base + b) : 'Now', lv: w}; });
-    const g = H.soil_temperature_0cm && H.soil_temperature_0cm[base];
-    return {parts, worst: Math.max(...parts.map(p => p.lv)), ground: g == null ? null : Math.round(g), air: H.temperature_2m[base] == null ? null : Math.round(H.temperature_2m[base])};
+  /* official National Weather Service alerts that matter on the road count too, for the hours they cover */
+  const ALERT = [[/ice storm|freezing (rain|drizzle|fog)|sleet/i, 6], [/winter|snow|blizzard/i, 5], [/flash flood warning|flood warning|flood advisory|flash flood emergency/i, 3], [/dense fog|dense smoke|dust storm|blowing dust/i, 2]];
+  async function alertsAt(p) {
+    try {
+      const r = await fetch('https://api.weather.gov/alerts/active?point=' + p[0] + ',' + p[1], {headers: {Accept: 'application/geo+json'}}); if (!r.ok) return [];
+      return ((await r.json()).features || []).map(f => f.properties).filter(a => a.status === 'Actual' && !/watch/i.test(a.event)).map(a => { const m = ALERT.find(x => x[0].test(a.event)); return m && {name: a.event, lv: m[1], from: Date.parse(a.onset || a.effective), to: Date.parse(a.ends || a.expires)}; }).filter(Boolean);
+    } catch (e) { return []; }
   }
-  async function load(pts) { const r = await fetch(url(pts)); if (!r.ok) throw new Error('roads'); const d = await r.json(); return (Array.isArray(d) ? d : [d]).map(read); }
+  function read(r, al = []) {
+    const H = r.hourly, fog = (r.hourly_units || {}).visibility === 'm' ? 430 : 1400, base = Math.max(0, H.time.length - 25), n = H.time.length, hr = k => { const h = +H.time[Math.min(k, n - 1)].slice(11, 13); return (h % 12 || 12) + (h < 12 ? ' AM' : ' PM'); };
+    const parts = [[0, 1], [1, 7], [7, 13], [13, 25]].map(([a, b], i) => { let w = 0; for (let k = base + a; k < Math.min(base + b, n); k++) w = Math.max(w, level(H, k, fog)); const t0 = Date.now(); al.forEach(x => { if (x.from < t0 + (i ? b : 0.02) * 36e5 && x.to > t0 + (i ? a : 0) * 36e5) w = Math.max(w, x.lv); }); return {when: i ? hr(base + a) + '–' + hr(base + b) : 'Now', lv: w}; });
+    const g = H.soil_temperature_0cm && H.soil_temperature_0cm[base];
+    return {alerts: [...new Set(al.map(x => x.name))], parts, worst: Math.max(...parts.map(p => p.lv)), ground: g == null ? null : Math.round(g), air: H.temperature_2m[base] == null ? null : Math.round(H.temperature_2m[base])};
+  }
+  async function load(pts) { const [r, al] = await Promise.all([fetch(url(pts)), Promise.all(pts.map(alertsAt))]); if (!r.ok) throw new Error('roads'); const d = await r.json(); return (Array.isArray(d) ? d : [d]).map((x, i) => read(x, al[i])); }
   const LINKS = [['Missouri road conditions', 'MoDOT Traveler Map', 'https://traveler.modot.org/map/'], ['Illinois road conditions', 'IDOT Getting Around Illinois', 'https://www.gettingaroundillinois.com/'], ['Arkansas road conditions', 'IDrive Arkansas', 'https://www.idrivearkansas.com/']];
   return {TOWNS, LEVELS, LINKS, level, read, load};
 })();

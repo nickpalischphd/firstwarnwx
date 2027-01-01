@@ -6,6 +6,7 @@
   var ON = true, AFTER_SECONDS = 8, WAIT_DAYS = 30;
   if (!ON || window.top !== window.self) return;
   if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;
+  if (/FirstWarnApp/.test(navigator.userAgent) || /[?&]app=1/.test(location.search) || /\/app\.html/.test(document.referrer)) return; // never inside the app
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, put = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
   if (get('fw-signup-done') || Date.now() - (+get('fw-signup-closed') || 0) < WAIT_DAYS * 864e5) return;
 
