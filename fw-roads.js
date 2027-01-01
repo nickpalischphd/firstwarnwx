@@ -6,7 +6,7 @@ window.FWRoads = (() => {
     ['Dry', '#2f9e44', '#fff', 'No weather trouble expected on the roads.'],
     ['Wet', '#2f7fd6', '#fff', 'Roads will be wet. Leave extra room to stop.'],
     ['Foggy', '#7b8794', '#fff', 'Thick fog could make it hard to see. Use low beams and slow down.'],
-    ['Heavy rain', '#1c4fa0', '#fff', 'Water can pond on the road. Never drive through a flooded road.'],
+    ['High water', '#1c4fa0', '#fff', 'Water could cover the road. Never drive through a flooded road.'],
     ['Slick spots', '#f2c200', '#0b2547', 'Bridges and overpasses could be slick. Slow down.'],
     ['Snow on roads', '#ef7d1a', '#fff', 'Snow could cover the roads. Allow extra time.'],
     ['Icy', '#9b3fd1', '#fff', 'Ice is possible. Stay home if you can.']];
@@ -30,7 +30,7 @@ window.FWRoads = (() => {
   const ALERT = [[/ice storm|freezing (rain|drizzle|fog)|sleet/i, 6], [/winter|snow|blizzard/i, 5], [/flash flood warning|flood warning|flood advisory|flash flood emergency/i, 3], [/dense fog|dense smoke|dust storm|blowing dust/i, 2]];
   async function alertsAt(p) {
     try {
-      const r = await fetch('https://api.weather.gov/alerts/active?point=' + p[0] + ',' + p[1], {headers: {Accept: 'application/geo+json'}}); if (!r.ok) return [];
+      const r = await fetch('https://api.weather.gov/alerts/active?point=' + p[0] + ',' + p[1], {headers: {Accept: 'application/geo+json'}, signal: AbortSignal.timeout(4500)}); if (!r.ok) return [];
       return ((await r.json()).features || []).map(f => f.properties).filter(a => a.status === 'Actual' && !/watch/i.test(a.event)).map(a => { const m = ALERT.find(x => x[0].test(a.event)); return m && {name: a.event, lv: m[1], from: Date.parse(a.onset || a.effective), to: Date.parse(a.ends || a.expires)}; }).filter(Boolean);
     } catch (e) { return []; }
   }
