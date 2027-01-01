@@ -315,6 +315,8 @@ html.native button,html.native nav,html.native .card b{-webkit-user-select:none;
 
 <script>
 const NATIVE=/FirstWarnApp/.test(navigator.userAgent); if(NATIVE)document.documentElement.classList.add('native');
+/* in the iPhone app, location comes straight from the phone, so people are asked once and not twice */
+if(NATIVE&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Geolocation){const G=Capacitor.Plugins.Geolocation;try{Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(ok,no,o){G.getCurrentPosition(Object.assign({timeout:10000},o)).then(ok,e=>no&&no({code:/denied|permission|disabled/i.test(e&&e.message||'')?1:2,message:e&&e.message}))}}})}catch(e){}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let lastUpdate=0, radarSet=false;
@@ -395,7 +397,7 @@ const F=c=>c==null?null:Math.round(c*9/5+32);
 const dir=d=>d==null?'':['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
 /* where "Now" comes from: nearest NWS station to the phone, or St. Louis */
 const NOW_KEY='fwNowLoc';
-const nowPref=()=>{try{return JSON.parse(localStorage.getItem(NOW_KEY))||{mode:'auto'}}catch(e){return{mode:'auto'}}};
+const nowPref=()=>{try{return JSON.parse(localStorage.getItem(NOW_KEY))||{mode:NATIVE?'stl':'auto'}}catch(e){return{mode:NATIVE?'stl':'auto'}}}; /* the iPhone app asks for location only after a tap */
 const setNowPref=p=>{try{localStorage.setItem(NOW_KEY,JSON.stringify(p))}catch(e){}};
 const shortName=n=>String(n||'').replace(/\s*(International|Regional|Municipal|Memorial|County)?\s*Airport.*$/i,'').replace(/,.*$/,'').trim().slice(0,30)||'Nearby';
 function where(){return new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res(p.coords),e=>res(e&&e.code===1?'denied':null),{timeout:8000,maximumAge:900000})})}
