@@ -59,7 +59,7 @@ const FW_NO_ADS = ['/alerts.html', '/fw-alerts.html', '/radar.html', '/satellite
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
   // Google AdSense (automatic ads) on everyday pages only
   const path = location.pathname === '/' ? '/index.html' : location.pathname;
-  if (FW_ADSENSE_ID && !FW_NO_ADS.includes(path)) {
+  if (FW_ADSENSE_ID && !/FirstWarnApp/.test(navigator.userAgent) && !FW_NO_ADS.includes(path)) {
     const a = document.createElement('script'); a.async = true; a.crossOrigin = 'anonymous';
     a.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(FW_ADSENSE_ID);
     document.head.appendChild(a);
