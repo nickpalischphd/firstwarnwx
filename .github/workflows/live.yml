@@ -24,6 +24,9 @@ jobs:
       - run: pip install pillow numpy requests netCDF4
       - name: Get the newest radar and satellite pictures
         run: python tools/live/live.py out
+      - name: Get the newest air quality
+        continue-on-error: true
+        run: python tools/live/air.py out || curl -sf --max-time 20 https://raw.githubusercontent.com/${{ github.repository }}/live/air.json -o out/air.json
       - name: Put them on the live branch
         working-directory: out
         env:
