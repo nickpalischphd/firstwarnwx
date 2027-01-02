@@ -213,6 +213,7 @@ input:checked+.tog-slider:before{transform:translateX(20px)}
     <div class="ok" id="forecastOk"></div>
     <div class="err" id="forecastErr"></div>
 
+    <div style="background:#eaf1fa;border-radius:12px;padding:14px 16px;margin-bottom:16px"><h3 style="margin:0 0 6px;color:#0b2547;font-size:1.15rem">📋 What’s posted and where</h3><div id="fwPostedBoard"></div></div>
     <div class="preview-box" id="fPreview" style="display:none">
       <h3>⛅ Currently Posted — <span id="fPreviewDate"></span></h3>
       <div id="fPreviewText" style="font-size:0.82rem;color:var(--mid);line-height:1.6;max-height:60px;overflow:hidden"></div>
@@ -1160,5 +1161,6 @@ if(sessionStorage.getItem(AK)==='1'){
   boot();
 }
 </script>
+<script src="/fw-posted.js"></script><script>if(window.FWPosted)FWPosted.board(document.getElementById("fwPostedBoard"),{});</script>
 </body>
 </html>
