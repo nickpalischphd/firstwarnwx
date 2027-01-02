@@ -7,11 +7,11 @@
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-WPRQY4TVQ0"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-WPRQY4TVQ0',{allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname,page_referrer:document.referrer?document.referrer.split(/[?#]/)[0]:''});</script>
 <title>Free Online Weather Course for Adults | First Warn Weather School</title>
-  <meta name="description" content="Free online weather school for adults with Meteorologist Dr. Nick Palisch. Eight short lessons with quizzes on radar, storms, floods, winter weather and forecasts, plus a certificate.">
+  <meta name="description" content="Free online weather school for adults with Meteorologist Dr. Nick Palisch. Seven courses and 44 short lessons on storms, radar, winter weather, floods, forecasting and local weather history, with quizzes and certificates.">
 <!-- search and sharing -->
 <link rel="canonical" href="https://firstwarnwx.com/weather-school.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="First Warn Weather">
-<meta property="og:title" content="Free Online Weather Course for Adults | First Warn Weather School"><meta property="og:description" content="Free online weather school for adults with Meteorologist Dr. Nick Palisch. Eight short lessons with quizzes on radar, storms, floods, winter weather and forecasts, plus a certificate.">
+<meta property="og:title" content="Free Online Weather Course for Adults | First Warn Weather School"><meta property="og:description" content="Free online weather school for adults with Meteorologist Dr. Nick Palisch. Seven courses and 44 short lessons on storms, radar, winter weather, floods, forecasting and local weather history, with quizzes and certificates.">
 <meta property="og:url" content="https://firstwarnwx.com/weather-school.html"><meta property="og:image" content="https://firstwarnwx.com/fw-share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <!-- /search and sharing -->
@@ -394,6 +394,17 @@ a.sbtn{display:inline-flex;align-items:center;text-decoration:none}
 .ws-note{font-size:1rem;line-height:1.6;color:#dce8fa;margin-top:1.2rem}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .ws [hidden]{display:none!important}
+.ws-reg{background:#fff;color:#0b2547;border-radius:10px;padding:1.3rem 1.4rem;margin-bottom:1.2rem;border-top:6px solid var(--gold);scroll-margin-top:80px}
+.ws-reg h2{color:#0b2547;margin:0 0 .3rem;font-size:1.7rem}.ws-reg p{font-size:1.05rem;line-height:1.55;margin:.3rem 0}
+.ws-f{display:grid;grid-template-columns:1fr 1fr;gap:.9rem 1.1rem;margin-top:.9rem}.ws-f label.f{font-weight:700;font-size:1rem}
+.ws-f input:not([type=checkbox]),.ws-f select{display:block;width:100%;min-height:50px;margin-top:.3rem;font:inherit;font-weight:400;font-size:1.08rem;padding:.5rem .8rem;border:2px solid #7f97b8;border-radius:8px;color:#0b2547;background:#fff}
+.ws-k{grid-column:1/-1;display:flex;gap:.7rem;align-items:flex-start;font-size:1.02rem;line-height:1.45}.ws-k input{width:24px;height:24px;flex:none;margin:0;accent-color:#0b4a8f}
+.ws-hp{position:absolute;left:-9999px}.ws-reg a{color:#0b4a8f;text-decoration:underline;font-weight:700}
+.ws-me{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between}.ws-me p{margin:0;font-weight:700}
+.ws-courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:.8rem;margin-top:1rem}
+.ws-c{text-align:left;display:flex;flex-direction:column;gap:.35rem;border-radius:10px;padding:1rem;border:2px solid rgba(159,208,255,.35);background:#0f2350;color:#fff}
+.ws-c[aria-current=true]{border-color:var(--gold);background:#17397c}.ws-c b{font-size:1.18rem;line-height:1.2}.ws-c em{font-style:normal;color:#ffd08a;font-weight:700;font-size:.92rem}.ws-c span{font-size:1rem;line-height:1.4;color:#dce8fa}.ws-c i{display:block;height:9px;border-radius:5px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:auto}.ws-c i u{display:block;height:100%;background:#5fd07a}
+@media(max-width:700px){.ws-f{grid-template-columns:1fr}}
 @media(max-width:900px){.ws-list{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.ws{padding:1.2rem .8rem 2.5rem}.ws-list{gap:.5rem}.ws-list button{padding:.5rem;font-size:.95rem;gap:.5rem}.ws-l{padding:1rem}.ws-pic{margin:1rem -1rem}.ws-pic svg{border-radius:0}.ws-l h2{font-size:1.6rem}}
 @media(prefers-reduced-motion:reduce){.ws-bar i{transition:none}}
@@ -450,23 +461,44 @@ a.sbtn{display:inline-flex;align-items:center;text-decoration:none}
     <div class="page-hero-text">
       <p class="eyebrow">Free for everyone</p>
       <h1>Weather <span>School</span></h1>
-      <p>Eight short lessons for adults with Meteorologist Dr. Nick Palisch. Go at your own pace, pass the quizzes and earn a certificate. No sign up needed.</p>
+      <p>Seven free courses for adults with Meteorologist Dr. Nick Palisch. Register once, go at your own pace, pass the quizzes and earn a certificate for every course.</p>
     </div>
   </div>
 </div>
 <main class="ws">
-  <div class="ws-prog"><span id="prog" role="status">0 of 8 lessons finished</span><div class="ws-bar"><i id="bar"></i></div></div>
+  <section class="ws-reg" id="reg" aria-labelledby="regh" tabindex="-1">
+    <div id="regme" class="ws-me" hidden><p id="hello"></p><div class="ws-go" style="margin:0"><button type="button" class="ws-b alt" id="forget">Remove my registration</button></div></div>
+    <form id="regf" novalidate>
+      <h2 id="regh">Register for Weather School</h2>
+      <p>It is free. You can try lesson 1 before you register.</p>
+      <div class="ws-f">
+        <label class="f">Your name<input id="rn" maxlength="60" autocomplete="name" required></label>
+        <label class="f">Email<input id="re" type="email" maxlength="120" autocomplete="email" required></label>
+        <label class="f">Town and state (optional)<input id="rt" maxlength="60" autocomplete="address-level2"></label>
+        <label class="f">What brings you here? (optional)<select id="rw"><option value="">Pick one</option><option>I love weather</option><option>Storm spotter or first responder</option><option>Teacher or homeschool parent</option><option>Farming or outdoor work</option><option>Keeping my family safe</option><option>Something else</option></select></label>
+        <label class="ws-k"><input type="checkbox" id="ra"> I am 18 or older.</label>
+        <label class="ws-k"><input type="checkbox" id="rm"> Email me about new courses and live classes. You can ask to stop at any time.</label>
+        <label class="ws-hp" aria-hidden="true">Leave this empty<input id="rh" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <div class="ws-go"><button type="submit" class="ws-b" id="rgo">Register free</button><button type="button" class="ws-b alt" id="rskip" hidden>Not now</button></div>
+    </form>
+    <p class="ws-fb" id="rs" role="status"></p>
+  </section>
+  <div class="ws-prog"><span id="prog" role="status"></span><div class="ws-bar"><i id="bar"></i></div></div>
+  <h2>Pick a <span>course</span></h2>
+  <div class="ws-courses" id="courses"></div>
+  <h2 id="ch"></h2>
   <div class="ws-list" id="list"></div>
   <article class="ws-l" id="lesson" tabindex="-1"></article>
   <section class="ws-l ws-cert" id="cert" tabindex="-1" hidden>
     <h2>You did it!</h2>
-    <p>You finished all eight lessons. Type your name the way you want it on your certificate.</p>
-    <label for="nm">Your name</label><input id="nm" maxlength="48" autocomplete="name">
-    <div class="ws-go"><button type="button" class="ws-b" id="mk">Make my certificate</button><a class="ws-b" id="dl" download="Weather-School-Certificate.png" style="color:#fff;text-decoration:none" hidden>Save it</a></div>
+    <p id="certp"></p>
+    <label for="nm">Your name, the way you want it on your certificate</label><input id="nm" maxlength="48" autocomplete="name">
+    <div class="ws-go"><button type="button" class="ws-b" id="mk">Make my certificate</button><button type="button" class="ws-b" id="mkall" hidden>Make my all courses certificate</button><a class="ws-b" id="dl" download="Weather-School-Certificate.png" style="color:#fff;text-decoration:none" hidden>Save it</a></div>
     <p class="ws-fb" id="cs" role="status"></p><img id="ci" alt="" hidden>
   </section>
-  <p class="ws-note">Your progress and your name stay on this device. They are not sent to First Warn Weather. This is a free community course. It is not college credit or official storm spotter training. In dangerous weather, follow National Weather Service warnings and local officials.</p>
-  <p class="ws-note">Safety rules and key numbers come from the National Weather Service and NOAA.</p>
+  <p class="ws-note">When you register, First Warn Weather keeps your name, email, what you typed above and which lessons you finished, so Dr. Nick can see how his students are doing. It is never sold or shared. <a href="privacy.html#school">Read more</a>.</p>
+  <p class="ws-note">This is a free community course. It is not college credit or official storm spotter training. In dangerous weather, follow National Weather Service warnings and local officials. Safety rules and key numbers come from the National Weather Service and NOAA.</p>
 </main>
 
 <footer>
@@ -501,6 +533,7 @@ a.sbtn{display:inline-flex;align-items:center;text-decoration:none}
     </div>
   </div>
 </footer>
+<script src="/school-courses.js"></script>
 <script>
 function toggleMenu(){const m=document.getElementById('mobileMenu');m.style.display=m.style.display==='block'?'none':'block';}
 document.getElementById('yr').textContent=new Date().getFullYear();
@@ -591,32 +624,60 @@ const PIC = [
 const TRY = ['On a sunny day, feel a sidewalk, then the grass beside it. Which one is sending up more warm air?', 'Look at today’s weather map in the evening news or on <a href="forecast-center.html#maps">the Forecast page</a>. Find the nearest high, low and front, then guess what our weather does next.', 'Fill a glass with ice water and wait. The drops on the outside came from the air. The glass cooled that air to its dew point.', 'Open <a href="radar.html">First Warn Radar</a> and play the loop. If there is a storm, work out which town it reaches next.', 'Pick your safe place at home, at work and at the place you visit most. Then sign up for <a href="email-alerts.html">First Warn email alerts</a> as one of your ways to get warnings.', 'Think of the low water crossings and roads near you that flood. Plan another way home for each one.', 'Pack a winter car kit: blanket, flashlight, phone charger, scraper, water, snacks, gloves, and sand or cat litter.', 'Write a one page weather plan: two ways to get warnings, your safe place, a meeting spot and who you will call.'];
 LESSONS[7].say = LESSONS[7].say.replace('finish yours tonight', 'finish yours today').replace(' Thank you for coming to First Warn Weather School.', ' Thank you for learning with me at First Warn Weather School.');
 const ALT = ['Picture: the sun heats the ground, warm air rises, it cools and forms a cloud, and wind moves in below.', 'Weather map: a high with fair weather to the west, a low with clouds and storms, a cold front with blue triangles and a warm front with red half circles.', 'Chart of how a summer dew point feels: 55 or lower is comfortable, 55 to 65 is getting sticky, 65 or higher is very humid.', 'Picture: the radar beam passes through a nearby storm but goes over the top of a storm far away. Colors run from green for lighter to purple for heavier.', 'Chart: a watch means be ready because storms could form. A warning means act now. Severe means wind of 58 miles per hour or hail of one inch.', 'Picture: 6 inches of moving water can knock you down, 12 inches can carry off a small car, and 18 to 24 inches can carry an SUV or truck.', 'Four columns of air: cold all the way down gives snow, a thin warm layer gives sleet, a deep warm layer over thin cold air gives freezing rain, and warm air to the ground gives rain. Blue is below freezing and orange is above freezing.', 'Bar chart of how often a forecast is right: 90 percent at 5 days, 80 percent at 7 days, 50 percent at 10 days.'];
-const $ = id => document.getElementById(id), KEY = 'fw-weather-school';
-let S = {cur: 0, ok: {}}; try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.ok && typeof s.ok === 'object') { for (let i = 0; i < 8; i++) for (let q = 0; q < 3; q++) if (s.ok[i + '-' + q] === true) S.ok[i + '-' + q] = true; if (LESSONS[s.cur]) S.cur = +s.cur; } } catch (e) {}
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-const done = i => [0, 1, 2].every(q => S.ok[i + '-' + q]), all8 = () => LESSONS.every((_, i) => done(i));
-function side() { const n = LESSONS.filter((_, i) => done(i)).length; $('prog').textContent = n === 8 ? 'All 8 lessons finished. Your certificate is ready below.' : n + ' of 8 lessons finished'; $('bar').style.width = n / 8 * 100 + '%'; $('list').innerHTML = LESSONS.map((l, i) => `<button type="button" data-i="${i}" class="${done(i) ? 'done' : ''}" ${i === S.cur ? 'aria-current="true"' : ''}><b aria-hidden="true">${done(i) ? '✓' : i + 1}</b><span>${esc(l.t)}${done(i) ? '<span class="vh"> (finished)</span>' : ''}</span></button>`).join(''); $('cert').hidden = !all8(); }
-const pic = i => `<svg viewBox="0 ${i === 6 ? -50 : 0} 1060 ${i === 6 ? 690 : 640}" role="img" aria-label="${esc(ALT[i])}">${PIC[i]()}${i === 6 ? T(10, -14, 'BLUE = BELOW FREEZING', 28, 800, '#9fcbff') + T(1050, -14, 'ORANGE = ABOVE FREEZING', 28, 800, '#ffb38a', 'text-anchor="end"') : ''}</svg>`;
-function lesson() { const i = S.cur, l = LESSONS[i];
-  $('lesson').innerHTML = `<p class="k">Lesson ${i + 1} of 8</p><h2>${esc(l.t)}</h2><div class="ws-pic">${pic(i)}</div><h3>Three things to remember</h3><ol>${l.k.map(x => `<li><b>${esc(x)}</b></li>`).join('')}</ol><h3>From Dr. Nick</h3><p>${esc(l.say)}</p><h3>Go deeper</h3><ul>${l.d.map(x => `<li>${esc(x)}</li>`).join('')}</ul><h3>Try this</h3><p>${TRY[i]}</p><h3>Quiz</h3>${l.q.map((q, n) => `<fieldset class="ws-q"><legend>${n + 1}. ${esc(q[0])}</legend>${q[1].map((o, k) => `<button type="button" class="ws-o" data-q="${n}" data-k="${k}">${'ABCD'[k]}. ${esc(o)}</button>`).join('')}<p class="ws-fb" id="f${n}" role="status"></p></fieldset>`).join('')}<div class="ws-go"><button type="button" class="ws-b" id="next" hidden></button>${i ? '<button type="button" class="ws-b alt" id="prev">Back a lesson</button>' : ''}</div>`;
-  [0, 1, 2].forEach(n => { if (S.ok[i + '-' + n]) right(n); }); nextBtn(); }
-function right(n) { const q = LESSONS[S.cur].q[n]; document.querySelectorAll(`.ws-o[data-q="${n}"]`).forEach(b => { b.disabled = true; b.classList.remove('no'); if (+b.dataset.k === q[2]) b.classList.add('ok'); }); $('f' + n).textContent = 'Correct! ' + q[3]; }
-function nextBtn() { const b = $('next'), left = LESSONS.findIndex((_, i) => !done(i)); b.hidden = !done(S.cur); b.dataset.to = left < 0 ? 'cert' : S.cur < 7 && !done(S.cur + 1) ? S.cur + 1 : left; b.textContent = left < 0 ? 'Get my certificate' : 'Go to lesson ' + (+b.dataset.to + 1); }
+// ---------- all the courses ----------
+const COURSES = [{id: 'basics', t: 'Weather Basics', i: '⛅', lv: 'Start here', about: 'The sun, fronts, humidity, radar, storms, floods, winter and reading a forecast.', L: LESSONS.map((l, n) => ({...l, say: [l.say], tr: TRY[n], n}))}].concat((window.FW_COURSES || []).map((c, ci) => ({...c, L: c.L.map((l, li) => ({...l, q: l.q.map(([q, o, why], qi) => { const at = (ci * 3 + li + qi * 2) % 4, z = o.slice(1); z.splice(at, 0, o[0]); return [q, z, at, why]; })}))})));
+const $ = id => document.getElementById(id), OLD = 'fw-weather-school', KEY = 'fw-weather-school-2', RK = 'fw-school-student', API = 'https://firstwarn-alerts.nickpalischphd.workers.dev', C0 = id => COURSES.find(c => c.id === id);
+const APP = /FirstWarnApp/.test(navigator.userAgent) || /[?&]app=1/.test(location.search) || !!window.Capacitor; // inside the app, registering is never required
+const rd = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, wr = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let S = {c: 'basics', i: 0, ok: {}, skip: false}; { const s = rd(KEY), o = rd(OLD); const ok = {}; if (o && o.ok && typeof o.ok === 'object') for (const k in o.ok) if (o.ok[k] === true) ok['basics-' + k] = 1; if (s && s.ok && typeof s.ok === 'object') Object.assign(ok, s.ok); for (const c of COURSES) c.L.forEach((_, i) => { for (let q = 0; q < 3; q++) if (ok[`${c.id}-${i}-${q}`]) S.ok[`${c.id}-${i}-${q}`] = 1; }); if (s && C0(s.c)) { S.c = s.c; S.i = C0(s.c).L[s.i] ? +s.i : 0; } S.skip = !!(s && s.skip); }
+let ME = rd(RK); if (!ME || typeof ME.name !== 'string') ME = null;
+const keep = () => wr(KEY, S), crs = () => C0(S.c), done = (c, i) => [0, 1, 2].every(q => S.ok[`${c}-${i}-${q}`]), cnt = c => c.L.filter((_, i) => done(c.id, i)).length, full = c => cnt(c) === c.L.length, TOT = COURSES.reduce((n, c) => n + c.L.length, 0);
+const open1 = (c, i) => !!ME || (APP && S.skip) || (c === 'basics' && i === 0);
+// ---------- pictures for the newer courses ----------
+const CP = {
+  bars: p => R(0, 0, 1060, 640, '#12326e', 16) + lab(530, 64, p.h, 42, 980, GOLD) + p.rows.map(([a, b, w, c], i) => { const n = p.rows.length, h = Math.min(150, (516 - (n - 1) * 14) / n), y = 100 + i * (h + 14) + (n < 4 ? (4 - n) * 22 : 0), W = Math.max(430, 9.8 * w); return R(40, y, W, h, c, 14) + TF(66, y + h * .46, a, Math.min(50, h * .42), W - 50, 900, INK, IT) + TF(66, y + h * .84, b, Math.min(34, h * .29), W - 50, 800, INK); }).join(''),
+  steps: p => { const n = p.s.length, w = (1060 - 60 - (n - 1) * 26) / n; return R(0, 0, 1060, 640, '#12326e', 16) + lab(530, 72, p.h, 44, 980, GOLD) + p.s.map(([ic, a, b], i) => { const x = 30 + i * (w + 26), c = x + w / 2; return R(x, 120, w, 480, '#0a1c44', 18, 'stroke="#6f9be8" stroke-opacity=".5" stroke-width="3"') + R(x, 120, w, 10, ORG, 5) + `<text x="${N1(c)}" y="285" font-size="104" ${MID}>${ic}</text>` + block(a, c, 372, 38, w - 24, 2, 900, WHT, MID) + block(b, c, 490, 31, w - 30, 4, 700, SOFT, MID) + (i < n - 1 ? P(`M${N1(x + w + 3)} 330l20 24l-20 24z`, ORG) : ''); }).join(''); },
+  vs: p => [p.a, p.b].map((a, i) => { const x = i * 540, c = x + 260; return R(x, 0, 520, 640, '#143a7d', 16) + R(x, 0, 520, 140, a[2], 16) + lab(c, 96, a[0], 64, 480, INK) + lab(c, 224, a[1], 44, 480, GOLD) + R(x + 60, 262, 400, 4, '#6f9be8') + a[3].map((q, j) => block(q, c, 334 + j * 104, 38, 470, 2, 800, WHT, MID)).join(''); }).join('')};
+const alt = p => p.k === 'bars' ? 'Chart. ' + p.h + ': ' + p.rows.map(a => a[0] + ', ' + a[1]).join('; ') : p.k === 'steps' ? p.h + ': ' + p.s.map(a => a[1] + ', ' + a[2]).join('; ') : [p.a, p.b].map(a => a[0] + ', ' + a[1] + ': ' + a[3].join(', ')).join('. ');
+const pic = (c, i) => { const l = c.L[i]; return c.id === 'basics' ? `<svg viewBox="0 ${i === 6 ? -50 : 0} 1060 ${i === 6 ? 690 : 640}" role="img" aria-label="${esc(ALT[i])}">${PIC[i]()}${i === 6 ? T(10, -14, 'BLUE = BELOW FREEZING', 28, 800, '#9fcbff') + T(1050, -14, 'ORANGE = ABOVE FREEZING', 28, 800, '#ffb38a', 'text-anchor="end"') : ''}</svg>` : `<svg viewBox="0 0 1060 640" role="img" aria-label="${esc(alt(l.pic))}">${CP[l.pic.k](l.pic)}</svg>`; };
+// ---------- the page ----------
+function side() { const n = COURSES.reduce((a, c) => a + cnt(c), 0), c = crs(); $('prog').textContent = n === TOT ? `All ${TOT} lessons finished. You are a First Warn Weather School graduate!` : `${n} of ${TOT} lessons finished`; $('bar').style.width = n / TOT * 100 + '%';
+  $('courses').innerHTML = COURSES.map(q => { const k = cnt(q); return `<button type="button" class="ws-c" data-c="${q.id}" ${q.id === S.c ? 'aria-current="true"' : ''}><em>${q.lv}</em><b><span aria-hidden="true">${q.i}</span> ${esc(q.t)}</b><span>${esc(q.about)}</span><em>${k === q.L.length ? '✓ Finished' : k ? k + ' of ' + q.L.length + ' lessons finished' : q.L.length + ' lessons'}</em><i><u style="width:${k / q.L.length * 100}%"></u></i></button>`; }).join('');
+  $('ch').innerHTML = `${esc(c.t)} <span>lessons</span>`; $('list').innerHTML = c.L.map((l, i) => `<button type="button" data-i="${i}" class="${done(c.id, i) ? 'done' : ''}" ${i === S.i ? 'aria-current="true"' : ''}><b aria-hidden="true">${done(c.id, i) ? '✓' : i + 1}</b><span>${esc(l.t)}${done(c.id, i) ? '<span class="vh"> (finished)</span>' : ''}</span></button>`).join('');
+  $('cert').hidden = !full(c); $('certp').textContent = `You finished all ${c.L.length} lessons in ${c.t}.`; $('mkall').hidden = n !== TOT; if (!$('nm').value && ME) $('nm').value = ME.name; }
+function lesson() { const c = crs(), i = S.i, l = c.L[i], hd = `<p class="k">${esc(c.t)} · Lesson ${i + 1} of ${c.L.length}</p><h2>${esc(l.t)}</h2>`;
+  if (!open1(c.id, i)) { $('lesson').innerHTML = hd + `<p><b>Goal:</b> ${esc(l.goal)}</p><p>Register free to open this lesson. It takes less than a minute.</p><div class="ws-go"><button type="button" class="ws-b" id="toreg">Register free</button><button type="button" class="ws-b alt" data-go="basics-0">Try lesson 1 first</button></div>`; return; }
+  $('lesson').innerHTML = hd + `<p>${esc(l.goal)}</p><div class="ws-pic">${pic(c, i)}</div><h3>Three things to remember</h3><ol>${l.k.map(x => `<li><b>${esc(x)}</b></li>`).join('')}</ol><h3>From Dr. Nick</h3>${l.say.map(x => `<p style="margin-bottom:.8rem">${esc(x)}</p>`).join('')}<h3>Go deeper</h3><ul>${l.d.map(x => `<li>${esc(x)}</li>`).join('')}</ul><h3>Try this</h3><p>${l.tr}</p><h3>Quiz</h3>${l.q.map((q, n) => `<fieldset class="ws-q"><legend>${n + 1}. ${esc(q[0])}</legend>${q[1].map((o, k) => `<button type="button" class="ws-o" data-q="${n}" data-k="${k}">${'ABCD'[k]}. ${esc(o)}</button>`).join('')}<p class="ws-fb" id="f${n}" role="status"></p></fieldset>`).join('')}<div class="ws-go"><button type="button" class="ws-b" id="next" hidden></button>${i ? '<button type="button" class="ws-b alt" id="prev">Back a lesson</button>' : ''}</div>`;
+  [0, 1, 2].forEach(n => { if (S.ok[`${c.id}-${i}-${n}`]) right(n); }); nextBtn(); }
+function right(n) { const q = crs().L[S.i].q[n]; document.querySelectorAll(`.ws-o[data-q="${n}"]`).forEach(b => { b.disabled = true; b.classList.remove('no'); if (+b.dataset.k === q[2]) b.classList.add('ok'); }); $('f' + n).textContent = 'Correct! ' + q[3]; }
+function nextBtn() { const b = $('next'); if (!b) return; const c = crs(), left = c.L.findIndex((_, i) => !done(c.id, i)); b.hidden = !done(c.id, S.i); b.dataset.to = left < 0 ? 'cert' : S.i < c.L.length - 1 && !done(c.id, S.i + 1) ? S.i + 1 : left; b.textContent = left < 0 ? 'Get my certificate' : 'Go to lesson ' + (+b.dataset.to + 1); }
 const jump = el => { el.focus({preventScroll: true}); el.scrollIntoView({block: 'start'}); };
-function go(i) { S.cur = i; keep(); side(); lesson(); try { history.replaceState(null, '', '#lesson-' + (i + 1)); } catch (e) {} jump($('lesson')); }
-$('list').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) go(+b.dataset.i); });
-$('lesson').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'prev') return go(S.cur - 1); if (b.id === 'next') return b.dataset.to === 'cert' ? jump($('cert')) : go(+b.dataset.to); if (!b.dataset.q) return; const n = +b.dataset.q; if (+b.dataset.k === LESSONS[S.cur].q[n][2]) { S.ok[S.cur + '-' + n] = true; keep(); right(n); side(); nextBtn(); } else { b.classList.add('no'); b.disabled = true; $('f' + n).textContent = 'Not quite. Try another answer.'; } });
-let cu = null; async function cert() { const nm = $('nm').value.trim(); if (!nm) { $('cs').textContent = 'Type your name first.'; $('nm').focus(); return; } const c = document.createElement('canvas'); c.width = 2200; c.height = 1500; const x = c.getContext('2d'), t = (s, y, z, w, col, max = 1900) => { let k = z; do { x.font = `${w} ${k}px Archivo, Arial, sans-serif`; k -= 2; } while (x.measureText(s).width > max && k > 30); x.fillStyle = col; x.fillText(s, 1100, y); };
+function go(c, i, still) { if (c !== S.c) { $('ci').hidden = $('dl').hidden = true; $('cs').textContent = ''; } S.c = c; S.i = i; keep(); side(); lesson(); try { history.replaceState(null, '', '#' + c + '-' + (i + 1)); } catch (e) {} if (!still) jump($('lesson')); }
+$('courses').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; const c = C0(b.dataset.c), i = c.L.findIndex((_, n) => !done(c.id, n)); go(c.id, i < 0 ? 0 : i, true); jump2($('ch')); });
+const jump2 = el => el.scrollIntoView({block: 'start'}); $('ch').style.scrollMarginTop = '84px';
+$('list').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) go(S.c, +b.dataset.i); });
+$('lesson').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'toreg') { $('reg').scrollIntoView({block: 'start'}); $('rn').focus({preventScroll: true}); return; } if (b.dataset.go) return go('basics', 0); if (b.id === 'prev') return go(S.c, S.i - 1); if (b.id === 'next') return b.dataset.to === 'cert' ? jump($('cert')) : go(S.c, +b.dataset.to); if (!b.dataset.q) return; const n = +b.dataset.q; if (+b.dataset.k === crs().L[S.i].q[n][2]) { S.ok[`${S.c}-${S.i}-${n}`] = 1; keep(); right(n); side(); nextBtn(); if (done(S.c, S.i)) sync(); } else { b.classList.add('no'); b.disabled = true; $('f' + n).textContent = 'Not quite. Try another answer.'; } });
+// ---------- registering ----------
+const prog = () => Object.fromEntries(COURSES.map(c => [c.id, c.L.map((_, i) => done(c.id, i) ? i + 1 : 0).filter(Boolean)]).filter(x => x[1].length));
+async function post(path, o) { const c = new AbortController(), t = setTimeout(() => c.abort(), 20000); try { const r = await fetch(API + path, {method: 'POST', body: JSON.stringify(o), signal: c.signal}), j = await r.json().catch(() => ({})); return {ok: r.ok, st: r.status, j}; } finally { clearTimeout(t); } }
+let sy = 0; function sync() { if (!ME || !ME.token) return; clearTimeout(sy); sy = setTimeout(() => { post('/school/progress', {token: ME.token, done: prog()}).catch(() => {}); }, 1500); }
+function who() { $('regf').hidden = !!ME || (APP && S.skip); $('regme').hidden = !ME; $('reg').hidden = !ME && APP && S.skip; $('rskip').hidden = !APP; if (ME) $('hello').textContent = `Welcome, ${ME.name}! You are registered for Weather School.`; }
+$('rskip').onclick = () => { S.skip = true; keep(); who(); lesson(); };
+$('regf').addEventListener('submit', async e => { e.preventDefault(); const v = i => $(i).value.trim(), say = t => { $('rs').textContent = t; }, name = v('rn'), email = v('re'); if (!name) { say('Please type your name.'); return $('rn').focus(); } if (!/^[^\s@<>,;:"]+@[^\s@<>,;:"]+\.[a-z]{2,}$/i.test(email)) { say('Please check your email address.'); return $('re').focus(); } if (!$('ra').checked) { say('Weather School is for adults. Please check the box that says you are 18 or older.'); return $('ra').focus(); }
+  $('rgo').disabled = true; say('Registering you…'); const o = {name, email, town: v('rt'), why: $('rw').value, news: $('rm').checked, adult: true, hp: v('rh'), done: prog()}; try { let r = await post('/school/register', o); if (r.st === 404 || r.st === 405 || r.j.error === 'bad subscription') { r = await post('/form', {kind: 'contact', hp: o.hp, fields: {Name: name, Email: email, Subject: 'Weather School registration', Town: o.town || 'Not given', 'What brings them': o.why || 'Not given', 'Email about new courses': o.news ? 'Yes' : 'No', 'Age 18 or older': 'Yes'}}); } if (!r.ok) throw new Error(r.j.error || 'That did not work. Please try again in a minute.'); ME = {name, token: r.j.token || '', t: Date.now()}; if (!ME.token) ME.o = {...o, done: undefined}; wr(RK, ME); who(); side(); lesson(); say('You are registered. Every course is open. Have fun!'); $('reg').focus({preventScroll: true}); }
+  catch (x) { say(x instanceof TypeError || x.name === 'AbortError' ? 'We could not reach the school. Check your internet and try again.' : x.message); } $('rgo').disabled = false; });
+$('forget').onclick = async () => { if (!confirm('Remove your registration? Your name and email will be deleted from our student list. Your lessons stay finished on this device.')) return; const t = ME && ME.token; try { if (t) { const r = await post('/school/remove', {token: t}); if (!r.ok && r.st !== 404) throw 0; } ME = null; wr(RK, null); who(); lesson(); $('rs').textContent = t ? 'Your registration was removed.' : 'Removed from this device. Email info@firstwarnwx.com to be taken off the student list.'; } catch (e) { $('rs').textContent = 'That did not work. Please try again in a minute.'; } };
+// ---------- certificates ----------
+let cu = null; async function cert(every) { const nm = $('nm').value.trim(), co = crs(); if (!nm) { $('cs').textContent = 'Type your name first.'; $('nm').focus(); return; } const c = document.createElement('canvas'); c.width = 2200; c.height = 1500; const x = c.getContext('2d'), t = (s, y, z, w, col, max = 1900) => { let k = z; do { x.font = `${w} ${k}px Archivo, Arial, sans-serif`; k -= 2; } while (x.measureText(s).width > max && k > 30); x.fillStyle = col; x.fillText(s, 1100, y); };
   try { await Promise.all(['900 90px Archivo', '700 50px Archivo', '800 50px Archivo', 'italic 900 90px Archivo'].map(f => document.fonts.load(f))); } catch (e) {}
-  x.fillStyle = '#fff'; x.fillRect(0, 0, 2200, 1500); x.strokeStyle = '#1565c8'; x.lineWidth = 16; x.strokeRect(50, 50, 2100, 1400); x.strokeStyle = '#f39a1e'; x.lineWidth = 6; x.strokeRect(78, 78, 2044, 1344); x.textAlign = 'center';
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 2200, 1500); x.strokeStyle = '#1565c8'; x.lineWidth = 16; x.strokeRect(50, 50, 2100, 1400); x.strokeStyle = '#f39a1e'; x.lineWidth = every ? 16 : 6; x.strokeRect(82, 82, 2036, 1336); x.textAlign = 'center';
   try { const g = new Image(); g.src = 'fw-logo.png'; await g.decode(); const k = Math.min(620 / g.naturalWidth, 210 / g.naturalHeight); x.drawImage(g, 1100 - g.naturalWidth * k / 2, 130, g.naturalWidth * k, g.naturalHeight * k); } catch (e) { t('FIRST WARN WEATHER', 260, 80, 900, '#0b4a8f'); }
-  t('CERTIFICATE OF COMPLETION', 500, 120, 'italic 900', '#0b4a8f'); t('This is presented to', 610, 56, 700, '#3b5784'); t(nm, 790, 150, 900, '#0b2547'); x.fillStyle = '#f39a1e'; x.fillRect(400, 835, 1400, 6); t('for completing all eight online lessons of', 935, 56, 700, '#3b5784'); t('First Warn Weather School', 1045, 96, 900, '#0b4a8f'); t('Taught by Meteorologist Dr. Nick Palisch', 1200, 52, 800, '#0b2547'); t(new Date().toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'}), 1285, 52, 700, '#0b2547'); t('firstwarnwx.com', 1370, 40, 700, '#3b5784');
-  const b = await new Promise(r => c.toBlob(r, 'image/png')); if (!b) { $('cs').textContent = 'That did not work. Please try again.'; return; } if (cu) URL.revokeObjectURL(cu); cu = URL.createObjectURL(b); $('ci').src = cu; $('ci').alt = 'Certificate of completion for ' + nm; $('ci').hidden = false; $('dl').href = cu; $('dl').hidden = false; $('cs').textContent = 'Your certificate is ready. Press Save it, or press and hold the picture on a phone.'; }
-$('mk').onclick = cert; $('nm').addEventListener('keydown', e => { if (e.key === 'Enter') cert(); });
-const hs = () => { const m = /^#lesson-([1-8])$/.exec(location.hash); return m ? m[1] - 1 : -1; }; if (hs() >= 0) S.cur = hs(); window.addEventListener('hashchange', () => { if (hs() >= 0) go(hs()); });
-side(); lesson(); document.fonts.load('900 30px Archivo').then(lesson).catch(() => {});
+  t(every ? 'WEATHER SCHOOL GRADUATE' : 'CERTIFICATE OF COMPLETION', 500, 120, 'italic 900', '#0b4a8f'); t('This is presented to', 610, 56, 700, '#3b5784'); t(nm, 790, 150, 900, '#0b2547'); x.fillStyle = '#f39a1e'; x.fillRect(400, 835, 1400, 6); t(every ? `for completing all ${COURSES.length} courses and ${TOT} lessons of` : `for completing all ${co.L.length} online lessons in`, 935, 56, 700, '#3b5784'); t(every ? 'First Warn Weather School' : co.t, 1045, 96, 900, '#0b4a8f'); if (!every) t('First Warn Weather School', 1115, 48, 800, '#3b5784'); t('Taught by Meteorologist Dr. Nick Palisch', 1200, 52, 800, '#0b2547'); t(new Date().toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'}), 1285, 52, 700, '#0b2547'); t('firstwarnwx.com', 1370, 40, 700, '#3b5784');
+  const b = await new Promise(r => c.toBlob(r, 'image/png')); if (!b) { $('cs').textContent = 'That did not work. Please try again.'; return; } if (cu) URL.revokeObjectURL(cu); cu = URL.createObjectURL(b); $('ci').src = cu; $('ci').alt = 'Certificate for ' + nm; $('ci').hidden = false; $('dl').href = cu; $('dl').download = 'Weather-School-' + (every ? 'Graduate' : co.t.replace(/[^A-Za-z0-9]+/g, '-')) + '.png'; $('dl').hidden = false; $('cs').textContent = 'Your certificate is ready. Press Save it, or press and hold the picture on a phone.'; }
+$('mk').onclick = () => cert(false); $('mkall').onclick = () => cert(true); $('nm').addEventListener('keydown', e => { if (e.key === 'Enter') cert(false); });
+const hs = () => { const m = /^#([a-z]+)-(\d+)$/.exec(location.hash), id = m && (m[1] === 'lesson' ? 'basics' : m[1]), c = m && C0(id); return c && c.L[m[2] - 1] ? [id, m[2] - 1] : null; }; { const h = hs(); if (h) [S.c, S.i] = h; } window.addEventListener('hashchange', () => { const h = hs(); if (h) go(...h); });
+who(); side(); lesson(); if (ME && ME.token) sync(); else if (ME && ME.o) post('/school/register', {...ME.o, done: prog()}).then(r => { if (r.ok && r.j.token) { ME = {name: ME.name, token: r.j.token, t: ME.t}; wr(RK, ME); } }).catch(() => {}); // signed up before the student list was ready document.fonts.load('900 30px Archivo').then(lesson).catch(() => {});
 </script>
 <script src="/sponsors.js" defer></script>
-<script src="/fw-signup.js" defer></script>
 </body>
 </html>
