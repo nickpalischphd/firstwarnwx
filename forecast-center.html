@@ -181,7 +181,7 @@ html.inapp main>.wrap{display:flex;flex-direction:column}html.inapp main>.wrap>*
     <div class="tabs" id="tabs" role="tablist" aria-label="Forecasts">
       <div class="tg" role="presentation"><span class="tl" aria-hidden="true">Forecast</span><div role="presentation"><button role="tab" id="t-days" aria-controls="days" aria-selected="true">Today &amp; 10 Day</button><button role="tab" id="t-maps" aria-controls="maps" aria-selected="false" tabindex="-1">Weather Maps</button><button role="tab" id="t-rainsnow" aria-controls="rainsnow" aria-selected="false" tabindex="-1">Rain &amp; Snow</button><button role="tab" id="t-snowday" aria-controls="snowday" aria-selected="false" tabindex="-1">Snow Day</button></div></div>
       <div class="tg" role="presentation"><span class="tl" aria-hidden="true">Alerts &amp; storms</span><div role="presentation"><button role="tab" id="t-alerts" aria-controls="alerts" aria-selected="false" tabindex="-1">Alerts</button><button role="tab" id="t-severe" aria-controls="severe" aria-selected="false" tabindex="-1">Severe Weather</button><button role="tab" id="t-fire" aria-controls="fire" aria-selected="false" tabindex="-1">Fire Weather</button></div></div>
-      <div class="tg" role="presentation"><span class="tl" aria-hidden="true">Health &amp; outdoors</span><div role="presentation"><button role="tab" id="t-allergy" aria-controls="allergy" aria-selected="false" tabindex="-1">Allergy &amp; Air</button><button role="tab" id="t-uv" aria-controls="uv" aria-selected="false" tabindex="-1">UV Index</button><button role="tab" id="t-activities" aria-controls="activities" aria-selected="false" tabindex="-1">Activities</button><button role="tab" id="t-lakes" aria-controls="lakes" aria-selected="false" tabindex="-1">Lakes &amp; Rivers</button><button role="tab" id="t-balloon" aria-controls="balloon" aria-selected="false" tabindex="-1">Hot Air Balloons</button><button role="tab" id="t-roads" aria-controls="roads" aria-selected="false" tabindex="-1">Road Conditions</button><button role="tab" id="t-aviation" aria-controls="aviation" aria-selected="false" tabindex="-1">Aviation &amp; Travel</button></div></div>
+      <div class="tg" role="presentation"><span class="tl" aria-hidden="true">Health &amp; outdoors</span><div role="presentation"><button role="tab" id="t-allergy" aria-controls="allergy" aria-selected="false" tabindex="-1">Allergy &amp; Air</button><button role="tab" id="t-uv" aria-controls="uv" aria-selected="false" tabindex="-1">UV Index</button><button role="tab" id="t-activities" aria-controls="activities" aria-selected="false" tabindex="-1">Activities</button><button role="tab" id="t-corgi" aria-controls="corgi" aria-selected="false" tabindex="-1">Corgi Cast</button><button role="tab" id="t-lakes" aria-controls="lakes" aria-selected="false" tabindex="-1">Lakes &amp; Rivers</button><button role="tab" id="t-balloon" aria-controls="balloon" aria-selected="false" tabindex="-1">Hot Air Balloons</button><button role="tab" id="t-roads" aria-controls="roads" aria-selected="false" tabindex="-1">Road Conditions</button><button role="tab" id="t-aviation" aria-controls="aviation" aria-selected="false" tabindex="-1">Aviation &amp; Travel</button></div></div>
       <div class="tg" role="presentation"><span class="tl" aria-hidden="true">Sky &amp; records</span><div role="presentation"><button role="tab" id="t-almanac" aria-controls="almanac" aria-selected="false" tabindex="-1">Almanac</button><button role="tab" id="t-stats" aria-controls="stats" aria-selected="false" tabindex="-1">Weather Stats</button><button role="tab" id="t-climate" aria-controls="climate" aria-selected="false" tabindex="-1">Climate</button><button role="tab" id="t-sky" aria-controls="sky" aria-selected="false" tabindex="-1">Night Sky</button><button role="tab" id="t-space" aria-controls="space" aria-selected="false" tabindex="-1">Space Weather</button><button role="tab" id="t-quakes" aria-controls="quakes" aria-selected="false" tabindex="-1">Earthquakes</button></div></div>
     </div>
   </div>
@@ -253,14 +253,26 @@ html.inapp main>.wrap{display:flex;flex-direction:column}html.inapp main>.wrap>*
 </section>
 
 <section class="tab" id="activities" role="tabpanel" aria-labelledby="t-activities" hidden>
-  <h2>Activities <span>Forecast</span></h2>
-  <p class="sub">The best days and times for the things you love to do outside, rated from the hour-by-hour forecast.</p>
+  <h2 id="actH">Activities <span>Forecast</span></h2>
+  <p class="sub" id="actSub">The best days and times for the things you love to do outside, rated from the hour-by-hour forecast.</p>
   <div class="posted" id="p-activities" hidden></div>
-  <div class="posted" id="a-activities" hidden></div>
+  <div class="posted" id="a-activities" data-act="golf" hidden></div>
+  <div class="posted" id="a-fishing" data-act="fishing" hidden></div>
+  <div class="posted" id="a-carwash" data-act="carwash" hidden></div>
   <div class="posted" id="p-event" hidden></div>
   <div class="row"><label class="pick" for="aTown">Forecast for <select id="aTown"></select></label></div>
   <div class="tbl"><table class="act"><thead id="aHead"></thead><tbody id="aOut"><tr><td class="status">Rating the week…</td></tr></tbody></table></div>
   <p class="note">Ratings look at temperature, humidity, wind, rain and storm chances, and sky cover hour by hour. The time under each rating is the best window that day.</p>
+  <p id="actAll" hidden><a href="#activities" style="color:var(--gold);font-weight:700">See every activity ›</a></p>
+</section>
+
+<section class="tab" id="corgi" role="tabpanel" aria-labelledby="t-corgi" hidden>
+  <h2>Corgi Cast <span>Forecast</span></h2>
+  <p class="sub">Baxter, Mogwai, Willow and Winston's forecast for St. Louis, with the best times to take your dog out.</p>
+  <div class="posted" id="p-corgi" hidden></div>
+  <div class="posted" id="a-corgi" hidden></div>
+  <p class="status" id="corgiWait" hidden>The corgis are napping. Their next forecast will be here soon. 🐾</p>
+  <p class="note">The forecast comes from the National Weather Service and updates every few hours. The opinions are the corgis' own.</p>
 </section>
 
 <section class="tab" id="balloon" role="tabpanel" aria-labelledby="t-balloon" hidden>
@@ -483,17 +495,20 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('lb').h
 document.addEventListener('click', e => { const b = e.target.closest('button[data-src]'); if (b) openLB(b.dataset.src, (b.querySelector('img') || {}).alt); });
 
 // ---------- tabs ----------
-const TABS = ['days', 'maps', 'rainsnow', 'snowday', 'alerts', 'severe', 'fire', 'allergy', 'uv', 'activities', 'lakes', 'balloon', 'roads', 'aviation', 'almanac', 'stats', 'climate', 'sky', 'space', 'quakes'];
+const TABS = ['days', 'maps', 'rainsnow', 'snowday', 'alerts', 'severe', 'fire', 'allergy', 'uv', 'activities', 'corgi', 'lakes', 'balloon', 'roads', 'aviation', 'almanac', 'stats', 'climate', 'sky', 'space', 'quakes'];
 const loaded = {};
 function openTabs(on) { $('tabs').classList.toggle('open', on); $('tbtn').setAttribute('aria-expanded', on); }
 $('tbtn').addEventListener('click', () => openTabs(!$('tabs').classList.contains('open')));
+let actOnly = null;
 function showTab(id, focus) {
+  actOnly = ['golf', 'fishing', 'carwash'].includes(id) ? id : null; const topic = actOnly; if (topic) id = 'activities';
   if (!TABS.includes(id)) id = 'days';
   TABS.forEach(t => { const b = $('t-' + t), on = t === id; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $(t).hidden = !on; });
   $('tnow').textContent = $('t-' + id).textContent; if (!focus) openTabs(false);
   if (focus) $('t-' + id).focus();
-  if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+  if (location.hash.slice(1) !== (topic || id)) history.replaceState(null, '', '#' + (topic || id));
   if (!loaded[id]) { loaded[id] = true; LOAD[id](); }
+  if (id === 'activities') paintTopic();
 }
 TABS.forEach((t, i) => { const b = $('t-' + t); b.addEventListener('click', () => showTab(t)); b.addEventListener('keydown', e => { let j = null; if (e.key === 'ArrowRight') j = (i + 1) % TABS.length; else if (e.key === 'ArrowLeft') j = (i + TABS.length - 1) % TABS.length; else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = TABS.length - 1; if (j !== null) { e.preventDefault(); showTab(TABS[j], true); } }); });
 window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
@@ -736,7 +751,21 @@ function hourScore(h, o) {
   if (o.sky) { if (/mostly cloudy|cloudy|overcast|fog|rain|snow/i.test(sf) && !/partly cloudy/i.test(sf)) s -= 70; else if (/partly/i.test(sf)) s -= 30; else if (!/clear|sunny/i.test(sf)) s -= 15; }
   return s;
 }
+/* #golf, #fishing and #carwash open this page with just that activity */
+const ACT_TOPIC = {golf: ['Golf', 'Golf', 'The best days and tee times this week, rated from the hour-by-hour forecast.'], fishing: ['Fishing', 'Fishing', 'The best days and times to wet a line this week, rated from the hour-by-hour forecast.'], carwash: ['Car Wash', 'Car wash', 'The best days to wash the car, looking at rain and snow that day and the next two.']};
+function paintTopic() {
+  const T = ACT_TOPIC[actOnly]; $('actH').innerHTML = (T ? T[0] : 'Activities') + ' <span>Forecast</span>'; $('actSub').textContent = T ? T[2] : 'The best days and times for the things you love to do outside, rated from the hour-by-hour forecast.'; $('actAll').hidden = !T;
+  document.querySelectorAll('#activities .posted').forEach(b => { b.style.display = !T || b.dataset.act === actOnly ? '' : 'none'; });
+  document.querySelectorAll('#aOut tr[data-a]').forEach(r => { r.hidden = !!T && r.dataset.a !== T[1]; });
+}
+async function loadCorgi() {
+  const fc = await forecastJSON(), l = (Array.isArray(fc.live) ? fc.live : []).find(x => x && /corgi/i.test(x.title || '') && fc[x.slot] === x.file && fresh(x.file));
+  const a = l ? await posted('p-corgi', [[l.slot, l.title]], 'Corgi Cast') : [], b = await autoG('a-corgi', [['corgi', 'Four-day Corgi Cast'], ['corgicare', 'Corgi comfort report']], 'The Corgi Cast', 14);
+  $('corgiWait').hidden = !!((a && a.length) || (b && b.length));
+}
 async function loadActivities() {
+  autoG('a-fishing', [['fishing', 'Fishing forecast · St. Louis']], 'Fishing forecast', 14);
+  autoG('a-carwash', [['carwash', 'Car wash forecast · St. Louis']], 'Car wash forecast', 14);
   autoG('a-activities', [['golf', 'Golf forecast'], ['golfweek', 'Golf: next 7 days']], 'Golf forecast', 14);
   posted('p-activities', [['img_activities', 'Activities Forecast']], 'Dr. Nick\'s Lifestyle Forecast');
   posted('p-event', [['img_event', 'Special event forecast']], 'Special event forecast');
@@ -749,7 +778,7 @@ async function drawAct(town) {
   const D = days.slice(0, 7), today = ymd(new Date());
   $('aHead').innerHTML = '<tr><th scope="col">Activity</th>' + D.map(k => `<th scope="col">${k === today ? 'Today' : esc(dayFmt(k + 'T12:00:00', {weekday: 'short'}))}<br><span style="font-weight:600;font-size:.8rem;color:var(--text-mid)">${esc(dayFmt(k + 'T12:00:00', {month: 'numeric', day: 'numeric'}))}</span></th>`).join('') + '</tr>';
   const rate = s => s >= 80 ? ['great', 'Great'] : s >= 60 ? ['good', 'Good'] : s >= 40 ? ['fair', 'Fair'] : ['poor', 'Poor'];
-  $('aOut').innerHTML = ACTS.map(([ic, name, [h0, h1], o]) => '<tr><th scope="row">' + ic + ' ' + esc(name) + '</th>' + D.map((k, di) => {
+  $('aOut').innerHTML = ACTS.map(([ic, name, [h0, h1], o]) => '<tr data-a="' + esc(name) + '"><th scope="row">' + ic + ' ' + esc(name) + '</th>' + D.map((k, di) => {
     // hours in this activity's window (stargazing runs past midnight into the next day)
     const hrs = H.filter(h => { const hk = ymd(h.startTime), hr = hourOf(h.startTime); return (hk === k && hr >= h0 && hr <= Math.min(h1, 23)) || (h1 > 23 && days[di + 1] && hk === days[di + 1] && hr <= h1 - 24); });
     if (hrs.length < 2) return '<td><span style="color:var(--text-mid)">—</span></td>';
@@ -759,6 +788,7 @@ async function drawAct(town) {
     const [cl, lab] = rate(best), s0 = hourOf(hrs[bi].startTime), s1 = (hourOf(hrs[bi + win - 1].startTime) + 1) % 24;
     return `<td><span class="rt ${cl}">${lab}${best >= 40 && !o.wash ? `<small>${hrLabel(s0).replace(' ', '')}–${hrLabel(s1).replace(' ', '')}</small>` : ''}</span></td>`;
   }).join('') + '</tr>').join('');
+  paintTopic();
 }
 
 // ================= EARTHQUAKES =================
@@ -1044,7 +1074,7 @@ async function loadSky() {
   $('skyEvents').innerHTML = soon.map(([d, n, note]) => `<tr><td class="num" style="white-space:nowrap">${esc(dayFmt(d, {weekday: 'short', month: 'short', day: 'numeric'}))}</td><td><b>${esc(n)}</b>${note ? `<br><span style="color:var(--text-mid);font-size:.9rem">${esc(note)}</span>` : ''}</td></tr>`).join('');
 }
 
-const LOAD = {roads: loadRoads, stats: async () => { const a = await autoG('a-stats', [['stats', 'This year so far'], ['statdays', 'Weather by the numbers'], ['stattrend', 'Year by year'], ['statmap', 'Stats map'], ['records', 'All-time records'], ['history', 'This day in weather history'], ['ussnow', 'U.S. snow compared to normal']], 'St. Louis weather stats', 30); $('stNone').hidden = !!a.length; }, fire: async () => { const a = await autoG('a-fire', [['fire', 'Today'], ['fireweek', 'Next 7 days']], 'Fire weather outlook', 14); $('fiNone').hidden = !!a.length; }, days: loadDays, maps: loadMaps, snowday: loadSnowday, allergy: loadAllergy, lakes: loadLakes, activities: loadActivities, balloon: loadBalloon, aviation: loadAviation, space: loadSpace, quakes: loadQuakes, alerts: loadAlerts, severe: loadSevere, rainsnow: loadRainSnow, uv: loadUV, almanac: loadAlmanac, climate: loadClimate, sky: loadSky};
+const LOAD = {corgi: loadCorgi, roads: loadRoads, stats: async () => { const a = await autoG('a-stats', [['stats', 'This year so far'], ['statdays', 'Weather by the numbers'], ['stattrend', 'Year by year'], ['statmap', 'Stats map'], ['records', 'All-time records'], ['history', 'This day in weather history'], ['ussnow', 'U.S. snow compared to normal']], 'St. Louis weather stats', 30); $('stNone').hidden = !!a.length; }, fire: async () => { const a = await autoG('a-fire', [['fire', 'Today'], ['fireweek', 'Next 7 days']], 'Fire weather outlook', 14); $('fiNone').hidden = !!a.length; }, days: loadDays, maps: loadMaps, snowday: loadSnowday, allergy: loadAllergy, lakes: loadLakes, activities: loadActivities, balloon: loadBalloon, aviation: loadAviation, space: loadSpace, quakes: loadQuakes, alerts: loadAlerts, severe: loadSevere, rainsnow: loadRainSnow, uv: loadUV, almanac: loadAlmanac, climate: loadClimate, sky: loadSky};
 showTab(location.hash.slice(1) || 'days');
 if (document.documentElement.classList.contains('inapp')) { const top = () => scrollTo(0, 0); top(); addEventListener('load', () => { let moved = false; ['touchstart', 'wheel', 'keydown'].forEach(n => addEventListener(n, () => { moved = true; }, {once: true, passive: true})); [0, 300, 900].forEach(ms => setTimeout(() => { if (!moved) top(); }, ms)); }, {once: true}); } // the app opens a topic at its top
 

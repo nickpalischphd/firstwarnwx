@@ -90,6 +90,22 @@ def looks(m):
         for id, l in m.items(): pick(g, '#look', l, 1.5); o[id] = snap(g)
         return o
     return f
+def life(g):
+    o = {}; settle(g, 4)
+    for id, k in (('carwash', 'carwash'), ('fishing', 'fishing')):
+        pick(g, '#kind', k, 1.5); click(g, '#cwgo', 3); say = "(document.getElementById('cwnote') || {}).textContent || ''"
+        for _ in range(60):
+            s = g.evaluate(say)
+            if s and 'Getting' not in s: break
+            g.wait_for_timeout(1000)
+        log('  ', id, s[:120])
+        if '✅' in s: g.wait_for_timeout(1200); o[id] = snap(g)   # never publish the sample numbers
+    if not o: raise RuntimeError('no lifestyle forecast')
+    return o
+def corgi(g):
+    settle(g, 6); s = status(g); log('   corgi', s[:120])
+    if '✅' not in s: raise RuntimeError('no corgi forecast')
+    return looks({'corgi': 'days', 'corgicare': 'care'})(g)
 def polar(g):
     settle(g, 8); o = {}
     for id, v in (('vortex', 'vortex'), ('pattern', 'pattern'), ('ussnow', 'ussnow')):
@@ -104,7 +120,8 @@ JOBS = [  # name, builder file, #page, what to do, hours between updates
     ('natl', 'National Weather Map', '', natl, 3), ('severe', 'Severe Weather Outlook', '', severe, 1.4), ('future', 'Futurecast Map', '', future, 2.9),
     ('space', 'Sky Weather', '', views({'aurora': 'aurora', 'tonight': 'tonight', 'moon': 'moon', 'planets': 'planets'}), 3), ('dm', 'Drought Monitor', '', drought, 3), ('climate', 'Climate Outlook', '', climate, 12),
     ('stats', 'Weather History', '', views({'stats': 'stats', 'statdays': 'days', 'stattrend': 'trend', 'statmap': 'statmap', 'records': 'records', 'history': 'today'}, 10), 6), ('almanac', 'Daily Almanac', '', almanac, 6),
-    ('fire', 'Fire Weather Outlook', '', looks({'fire': 'map', 'fireweek': 'table'}), 3), ('golf', 'Golf Forecast', '', looks({'golf': 'cards', 'golfweek': 'week'}), 3), ('polar', 'Polar Vortex and Pattern', '', polar, 6)]
+    ('fire', 'Fire Weather Outlook', '', looks({'fire': 'map', 'fireweek': 'table'}), 3), ('golf', 'Golf Forecast', '', looks({'golf': 'cards', 'golfweek': 'week'}), 3), ('polar', 'Polar Vortex and Pattern', '', polar, 6),
+    ('corgi', 'Corgi Cast Forecast', '', corgi, 3), ('life', 'Lifestyle Forecast', '', life, 3)]
 
 def ff():
     import shutil
