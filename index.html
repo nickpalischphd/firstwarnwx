@@ -18,6 +18,8 @@
 <!-- /search and sharing -->
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Barlow:wght@300;400;500;600;700&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+a.mt{text-decoration:none;color:inherit}
+
 :root{
   --red:#cc1a1a;--red-dark:#9e0e0e;--red-bright:#e82222;
   --blue:#1a2a8f;--blue-mid:#1e3aab;--blue-light:#2a4fd4;--blue-sky:#1a5fcc;
@@ -706,7 +708,7 @@ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)ret
 
 <div class="stripe"></div>
 <!-- MORE: five tiles, each opens its part of the page -->
-<section id="more"><div class="container"><p class="sec-label">More From First Warn</p><h2 class="sec-title">Explore <span>More</span></h2><div class="mts"><button type="button" class="mt" data-p="coverage" aria-expanded="false" aria-controls="coverage"><i aria-hidden="true">🗺️</i><b>Our Counties</b><span>See if your county is covered</span></button><button type="button" class="mt" data-p="tools" aria-expanded="false" aria-controls="tools"><i aria-hidden="true">🧮</i><b>Weather Tools</b><span>Calculator, definitions, apparel</span></button><button type="button" class="mt" data-p="social" aria-expanded="false" aria-controls="social"><i aria-hidden="true">📣</i><b>Follow Us</b><span>Facebook, TikTok and more</span></button><button type="button" class="mt" data-p="shop" aria-expanded="false" aria-controls="shop"><i aria-hidden="true">📚</i><b>Shop</b><span>Mogwai&rsquo;s Adventure and gear</span></button><button type="button" class="mt" data-p="connect" aria-expanded="false" aria-controls="connect"><i aria-hidden="true">✉️</i><b>Contact</b><span>Send Dr. Nick a message</span></button></div></div></section>
+<section id="more"><div class="container"><p class="sec-label">More From First Warn</p><h2 class="sec-title">Explore <span>More</span></h2><div class="mts"><button type="button" class="mt" data-p="coverage" aria-expanded="false" aria-controls="coverage"><i aria-hidden="true">🗺️</i><b>Our Counties</b><span>See if your county is covered</span></button><button type="button" class="mt" data-p="tools" aria-expanded="false" aria-controls="tools"><i aria-hidden="true">🧮</i><b>Weather Tools</b><span>Calculator, definitions, apparel</span></button><button type="button" class="mt" data-p="social" aria-expanded="false" aria-controls="social"><i aria-hidden="true">📣</i><b>Follow Us</b><span>Facebook, TikTok and more</span></button><button type="button" class="mt" data-p="shop" aria-expanded="false" aria-controls="shop"><i aria-hidden="true">📚</i><b>Shop</b><span>Mogwai&rsquo;s Adventure and gear</span></button><button type="button" class="mt" data-p="connect" aria-expanded="false" aria-controls="connect"><i aria-hidden="true">✉️</i><b>Contact</b><span>Send Dr. Nick a message</span></button><a class="mt" href="comments.html"><i aria-hidden="true">💬</i><b>Viewer Comments</b><span>Leave a comment for Dr. Nick</span></a><a class="mt" href="speaker.html"><i aria-hidden="true">🎤</i><b>Need a Speaker?</b><span>Invite Dr. Nick to your event</span></a></div></div></section>
 <div id="panels">
 <section class="coverage-section" id="coverage">
   <div class="container">
@@ -806,6 +808,10 @@ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)ret
         <p class="sec-label">Get In Touch</p>
         <h2 class="sec-title">Contact <span>Dr. Nick</span></h2>
         <p class="sec-body">Weather questions, community reports, speaking engagements, or just want to say hello — Dr. Nick reads every message personally.</p>
+        <div style="margin-top:1.3rem;display:flex;flex-wrap:wrap;gap:.8rem">
+          <a href="speaker.html" style="display:inline-flex;align-items:center;min-height:48px;padding:0 1.2rem;border-radius:8px;background:var(--gold);color:#062a5c;font-weight:800;text-decoration:none">🎤 Need a Speaker?</a>
+          <a href="comments.html" style="display:inline-flex;align-items:center;min-height:48px;padding:0 1.2rem;border-radius:8px;border:2px solid var(--gold);color:#fff;font-weight:800;text-decoration:none">💬 Leave a Comment</a>
+        </div>
         <div style="margin-top:1.5rem;display:flex;flex-direction:column;gap:1rem">
           <div style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:4px;padding:1.2rem 1.5rem">
             <p style="font-family:'Barlow Condensed',sans-serif;font-size:0.65rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:0.3rem">Email</p>
@@ -877,6 +883,8 @@ function hash(){var k=location.hash.slice(1);if(B.some(function(b){return b.data
         <a href="newsletter.html">Weekly Newsletter</a>
         <a href="pet.html">Submit Your Pet</a>
         <a href="about.html">About Dr. Nick</a>
+        <a href="comments.html">Viewer Comments</a>
+        <a href="speaker.html">Need a Speaker?</a>
         <a href="advertise.html">Advertise / Sponsor</a>
         <a href="privacy.html">Privacy Policy</a>
         <a href="#coverage">Coverage Area</a>
